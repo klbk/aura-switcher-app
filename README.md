@@ -50,7 +50,7 @@ The icon shows the current language: `EN`, `УК`, `РУ`… — each language i
 - **Enabled** — master switch.
 - **Auto-correction** — on/off (double ⇧ always works).
 - **Correction key** — which key you double-tap: ⇧⇧ Shift (default), ⌃⌃ Ctrl, ⌥⌥ Option (Alt on Windows) or off.
-- **Sound** — a short beep: one tone on auto-correction, two on double ⇧. Same on Mac and Windows.
+- **Sound** — a short beep: one tone on auto-correction, two on double ⇧. Same on Mac, Windows and Linux.
 - **Don't work in this app** — add the current app to exclusions.
 - **Language for this app** — bind a layout.
 - **Settings ▸** — the rarely used items: Exclusions (with recent apps), Language bindings, Launch at login, My words, Menu language.
