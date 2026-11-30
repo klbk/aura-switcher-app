@@ -1406,7 +1406,8 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     // Measured in a bitmap three times the tile so that nothing gets clipped (a big font leaves its leading above the letters).
     struct Face { const wchar_t* name; int weight; };
     std::vector<Face> faces;
-    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift", FW_BOLD});   // normal width: the condensed face made the letters look squeezed
+    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift SemiBold SemiCondensed", FW_NORMAL});   // between the squeezed condensed cut and the small normal one
+    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift", FW_BOLD});
     faces.push_back({L"Segoe UI", FW_HEAVY});
 #ifdef AURA_TEST
     if (trayFaceForce) { faces.clear(); faces.push_back({trayFaceForce, trayWeightForce}); }
@@ -1423,7 +1424,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     auto measure = [&](const Face& fc, int h, int& x0, int& y0, int& x1, int& y1) {
         HFONT f = makeFont(fc, h); HGDIOBJ of = SelectObject(mdc, f);
         wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(mdc, LF_FACESIZE, got);
-        bool have = !_wcsicmp(got, fc.name);  // the face is not installed: Windows quietly substitutes another
+        bool have = !_wcsnicmp(got, fc.name, LF_FACESIZE - 1);   // GDI cuts a long face name at 31 characters  // the face is not installed: Windows quietly substitutes another
         x0 = y0 = M; x1 = y1 = -1;
         if (have) {
             RECT all{0, 0, M, M}; HBRUSH b = CreateSolidBrush(bgc); FillRect(mdc, &all, b); DeleteObject(b);
