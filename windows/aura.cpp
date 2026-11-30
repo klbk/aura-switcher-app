@@ -1372,6 +1372,9 @@ static wstring shownCode;
 // Tray icon: language code in yellow on a rounded Ukrainian-blue tile (grey when off).
 // Drawn at the exact tray size for the DPI of the monitor the taskbar is on (Windows blurs a scaled icon),
 // supersampled 4× for smooth letters and rounded corners.
+#ifdef AURA_TEST
+static wstring trayFaceUsed;   // which font the last icon was drawn with (the test prints it)
+#endif
 static int trayIconSize() {
     UINT dpi = 0;
     if (HWND t = FindWindowW(L"Shell_TrayWnd", nullptr)) dpi = GetDpiForWindow(t);
@@ -1391,14 +1394,45 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     RECT rc{0, 0, big, big};
     HBRUSH br = CreateSolidBrush(bgc); FillRect(dc, &rc, br); DeleteObject(br);
     SetBkMode(dc, TRANSPARENT); SetTextColor(dc, fg);
-    // largest bold font that fits ~88% of the width
-    for (int h = big * 3 / 4; h > 4; h -= k) {
-        HFONT f = CreateFontW(-h, 0, 0, 0, FW_HEAVY, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, L"Segoe UI");
-        HGDIOBJ of = SelectObject(dc, f);
-        RECT m{0, 0, 0, 0}; DrawTextW(dc, text.c_str(), -1, &m, DT_CALCRECT | DT_SINGLELINE);
-        if (m.right <= big * 88 / 100) { DrawTextW(dc, text.c_str(), -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE); SelectObject(dc, of); DeleteObject(f); break; }
+    // The largest bold font whose letters (the ink, not the text box) fill the tile: ≤90% wide, ≤86% tall.
+    // Two letters get a condensed face first (taller at the same width), Segoe UI Black otherwise.
+    struct Face { const wchar_t* name; int weight; };
+    std::vector<Face> faces;
+    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift SemiBold Condensed", FW_NORMAL});
+    faces.push_back({L"Segoe UI", FW_HEAVY});
+    auto clear = [&] { HBRUSH b = CreateSolidBrush(bgc); FillRect(dc, &rc, b); DeleteObject(b); };
+    const int bgp = (GetRValue(bgc) << 16) | (GetGValue(bgc) << 8) | GetBValue(bgc);
+    auto inkBox = [&](int& x0, int& y0, int& x1, int& y1) {  // where the letters are: pixels clearly unlike the tile colour
+        x0 = y0 = big; x1 = y1 = -1;
+        for (int y = 0; y < big; y++) for (int x = 0; x < big; x++) {
+            DWORD p = ((DWORD*)src)[y * big + x];
+            int d = abs(int((p >> 16) & 255) - ((bgp >> 16) & 255)) + abs(int((p >> 8) & 255) - ((bgp >> 8) & 255)) + abs(int(p & 255) - (bgp & 255));
+            if (d >= 96) { x0 = std::min(x0, x); y0 = std::min(y0, y); x1 = std::max(x1, x); y1 = std::max(y1, y); }
+        }
+    };
+    auto makeFont = [&](const Face& fc, int h) { return CreateFontW(-h, 0, 0, 0, fc.weight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, fc.name); };
+    int bestH = 0, bestInk = 0; Face bestFace = faces.back();
+    for (const Face& fc : faces) for (int h = big * 5 / 4; h > 4; h--) {
+        HFONT f = makeFont(fc, h); HGDIOBJ of = SelectObject(dc, f);
+        wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(dc, LF_FACESIZE, got);
+        bool have = !_wcsicmp(got, fc.name);  // the face is not installed: Windows quietly substitutes another
+        int x0 = 0, y0 = 0, x1 = -1, y1 = -1;
+        if (have) { clear(); TextOutW(dc, 0, 0, text.c_str(), int(text.size())); inkBox(x0, y0, x1, y1); }
         SelectObject(dc, of); DeleteObject(f);
+        if (!have) break;
+        int w = x1 - x0 + 1, ht = y1 - y0 + 1;
+        if (x1 >= 0 && w <= big * 90 / 100 && ht <= big * 86 / 100) { if (ht > bestInk) { bestInk = ht; bestH = h; bestFace = fc; } break; }
     }
+    if (!bestH) bestH = big / 2;
+    HFONT f = makeFont(bestFace, bestH); HGDIOBJ of = SelectObject(dc, f);
+#ifdef AURA_TEST
+    { wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(dc, LF_FACESIZE, got); trayFaceUsed = got; }
+#endif
+    int x0, y0, x1, y1;
+    clear(); TextOutW(dc, 0, 0, text.c_str(), int(text.size())); inkBox(x0, y0, x1, y1);
+    clear();
+    if (x1 >= 0) TextOutW(dc, (big - (x1 - x0 + 1)) / 2 - x0, (big - (y1 - y0 + 1)) / 2 - y0, text.c_str(), int(text.size()));  // centred by the letters themselves
+    SelectObject(dc, of); DeleteObject(f);
     if (dot) {  // update reminder: red dot in the top-right corner, ringed with the tile colour
         auto circle = [&](double cx, double cy, double r, COLORREF c) {
             HBRUSH b = CreateSolidBrush(c); HGDIOBJ ob = SelectObject(dc, b), op = SelectObject(dc, GetStockObject(NULL_PEN));
@@ -1410,7 +1444,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     }
 
     out.assign(size_t(sz) * sz, 0);
-    const double r = big * 0.24;  // corner radius
+    const double r = big * 0.14;  // corner radius
     auto inside = [&](double x, double y) {
         double cx = x < r ? r : x > big - r ? big - r : x, cy = y < r ? r : y > big - r ? big - r : y;
         return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;

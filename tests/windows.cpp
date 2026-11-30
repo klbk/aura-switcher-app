@@ -173,7 +173,7 @@ static int iconTest(const std::string& dir) {
         if (x1 < 0) { printf("icon %2d %ls: no letters\n", sz, codes[ci]); bad++; continue; }
         double w = double(x1 - x0 + 1) / sz, h = double(y1 - y0 + 1) / sz;
         double dx = (x0 + x1 + 1) / 2.0 - sz / 2.0, dy = (y0 + y1 + 1) / 2.0 - sz / 2.0;
-        printf("icon %2d %ls: letters %3.0f%% wide, %3.0f%% tall, off centre %+.1f,%+.1f px\n", sz, codes[ci], w * 100, h * 100, dx, dy);
+        printf("icon %2d %ls (%ls): letters %3.0f%% wide, %3.0f%% tall, off centre %+.1f,%+.1f px\n", sz, codes[ci], trayFaceUsed.c_str(), w * 100, h * 100, dx, dy);
     }
     return bad ? 1 : 0;
 }
