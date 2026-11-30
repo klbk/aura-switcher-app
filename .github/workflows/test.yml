@@ -7,7 +7,7 @@ jobs:
   mac:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Generated menu strings match the generator
         run: tests/check-generated.sh
       - name: Build
@@ -23,7 +23,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29  # v2
         with:
           version: 0.17.0
@@ -34,14 +34,14 @@ jobs:
         run: cat tests/failures.txt || true
       - name: Tray icon pictures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: tray-icons
           path: build/icons
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Packages
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ pkg-config libxkbcommon-dev libsystemd-dev libx11-dev
       - name: Build
@@ -51,3 +51,19 @@ jobs:
       - name: Failures
         if: always()
         run: cat tests/failures.txt || true
+  protected-files:
+    # Advisory only (a PR can edit this very file): lists changes to the files that decide what runs or what gets access.
+    # The real guard is CODEOWNERS + the "main protection" ruleset (code owner review required).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0
+      - name: Protected files touched
+        run: |
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^(\.github/|linux/70-.*\.rules$|.*\.sh$|tools/|tests/baseline)' > /tmp/protected.txt || true
+          if [ -s /tmp/protected.txt ]; then
+            echo "::warning::This PR changes protected files: read them line by line before merging"
+            { echo "### Protected files changed"; sed 's/^/- /' /tmp/protected.txt; } >> "$GITHUB_STEP_SUMMARY"
+          fi

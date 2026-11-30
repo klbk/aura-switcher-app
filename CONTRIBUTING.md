@@ -16,4 +16,8 @@ Proofreading of the menu and site texts is the easiest way to help — see [issu
 ## Pull requests
 Keep them small and focused, one change per PR. Don't put private data (paths, emails, tokens, text you typed) in code, logs or screenshots. By contributing you agree your work is licensed under GPL-3.0.
 
+**Linux is beta and community-maintained.** It lags behind `main`, is built from source only, and never blocks a Mac or Windows release; we don't ship Linux binaries.
+
+**How PRs are reviewed** (so you know what to expect): the whole diff is read; changes to `.github/`, `*.sh`, `tools/`, `tests/baseline*` and `*.rules` are read line by line and are best sent as a separate PR; a Linux PR should not touch non-Linux code except generated blocks; new dependencies, vendored code and binaries are declined; CI (mac, windows, linux) must be green and CI on a PR from a fork starts only after the maintainer's approval. No write access is given to contributors.
+
 Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md).
