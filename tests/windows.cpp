@@ -250,6 +250,20 @@ int wmain(int argc, wchar_t** argv) {
             wstring h = hotkeyHint(row[i], sym);
             if (h.empty() || h.find(sym) == wstring::npos || h.find(L"⇧") != wstring::npos) { mustFail++; printf("MUST FAIL: menu hint %ls with %ls\n", UI_LANGS[i], sym); }
         }
+    // a password field is never touched (0.10.2 regression: double Shift converted a password): a Win32 EDIT with ES_PASSWORD and a plain one
+    {
+        HWND top = CreateWindowExW(0, L"STATIC", L"aura-test", WS_POPUP | WS_VISIBLE, 0, 0, 300, 100, nullptr, nullptr, nullptr, nullptr);
+        HWND pw = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_PASSWORD, 0, 0, 200, 24, top, nullptr, nullptr, nullptr);
+        HWND plain = CreateWindowExW(0, L"EDIT", L"", WS_CHILD | WS_VISIBLE, 0, 40, 200, 24, top, nullptr, nullptr, nullptr);
+        SetForegroundWindow(top); SetFocus(pw);
+        if (focusWindow() != pw) printf("skipped (this session can't focus a window): password field check\n");
+        else {
+            if (!focusIsPassword()) { mustFail++; printf("MUST FAIL: ES_PASSWORD field not seen as a password\n"); }
+            SetFocus(plain);
+            if (focusWindow() == plain && focusIsPassword()) { mustFail++; printf("MUST FAIL: a plain EDIT seen as a password\n"); }
+        }
+        DestroyWindow(top);
+    }
     for (auto& m : must) {
         if (!enDict && wcspbrk(m.w, L".(")) { printf("skipped (no English spell checker): %s\n", utf8(m.w).c_str()); continue; }
         wstring got = run(m.w, layouts[m.meant], layouts[m.typed]);
