@@ -1816,11 +1816,6 @@ static void showMenu() {
     auto tog = [&](HMENU h, UINT id, const wstring& t, bool on, bool enabled = true) { item(h, id, (on ? L"☑ " : L"☐ ") + t, false, enabled); };
     tog(m, ID_ENABLED, L_(L"Enabled", L"Увімкнено"), S.enabled);
     tog(m, ID_AUTO, L_(L"Auto-correction", L"Автовиправлення"), S.autoFix, S.enabled);
-    tog(m, ID_SOUND, L_(L"Sound", L"Звук"), S.sound, S.enabled);
-    tog(m, ID_SKIPFIRST, L_(L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови"), S.skipFirst, S.enabled && S.autoFix);
-    tog(m, ID_TIP, L_(L"Layout tooltip on the tray icon", L"Підказка з мовою на значку в треї"), S.tip);
-    // Store version: login start is the package's startup task, switched in Windows Settings → Apps → Startup
-    tog(m, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || loginEnabled());
     // one line: the hint with the chosen key's symbol in place of the translated ⇧; «Correction key: off» when it is off
     static const wchar_t* const hkSym[] = {L"Shift", L"Ctrl", L"Alt"};   // Windows shows key names, not symbols
     static const wchar_t* const hkKeys[] = {L"shift", L"ctrl", L"alt", L"off"};
@@ -1856,6 +1851,12 @@ static void showMenu() {
     }
 
     HMENU sm = CreatePopupMenu();
+    tog(sm, ID_SOUND, L_(L"Sound", L"Звук"), S.sound, S.enabled);
+    tog(sm, ID_SKIPFIRST, L_(L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови"), S.skipFirst, S.enabled && S.autoFix);
+    tog(sm, ID_TIP, L_(L"Layout tooltip on the tray icon", L"Підказка з мовою на значку в треї"), S.tip);
+    // Store version: login start is the package's startup task, switched in Windows Settings → Apps → Startup
+    tog(sm, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || loginEnabled());
+    AppendMenuW(sm, MF_SEPARATOR, 0, nullptr);
     HMENU em = CreatePopupMenu(); menuExDel = S.excluded;
     if (menuExDel.empty()) item(em, 0, emptyHint(L_(L"Don't work in this app", L"Не працювати в цій програмі")), false, false);
     for (size_t i = 0; i < menuExDel.size(); i++) item(em, UINT(ID_EXDEL0 + i), L"✕ " + menuExDel[i]);

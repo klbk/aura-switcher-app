@@ -163,12 +163,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.removeAllItems()
         toggle(m, L("enabled"), s.enabled) { self.s.enabled.toggle(); self.updateTitle() }
         toggle(m, L("auto"), s.auto, enabled: s.enabled) { self.s.auto.toggle() }
-        toggle(m, L("sound"), s.sound, enabled: s.enabled) { self.s.sound.toggle(); if self.s.sound { Sounds.play(Sounds.auto) } }
-        toggle(m, L("skipAfterSwitch"), s.skipFirstAfterSwitch, enabled: s.enabled && s.auto) { self.s.skipFirstAfterSwitch.toggle() }
-        let login = SMAppService.mainApp.status == .enabled
-        toggle(m, L("login"), login) {
-            if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }
-        }
         let hk = s.hotkey
         let hkSym = ["shift": "⇧", "ctrl": "⌃", "alt": "⌥"][hk]
         let hkNames = [("shift", "⇧⇧ Shift"), ("ctrl", "⌃⌃ Ctrl"), ("alt", "⌥⌥ Option")]
@@ -203,6 +197,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.addItem(.separator())
 
         let setMenu = NSMenu()
+        toggle(setMenu, L("sound"), s.sound, enabled: s.enabled) { self.s.sound.toggle(); if self.s.sound { Sounds.play(Sounds.auto) } }
+        toggle(setMenu, L("skipAfterSwitch"), s.skipFirstAfterSwitch, enabled: s.enabled && s.auto) { self.s.skipFirstAfterSwitch.toggle() }
+        let login = SMAppService.mainApp.status == .enabled
+        toggle(setMenu, L("login"), login) {
+            if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }
+        }
+        setMenu.addItem(.separator())
         let exMenu = NSMenu()
         if s.excluded.isEmpty { add(exMenu, emptyHint("exclude")) }
         for e in s.excluded { add(exMenu, "✕ \(appName(e))") { self.s.excluded = self.s.excluded.filter { $0 != e } } }
