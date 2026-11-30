@@ -1507,7 +1507,7 @@ static void updateTray(bool force = false) {
     shownCode = key;
     HICON old = nid.hIcon;
     nid.hIcon = makeTextIcon(code, active, due);
-    swprintf_s(nid.szTip, L"%ls \u00b7 AURA Switcher " APP_VERSION L" beta", code.c_str());   // the layout, as the icon says it
+    swprintf_s(nid.szTip, L"%ls \u00b7 AURA Switcher", code.c_str());   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
     if (old) DestroyIcon(old);
 }
