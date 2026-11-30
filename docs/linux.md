@@ -20,7 +20,7 @@
   sudo udevadm control --reload && sudo udevadm trigger
   ```
   then reboot.
-- Same features and menu as on Mac and Windows. The tray icon (yellow letters on a blue tile, grey — disabled) needs a tray that speaks StatusNotifierItem: Plasma, Xfce, LXQt have one, Cinnamon and MATE get it from `xapp-sn-watcher` (part of Linux Mint). Without a tray AURA still works; settings are in `~/.config/aura-switcher/settings`.
+- Same features and menu as on Mac and Windows, except the newer ones not ported yet: the correction key choice, "Keep first word after manual layout switch" and the Settings submenu. The tray icon (yellow letters on a blue tile, grey — disabled) needs a tray that speaks StatusNotifierItem: Plasma, Xfce, LXQt have one, Cinnamon and MATE get it from `xapp-sn-watcher` (part of Linux Mint). Without a tray AURA still works; settings are in `~/.config/aura-switcher/settings`.
 - **Differences**
   - AURA only listens to the keyboard and never holds a key back, so a word is checked when you press Space — not when Return follows it straight away.
   - After you go back into the text (Backspace over a space, arrows) the word is yours until the next space: AURA can't see the text field.
