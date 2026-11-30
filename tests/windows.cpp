@@ -168,7 +168,7 @@ static int iconTest(const std::string& dir) {
     auto lum = [](unsigned c) { double v[3]; for (int i = 0; i < 3; i++) { double q = ((c >> (16 - 8 * i)) & 255) / 255.0; v[i] = q <= 0.03928 ? q / 12.92 : pow((q + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     for (int on = 0; on < 2; on++) {
         std::vector<DWORD> px; renderTrayIcon(L"UK", on, false, 48, px, false);
-        unsigned bgc = px[24 * 48 + 2] & 0xffffff, fgc = on ? 0xffd500 : 0xffffff;
+        unsigned bgc = px[24 * 48] & 0xffffff  /* tile colour: left edge, middle */, fgc = on ? 0xffd500 : 0xffffff;
         double a = lum(bgc), b = lum(fgc), cr = (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
         printf("icon contrast %s: %.1f:1\n", on ? "on" : "off", cr);
         if (cr < 4.5) { printf("  ^ LETTERS HARD TO READ\n"); bad++; }
