@@ -14,7 +14,12 @@
   sudo cp linux/70-aura-switcher.rules /etc/udev/rules.d/
   sudo udevadm control --reload && sudo udevadm trigger
   ```
-  Until then (or with only a part of it: keyboards but no mouse — AURA has to see clicks, they move the caret) the icon shows `!`. `aura-switcher --check` prints what AURA sees: desktop, layouts, keyboards, dictionaries, clipboard tool, login session, tray. Be aware: with this access any program you run could read the keyboard and type into any window too — the same is true of every layout switcher and key remapper on Wayland.
+  Until then (or with only a part of it: keyboards but no mouse — AURA has to see clicks, they move the caret) the icon shows `!`. `aura-switcher --check` prints what AURA sees: desktop, layouts, keyboards, dictionaries, clipboard tool, login session, tray. Be aware: with this access any program you run could read the keyboard and type into any window too — the same is true of every layout switcher and key remapper on Wayland. To take the access back:
+  ```
+  sudo rm /etc/udev/rules.d/70-aura-switcher.rules
+  sudo udevadm control --reload && sudo udevadm trigger
+  ```
+  then reboot.
 - Same features and menu as on Mac and Windows. The tray icon (yellow letters on a blue tile, grey — disabled) needs a tray that speaks StatusNotifierItem: Plasma, Xfce, LXQt have one, Cinnamon and MATE get it from `xapp-sn-watcher` (part of Linux Mint). Without a tray AURA still works; settings are in `~/.config/aura-switcher/settings`.
 - **Differences**
   - AURA only listens to the keyboard and never holds a key back, so a word is checked when you press Space — not when Return follows it straight away.

@@ -5,6 +5,8 @@
 
 A macOS & Windows app that fixes text typed in the wrong keyboard layout ("ghbdsn" → "привіт"). It lives in the menu bar, runs in the background and starts automatically at login. There is a Linux version too (beta, built from source) — [docs/linux.md](docs/linux.md).
 
+> **Linux: read before installing.** The Linux version needs a udev rule (`linux/70-aura-switcher.rules`). With it, **any program you run** — not just AURA — can read every key you press and type into any window. How to remove the rule: [docs/linux.md](docs/linux.md).
+
 Quick start — [docs/INSTALL-mac.md](docs/INSTALL-mac.md).
 
 Website — https://klbk.github.io/aura-switcher/ · Support ☕ — https://donatello.to/aura-switcher

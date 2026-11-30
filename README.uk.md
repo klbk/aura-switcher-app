@@ -5,6 +5,8 @@
 
 Програма для macOS і Windows, яка виправляє текст, набраний не в тій розкладці («ghbdsn» → «привіт»). Живе іконкою в рядку меню (Mac) або в треї (Windows), працює у фоні й сама запускається під час входу в систему. Є й версія для Linux (бета, збирається з коду) — [docs/linux.uk.md](docs/linux.uk.md).
 
+> **Linux: прочитайте перед встановленням.** Linux-версії потрібне правило udev (`linux/70-aura-switcher.rules`). З ним **будь-яка запущена вами програма** — не лише AURA — може читати кожне натискання клавіш і друкувати в будь-яке вікно. Як прибрати правило: [docs/linux.uk.md](docs/linux.uk.md).
+
 Коротко про запуск — [docs/INSTALL-mac.uk.md](docs/INSTALL-mac.uk.md).
 
 Сайт — https://klbk.github.io/aura-switcher/ · Підтримати ☕ — https://donatello.to/aura-switcher
