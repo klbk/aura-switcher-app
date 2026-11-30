@@ -1402,11 +1402,11 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     HBRUSH br = CreateSolidBrush(bgc); FillRect(dc, &rc, br); DeleteObject(br);
     SetBkMode(dc, TRANSPARENT); SetTextColor(dc, fg);
     // The largest bold font whose letters (the ink, not the text box) fill the tile: ≤90% wide, ≤86% tall.
-    // Two letters get a condensed face first (taller at the same width), Segoe UI Black otherwise.
+    // Two letters get Bahnschrift Bold first (the condensed cut looked squeezed), Segoe UI Black otherwise.
     // Measured in a bitmap three times the tile so that nothing gets clipped (a big font leaves its leading above the letters).
     struct Face { const wchar_t* name; int weight; };
     std::vector<Face> faces;
-    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift SemiBold Condensed", FW_NORMAL});
+    if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift", FW_BOLD});   // normal width: the condensed face made the letters look squeezed
     faces.push_back({L"Segoe UI", FW_HEAVY});
 #ifdef AURA_TEST
     if (trayFaceForce) { faces.clear(); faces.push_back({trayFaceForce, trayWeightForce}); }
@@ -1446,7 +1446,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
             if (!measure(fc, h, x0, y0, x1, y1)) { fit = 0; break; }
             if (x1 >= 0 && x1 - x0 + 1 <= big * 90 / 100 && y1 - y0 + 1 <= big * 86 / 100) { fit = h; fitInk = y1 - y0 + 1; lo = h + 1; } else hi = h - 1;
         }
-        if (fit && fitInk > bestInk) { bestInk = fitInk; bestH = fit; bestFace = fc; }
+        if (fit && !bestH) { bestInk = fitInk; bestH = fit; bestFace = fc; }   // the first face that is installed and fits
     }
     if (!bestH) bestH = big / 2;
     int x0, y0, x1, y1;
