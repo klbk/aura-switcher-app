@@ -1403,6 +1403,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     auto clear = [&] { HBRUSH b = CreateSolidBrush(bgc); FillRect(dc, &rc, b); DeleteObject(b); };
     const int bgp = (GetRValue(bgc) << 16) | (GetGValue(bgc) << 8) | GetBValue(bgc);
     auto inkBox = [&](int& x0, int& y0, int& x1, int& y1) {  // where the letters are: pixels clearly unlike the tile colour
+        GdiFlush();  // GDI batches its drawing: the pixels in memory are only up to date after this
         x0 = y0 = big; x1 = y1 = -1;
         for (int y = 0; y < big; y++) for (int x = 0; x < big; x++) {
             DWORD p = ((DWORD*)src)[y * big + x];
@@ -1443,6 +1444,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
         circle(big * 0.78, big * 0.22, big * 0.13, RGB(0xff, 0x3b, 0x30));
     }
 
+    GdiFlush();
     out.assign(size_t(sz) * sz, 0);
     const double r = big * 0.14;  // corner radius
     auto inside = [&](double x, double y) {

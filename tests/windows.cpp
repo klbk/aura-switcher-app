@@ -124,7 +124,7 @@ struct App {
 static void writeBmp(const std::string& path, int w, int h, const std::vector<DWORD>& px) {
     std::ofstream f(path, std::ios::binary);
     unsigned hdr[13] = {54 + unsigned(w) * h * 4, 0, 54, 40, unsigned(w), unsigned(-h), 0x200001, 0, unsigned(w) * h * 4, 0, 0, 0, 0};
-    f.write("BM", 2); f.write((const char*)hdr, 52); f.write("\0\0", 2);
+    f.write("BM", 2); f.write((const char*)hdr, 52);
     f.write((const char*)px.data(), px.size() * 4);
 }
 static int iconTest(const std::string& dir) {
