@@ -1370,10 +1370,18 @@ static NOTIFYICONDATAW nid = {};
 static wstring shownCode;
 
 // Tray icon: language code in yellow on a rounded Ukrainian-blue tile (grey when off).
-// Drawn at the exact tray size for the current DPI (Windows blurs a scaled-down icon),
+// Drawn at the exact tray size for the DPI of the monitor the taskbar is on (Windows blurs a scaled icon),
 // supersampled 4× for smooth letters and rounded corners.
-static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
-    const int sz = GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForSystem()), k = 4, big = sz * k;
+static int trayIconSize() {
+    UINT dpi = 0;
+    if (HWND t = FindWindowW(L"Shell_TrayWnd", nullptr)) dpi = GetDpiForWindow(t);
+    if (!dpi) dpi = GetDpiForSystem();
+    return GetSystemMetricsForDpi(SM_CXSMICON, dpi);
+}
+
+// The tile as sz×sz non-premultiplied ARGB (alpha only at the rounded corners); the tests draw it at other sizes too.
+static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::vector<DWORD>& out) {
+    const int k = 4, big = sz * k;
     const COLORREF bgc = on ? RGB(0x00, 0x57, 0xb7) : RGB(0x6b, 0x72, 0x80), fg = on ? RGB(0xff, 0xd5, 0x00) : RGB(0xff, 0xff, 0xff);
 
     BITMAPINFO bi = {}; bi.bmiHeader = {sizeof(BITMAPINFOHEADER), big, -big, 1, 32, BI_RGB};
@@ -1401,8 +1409,7 @@ static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
         circle(big * 0.78, big * 0.22, big * 0.13, RGB(0xff, 0x3b, 0x30));
     }
 
-    BITMAPINFO si = {}; si.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
-    void* dst; HBITMAP color = CreateDIBSection(dc, &si, DIB_RGB_COLORS, &dst, nullptr, 0);
+    out.assign(size_t(sz) * sz, 0);
     const double r = big * 0.24;  // corner radius
     auto inside = [&](double x, double y) {
         double cx = x < r ? r : x > big - r ? big - r : x, cy = y < r ? r : y > big - r ? big - r : y;
@@ -1417,9 +1424,19 @@ static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
             in += inside(X + 0.5, Y + 0.5);
         }
         unsigned n = k * k;
-        ((DWORD*)dst)[y * sz + x] = ((in * 255 / n) << 24) | ((rs / n) << 16) | ((gs / n) << 8) | (bs / n);
+        out[size_t(y) * sz + x] = ((in * 255 / n) << 24) | ((rs / n) << 16) | ((gs / n) << 8) | (bs / n);
     }
     SelectObject(dc, old); DeleteObject(hb); DeleteDC(dc);
+}
+
+static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
+    const int sz = trayIconSize();
+    std::vector<DWORD> px; renderTrayIcon(text, on, dot, sz, px);
+    BITMAPINFO si = {}; si.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
+    HDC dc = CreateCompatibleDC(nullptr);
+    void* dst; HBITMAP color = CreateDIBSection(dc, &si, DIB_RGB_COLORS, &dst, nullptr, 0);
+    memcpy(dst, px.data(), px.size() * sizeof(DWORD));
+    DeleteDC(dc);
     HBITMAP mask = CreateBitmap(sz, sz, 1, 1, nullptr);
     ICONINFO ii{TRUE, 0, 0, mask, color};
     HICON icon = CreateIconIndirect(&ii);

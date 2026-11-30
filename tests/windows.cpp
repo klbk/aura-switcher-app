@@ -118,9 +118,70 @@ struct App {
     static inline wstring text; static inline int calls = 0;
 };
 
+// Tray icon: draws the tile at the sizes Windows asks for (16 px at 100% … 48 px at 300%), writes contact sheets
+// (BMP, light and dark taskbar) for the eyes and checks how much of the tile the letters fill.
+//   aura-test.exe <repo> --icons <dir>
+static void writeBmp(const std::string& path, int w, int h, const std::vector<DWORD>& px) {
+    std::ofstream f(path, std::ios::binary);
+    unsigned hdr[13] = {54 + unsigned(w) * h * 4, 0, 54, 40, unsigned(w), unsigned(-h), 0x200001, 0, unsigned(w) * h * 4, 0, 0, 0, 0};
+    f.write("BM", 2); f.write((const char*)hdr, 52); f.write("\0\0", 2);
+    f.write((const char*)px.data(), px.size() * 4);
+}
+static int iconTest(const std::string& dir) {
+    const int sizes[] = {16, 20, 24, 32, 48};
+    const wchar_t* codes[] = {L"UK", L"EN", L"RU", L"DE", L"PL", L"--"};
+    const int nc = 6, ns = 5, cell = 112, scale[] = {6, 5, 4, 3, 2};
+    int bad = 0;
+    for (int dark = 0; dark < 2; dark++) {
+        const DWORD bg = dark ? 0x202020 : 0xf3f3f3;
+        const int W = nc * cell, H = (ns + 1) * cell;
+        std::vector<DWORD> sheet(size_t(W) * H, bg);
+        for (int si = 0; si < ns; si++) for (int ci = 0; ci < nc; ci++) {
+            int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+            for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+                DWORD p = px[y * sz + x]; unsigned a = p >> 24;
+                auto mix = [&](int sh) { return ((((p >> sh) & 255) * a + ((bg >> sh) & 255) * (255 - a)) / 255) << sh; };
+                DWORD c = mix(16) | mix(8) | mix(0);
+                for (int dy = 0; dy < scale[si]; dy++) for (int dx = 0; dx < scale[si]; dx++)  // enlarged, no smoothing
+                    sheet[size_t(si * cell + 8 + y * scale[si] + dy) * W + ci * cell + 8 + x * scale[si] + dx] = c;
+            }
+        }
+        // real size: each size in its own column group at the bottom (1:1)
+        for (int ci = 0; ci < nc; ci++) {
+            int ox = ci * cell + 4;
+            for (int si = 0; si < ns; si++) {
+                int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+                int oy = ns * cell + 8 + (si >= 3 ? 56 : 0);
+                if (si == 3) ox = ci * cell + 4;
+                for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+                    DWORD p = px[y * sz + x]; unsigned a = p >> 24;
+                    auto mix = [&](int sh) { return ((((p >> sh) & 255) * a + ((bg >> sh) & 255) * (255 - a)) / 255) << sh; };
+                    sheet[size_t(oy + y) * W + ox + x] = mix(16) | mix(8) | mix(0);
+                }
+                ox += sz + 4;
+            }
+        }
+        writeBmp(dir + (dark ? "/icons-dark.bmp" : "/icons-light.bmp"), W, H, sheet);
+    }
+    // how much of the tile the yellow letters cover (bounding box), and how far from the centre
+    for (int sz : sizes) for (int ci = 0; ci < nc; ci++) {
+        std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+        int x0 = sz, y0 = sz, x1 = -1, y1 = -1;
+        for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+            DWORD p = px[y * sz + x]; if (((p >> 16) & 255) > 150 && ((p >> 8) & 255) > 130) { x0 = std::min(x0, x); y0 = std::min(y0, y); x1 = std::max(x1, x); y1 = std::max(y1, y); }
+        }
+        if (x1 < 0) { printf("icon %2d %ls: no letters\n", sz, codes[ci]); bad++; continue; }
+        double w = double(x1 - x0 + 1) / sz, h = double(y1 - y0 + 1) / sz;
+        double dx = (x0 + x1 + 1) / 2.0 - sz / 2.0, dy = (y0 + y1 + 1) / 2.0 - sz / 2.0;
+        printf("icon %2d %ls: letters %3.0f%% wide, %3.0f%% tall, off centre %+.1f,%+.1f px\n", sz, codes[ci], w * 100, h * 100, dx, dy);
+    }
+    return bad ? 1 : 0;
+}
+
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) { printf("usage: aura-test <repo> [--update] [-v]\n"); return 2; }
     root = argv[1];
+    for (int i = 2; i + 1 < argc; i++) if (wstring(argv[i]) == L"--icons") return iconTest(utf8(argv[i + 1]));
     bool update = false, verbose = false;  // -v: print every result line (by default only what got worse)
     for (int i = 2; i < argc; i++) { update |= wstring(argv[i]) == L"--update"; verbose |= wstring(argv[i]) == L"-v"; }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);

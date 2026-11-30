@@ -32,3 +32,9 @@ jobs:
       - name: Failures
         if: always()
         run: cat tests/failures.txt || true
+      - name: Tray icon pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tray-icons
+          path: build/icons
