@@ -1326,7 +1326,21 @@ static void kwinScript(bool load) {
     for (std::string p : {"/Scripting/Script" + std::to_string(id), "/" + std::to_string(id)})  // Plasma 6, Plasma 5
         if (sd_bus_call_method(bus, "org.kde.KWin", p.c_str(), "org.kde.kwin.Script", "run", nullptr, nullptr, "") >= 0) break;
 }
+// our D-Bus methods answer only processes of the same user (a unique bus name is never reused, so the answer is kept)
+static bool sameUser(sd_bus_message* m) {
+    static std::map<std::string, bool> known;
+    const char* sender = sd_bus_message_get_sender(m);
+    if (!sender) return false;
+    auto it = known.find(sender);
+    if (it != known.end()) return it->second;
+    sd_bus_creds* c = nullptr; uid_t uid = uid_t(-1);
+    bool ok = sd_bus_query_sender_creds(m, SD_BUS_CREDS_EUID, &c) >= 0 && sd_bus_creds_get_euid(c, &uid) >= 0 && uid == getuid();
+    sd_bus_creds_unref(c);
+    return known[sender] = ok;
+}
+#define SAME_USER_ONLY(m) if (!sameUser(m)) return sd_bus_reply_method_errorf(m, SD_BUS_ERROR_ACCESS_DENIED, "not the same user")
 static int onKwinWindow(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     const char *cls, *file, *pid, *full;
     if (sd_bus_message_read(m, "ssss", &cls, &file, &pid, &full) < 0) return -EINVAL;
     onActiveWindow(cls, file, atoi(pid), full[0] == '1');
@@ -1891,6 +1905,7 @@ static void putItem(sd_bus_message* m, const MenuItem& it, int depth) {
     sd_bus_message_close_container(m);
 }
 static int menuGetLayout(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     int32_t parent = 0, depth = -1;
     if (sd_bus_message_read(m, "ii", &parent, &depth) < 0) return -EINVAL;
     if (parent == 0) buildMenu();
@@ -1909,6 +1924,7 @@ static void putGroup(sd_bus_message* r, const MenuItem& it, const std::set<int>&
     for (auto& k : it.kids) putGroup(r, k, ids);
 }
 static int menuGetGroupProperties(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     const int32_t* p = nullptr; size_t n = 0; std::set<int> ids;
     if (sd_bus_message_read_array(m, 'i', (const void**)&p, &n) >= 0) for (size_t i = 0; i < n / sizeof(int32_t); i++) ids.insert(p[i]);
     sd_bus_message* r = nullptr; sd_bus_message_new_method_return(m, &r);
@@ -1919,6 +1935,7 @@ static int menuGetGroupProperties(sd_bus_message* m, void*, sd_bus_error*) {
     return k;
 }
 static int menuGetProperty(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     int32_t id = 0; const char* name = "";
     if (sd_bus_message_read(m, "is", &id, &name) < 0) return -EINVAL;
     const MenuItem* it = findItem(menuRoot, id);
@@ -1928,12 +1945,14 @@ static int menuGetProperty(sd_bus_message* m, void*, sd_bus_error*) {
 }
 static int pendingCmd = 0;  // a click is handled after the reply has gone out
 static int menuEvent(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     int32_t id = 0; const char* what = "";
     if (sd_bus_message_read(m, "is", &id, &what) < 0) return -EINVAL;
     if (!strcmp(what, "clicked")) pendingCmd = id;
     return sd_bus_reply_method_return(m, "");
 }
 static int menuEventGroup(sd_bus_message* m, void*, sd_bus_error*) {
+    SAME_USER_ONLY(m);
     if (sd_bus_message_enter_container(m, 'a', "(isvu)") > 0) {
         while (sd_bus_message_enter_container(m, 'r', "isvu") > 0) {
             int32_t id = 0; const char* what = "";
@@ -1943,8 +1962,8 @@ static int menuEventGroup(sd_bus_message* m, void*, sd_bus_error*) {
     }
     return sd_bus_reply_method_return(m, "ai", 0);
 }
-static int menuAboutToShow(sd_bus_message* m, void*, sd_bus_error*) { return sd_bus_reply_method_return(m, "b", 0); }  // LayoutUpdated already said what changed
-static int menuAboutToShowGroup(sd_bus_message* m, void*, sd_bus_error*) { return sd_bus_reply_method_return(m, "aiai", 0, 0); }
+static int menuAboutToShow(sd_bus_message* m, void*, sd_bus_error*) { SAME_USER_ONLY(m); return sd_bus_reply_method_return(m, "b", 0); }  // LayoutUpdated already said what changed
+static int menuAboutToShowGroup(sd_bus_message* m, void*, sd_bus_error*) { SAME_USER_ONLY(m); return sd_bus_reply_method_return(m, "aiai", 0, 0); }
 static int menuProp(sd_bus*, const char*, const char*, const char* prop, sd_bus_message* reply, void*, sd_bus_error*) {
     std::string p = prop;
     if (p == "Version") return sd_bus_message_append(reply, "u", 3);
