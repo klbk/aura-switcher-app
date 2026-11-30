@@ -2035,6 +2035,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_DESTROY: PostQuitMessage(0); return 0;
     }
+    if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED) { updateTray(true); return 0; }   // another scale or monitor: the tray size may have changed
     if (msg == WM_TASKBARCREATED) { Shell_NotifyIconW(NIM_ADD, &nid); updateTray(true); return 0; }
     return DefWindowProcW(h, msg, wp, lp);
 }

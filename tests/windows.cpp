@@ -174,6 +174,8 @@ static int iconTest(const std::string& dir) {
         double w = double(x1 - x0 + 1) / sz, h = double(y1 - y0 + 1) / sz;
         double dx = (x0 + x1 + 1) / 2.0 - sz / 2.0, dy = (y0 + y1 + 1) / 2.0 - sz / 2.0;
         printf("icon %2d %ls (%ls): letters %3.0f%% wide, %3.0f%% tall, off centre %+.1f,%+.1f px\n", sz, codes[ci], trayFaceUsed.c_str(), w * 100, h * 100, dx, dy);
+        // a code of letters must fill the tile (it was ~44% tall) and sit in the middle; the dashes of «--» are only a mark
+        if (wstring(codes[ci]) != L"--" && (h < 0.70 || w > 0.93 || h > 0.90 || fabs(dx) > 1.0 || fabs(dy) > 1.0)) { printf("  ^ TOO SMALL, TOO BIG OR OFF CENTRE\n"); bad++; }
     }
     return bad ? 1 : 0;
 }
