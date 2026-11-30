@@ -132,12 +132,13 @@ static int iconTest(const std::string& dir) {
     const wchar_t* codes[] = {L"UK", L"EN", L"RU", L"DE", L"PL", L"--"};
     const int nc = 6, ns = 5, cell = 112, scale[] = {6, 5, 4, 3, 2};
     int bad = 0;
-    for (int dark = 0; dark < 2; dark++) {
-        const DWORD bg = dark ? 0x202020 : 0xf3f3f3;
+    for (int mode = 0; mode < 3; mode++) {   // light taskbar, dark taskbar, high contrast (black)
+        const bool dark = mode > 0, hc = mode == 2;
+        const DWORD bg = dark ? (hc ? 0x000000 : 0x202020) : 0xf3f3f3;
         const int W = nc * cell, H = (ns + 1) * cell;
         std::vector<DWORD> sheet(size_t(W) * H, bg);
         for (int si = 0; si < ns; si++) for (int ci = 0; ci < nc; ci++) {
-            int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+            int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px, hc);
             for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
                 DWORD p = px[y * sz + x]; unsigned a = p >> 24;
                 auto mix = [&](int sh) { return ((((p >> sh) & 255) * a + ((bg >> sh) & 255) * (255 - a)) / 255) << sh; };
@@ -150,7 +151,7 @@ static int iconTest(const std::string& dir) {
         for (int ci = 0; ci < nc; ci++) {
             int ox = ci * cell + 4;
             for (int si = 0; si < ns; si++) {
-                int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+                int sz = sizes[si]; std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px, hc);
                 int oy = ns * cell + 8 + (si >= 3 ? 56 : 0);
                 if (si == 3) ox = ci * cell + 4;
                 for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
@@ -161,11 +162,20 @@ static int iconTest(const std::string& dir) {
                 ox += sz + 4;
             }
         }
-        writeBmp(dir + (dark ? "/icons-dark.bmp" : "/icons-light.bmp"), W, H, sheet);
+        writeBmp(dir + (hc ? "/icons-contrast.bmp" : dark ? "/icons-dark.bmp" : "/icons-light.bmp"), W, H, sheet);
+    }
+    // letters against the tile: WCAG contrast of the two colours (on and off), at least 4.5
+    auto lum = [](unsigned c) { double v[3]; for (int i = 0; i < 3; i++) { double q = ((c >> (16 - 8 * i)) & 255) / 255.0; v[i] = q <= 0.03928 ? q / 12.92 : pow((q + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    for (int on = 0; on < 2; on++) {
+        std::vector<DWORD> px; renderTrayIcon(L"UK", on, false, 48, px, false);
+        unsigned bgc = px[24 * 48 + 2] & 0xffffff, fgc = on ? 0xffd500 : 0xffffff;
+        double a = lum(bgc), b = lum(fgc), cr = (std::max(a, b) + 0.05) / (std::min(a, b) + 0.05);
+        printf("icon contrast %s: %.1f:1\n", on ? "on" : "off", cr);
+        if (cr < 4.5) { printf("  ^ LETTERS HARD TO READ\n"); bad++; }
     }
     // how much of the tile the yellow letters cover (bounding box), and how far from the centre
     for (int sz : sizes) for (int ci = 0; ci < nc; ci++) {
-        std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px);
+        std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px, false);
         int x0 = sz, y0 = sz, x1 = -1, y1 = -1;
         for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
             DWORD p = px[y * sz + x]; if (((p >> 16) & 255) > 150 && ((p >> 8) & 255) > 130) { x0 = std::min(x0, x); y0 = std::min(y0, y); x1 = std::max(x1, x); y1 = std::max(y1, y); }

@@ -1375,6 +1375,10 @@ static wstring shownCode;
 #ifdef AURA_TEST
 static wstring trayFaceUsed;   // which font the last icon was drawn with (the test prints it)
 #endif
+static bool highContrastOn() {
+    HIGHCONTRASTW hc = {sizeof hc};
+    return SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof hc, &hc, 0) && (hc.dwFlags & HCF_HIGHCONTRASTON);
+}
 static int trayIconSize() {
     UINT dpi = 0;
     if (HWND t = FindWindowW(L"Shell_TrayWnd", nullptr)) dpi = GetDpiForWindow(t);
@@ -1383,9 +1387,10 @@ static int trayIconSize() {
 }
 
 // The tile as sz×sz non-premultiplied ARGB (alpha only at the rounded corners); the tests draw it at other sizes too.
-static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::vector<DWORD>& out) {
+static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::vector<DWORD>& out, bool contrast = highContrastOn()) {
     const int k = 4, big = sz * k;
-    const COLORREF bgc = on ? RGB(0x00, 0x57, 0xb7) : RGB(0x6b, 0x72, 0x80), fg = on ? RGB(0xff, 0xd5, 0x00) : RGB(0xff, 0xff, 0xff);
+    COLORREF bgc = on ? RGB(0x00, 0x57, 0xb7) : RGB(0x6b, 0x72, 0x80), fg = on ? RGB(0xff, 0xd5, 0x00) : RGB(0xff, 0xff, 0xff);
+    if (contrast) { bgc = GetSysColor(on ? COLOR_WINDOWTEXT : COLOR_GRAYTEXT); fg = GetSysColor(COLOR_WINDOW); }  // Windows high contrast: the user's own colours
 
     BITMAPINFO bi = {}; bi.bmiHeader = {sizeof(BITMAPINFOHEADER), big, -big, 1, 32, BI_RGB};
     void* src; HDC dc = CreateCompatibleDC(nullptr);
@@ -1502,7 +1507,7 @@ static void updateTray(bool force = false) {
     shownCode = key;
     HICON old = nid.hIcon;
     nid.hIcon = makeTextIcon(code, active, due);
-    wcscpy_s(nid.szTip, L"AURA Switcher " APP_VERSION L" beta");
+    swprintf_s(nid.szTip, L"%ls \u00b7 AURA Switcher " APP_VERSION L" beta", code.c_str());   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
     if (old) DestroyIcon(old);
 }
@@ -2035,7 +2040,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_DESTROY: PostQuitMessage(0); return 0;
     }
-    if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED) { updateTray(true); return 0; }   // another scale or monitor: the tray size may have changed
+    if (msg == WM_DISPLAYCHANGE || msg == WM_DPICHANGED || msg == WM_SYSCOLORCHANGE) { updateTray(true); return 0; }   // another scale, monitor or colours (high contrast): draw the icon again
     if (msg == WM_TASKBARCREATED) { Shell_NotifyIconW(NIM_ADD, &nid); updateTray(true); return 0; }
     return DefWindowProcW(h, msg, wp, lp);
 }
