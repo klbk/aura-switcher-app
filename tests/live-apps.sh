@@ -30,7 +30,7 @@ exp() { case $1 in TextEdit) echo "привіт$2";; Code) echo "(not readable)"
 frontpid() { osascript -e 'tell application "System Events" to get unix id of first process whose frontmost is true'; }
 TEWAS=0; pgrep -x TextEdit >/dev/null && TEWAS=1
 APPPID=""; WID=""; BID=""
-open_te() { WID=$(osascript -e 'tell application "TextEdit"' -e 'activate' -e 'make new document' -e 'return id of front window' -e 'end tell'); BID=com.apple.TextEdit; APPPID=$(pgrep -nx TextEdit); sleep 2; }
+open_te() { open -ja TextEdit; sleep 2; WID=$(osascript -e 'tell application "TextEdit"' -e 'activate' -e 'make new document' -e 'return id of front window' -e 'end tell'); BID=com.apple.TextEdit; APPPID=$(pgrep -nx TextEdit); sleep 2; }
 open_chrome() { open -na "Google Chrome" --args --user-data-dir=$T/chrome --no-first-run --no-default-browser-check --new-window "file://$T/page.html"; sleep 5
   APPPID=$(pgrep -f -- "--user-data-dir=$T/chrome" | sort -n | head -1); BID=com.google.Chrome; }
 open_code() { open -na "Visual Studio Code" --args --user-data-dir=$T/code --extensions-dir=$T/ext --new-window; sleep 6
@@ -54,7 +54,8 @@ close_app() {
               [[ $TEWAS == 0 ]] && osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1 ;;
     Chrome|Code) [[ -n $APPPID ]] && pkill -f -- "--user-data-dir=$T/${1:l}" ;;   # the test copy only (its own profile dir in the command line)
   esac; }
-for app in ${@:-TextEdit Chrome Code}; do
+(( $# )) || set -- TextEdit Chrome Code   # the default must be three words, not one
+for app in "$@"; do
   aura_ok || { echo "| $app | — | — | SKIPPED: AURA is not running / not enabled / key is not Shift | ⚠️ |"; continue; }
   case $app in TextEdit) open_te;; Chrome) open_chrome;; Code) open_code;; *) echo "| $app | — | — | not driven here (check by hand) | ⚠️ |"; continue;; esac
   [[ -n $APPPID ]] || { echo "| $app | — | — | SKIPPED: test copy did not start | ⚠️ |"; continue; }
