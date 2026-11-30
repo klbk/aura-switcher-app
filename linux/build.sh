@@ -6,7 +6,7 @@
 # with the libX11 headers the X11 backend is built in too. Access to the keyboard: docs/linux.md.
 set -e
 cd "$(dirname "$0")/.."   # the repository root
-VERSION=0.10.2
+VERSION=0.11.4
 LIBS="xkbcommon libsystemd"
 X11=""
 if pkg-config --exists x11; then LIBS="$LIBS x11"; X11="-DAURA_X11"; fi
