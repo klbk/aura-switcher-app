@@ -27,7 +27,7 @@ windows() { # names of the windows of the user's apps, one line per window — b
   done | sort; }
 windows > $T/before.txt
 echo "| app | case | expected | got | |"; echo "|---|---|---|---|---|"
-row() { a=${${3:l}%% #}; b=${${4:l}%% #}; [[ "$a" == "$b" ]] && ok="✅" || ok="⚠️"; echo "| $1 | $2 | $3 | $4 | $ok |"; }
+row() { [[ "$(python3 -c 'import sys; f=lambda x: x.lower().rstrip(); print(f(sys.argv[1])==f(sys.argv[2]))' "$3" "$4")" == True ]] && ok="✅" || ok="⚠️"; echo "| $1 | $2 | $3 | $4 | $ok |"; }   # case and trailing spaces don't matter (TextEdit capitalizes the first word)
 exp() { case $1 in TextEdit) echo "привіт$2";; Code) echo "(not readable)";; *) echo "T:привіт$2|P:";; esac; }
 frontpid() { osascript -e 'tell application "System Events" to get unix id of first process whose frontmost is true'; }
 TEWAS=0; pgrep -x TextEdit >/dev/null && TEWAS=1
@@ -53,7 +53,7 @@ close_app() {
               n=$(osascript -e "tell application \"TextEdit\" to get name of window id $WID" 2>/dev/null)
               if [[ "$n" == (Untitled*|Без*) ]]; then osascript -e "tell application \"TextEdit\" to close window id $WID saving no" >/dev/null 2>&1
               else echo "(TextEdit: window $WID is not untitled any more — left open)" >&2; fi
-              [[ $TEWAS == 0 ]] && osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1 ;;
+              [[ $TEWAS == 0 ]] && pkill -x TextEdit ;;   # TextEdit was not running before: it only holds our test window (a quit can be refused by a pending dialog)
     Chrome|Code) [[ -n $APPPID ]] && pkill -f -- "--user-data-dir=$T/${1:l}" ;;   # the test copy only (its own profile dir in the command line)
   esac; }
 (( $# )) || set -- TextEdit Chrome Code   # the default must be three words, not one
