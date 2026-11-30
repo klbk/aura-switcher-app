@@ -5,6 +5,7 @@
 //   aura-test.exe <repo> --update   — accept the current results as the new baseline
 #define AURA_TEST
 #include "../windows/aura.cpp"
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -288,6 +289,7 @@ int wmain(int argc, wchar_t** argv) {
     {
         auto readAll = [&](const wchar_t* name) { std::ifstream f(std::filesystem::path(root) / L"site" / name, std::ios::binary); return std::string(std::istreambuf_iterator<char>(f), {}); };
         std::string j = readAll(L"update.json"), sig = readAll(L"update.sig");
+        j.erase(std::remove(j.begin(), j.end(), '\r'), j.end());   // a Windows checkout may turn LF into CRLF; the file is signed with LF
         while (!sig.empty() && (sig.back() == '\n' || sig.back() == '\r' || sig.back() == ' ')) sig.pop_back();
         std::string bad = j; if (!bad.empty()) bad[bad.size() / 2] ^= 1;
         if (j.empty() || !manifestSigned(j, sig)) { mustFail++; printf("MUST FAIL: update.json is not accepted with update.sig\n"); }
