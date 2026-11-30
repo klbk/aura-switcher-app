@@ -1639,7 +1639,7 @@ static void openUpdatePage() {
 static int askButtons(const wstring& text, std::initializer_list<const wchar_t*> buttons) {
     std::vector<TASKDIALOG_BUTTON> b; int id = 100; for (auto t : buttons) b.push_back({id++, t});
     TASKDIALOGCONFIG c = {sizeof(c)}; c.hwndParent = hwndMain; c.pszWindowTitle = L"AURA Switcher";
-    c.pszMainInstruction = text.c_str(); c.pButtons = b.data(); c.cButtons = UINT(b.size()); c.dwFlags = TDF_POSITION_RELATIVE_TO_WINDOW;
+    c.pszMainInstruction = text.c_str(); c.pButtons = b.data(); c.cButtons = UINT(b.size()); c.dwFlags = 0;   // centred on the screen (relative to our hidden message window it landed in the top-left corner)
     int pressed = 0; SetForegroundWindow(hwndMain);
     return SUCCEEDED(TaskDialogIndirect(&c, &pressed, nullptr, nullptr)) ? pressed - 100 : -1;
 }
