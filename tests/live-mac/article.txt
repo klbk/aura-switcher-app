@@ -1,0 +1,8 @@
+uk|Я живу у Вінниці, працюю в ІТ і часто пишу колегам у Slack, Telegram та Discord.
+uk|Хз, чи встигнемо до пʼятниці, але спробуємо. Лол, знову дедлайн!
+uk|Файл main.swift лежить у папці ~/Repo/aura-switcher, а збірка запускається командою ./build.sh.
+ru|Ёлка уже стоит, а подарки ещё не куплены. Съездим в магазин завтра утром?
+ru|Сервер на nginx упал ночью, пришлось перезапустить его через kubectl и проверить логи.
+en|Run npm install, then npm run build, and open http://localhost:3000 in Chrome.
+en|brb, grabbing a coffee. The report is in Q3-final.xlsx on the shared drive.
+uk|Ціна 2 499 грн, знижка 15%, доставка Новою поштою за 1–2 дні.
