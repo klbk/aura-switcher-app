@@ -1396,43 +1396,57 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     SetBkMode(dc, TRANSPARENT); SetTextColor(dc, fg);
     // The largest bold font whose letters (the ink, not the text box) fill the tile: ≤90% wide, ≤86% tall.
     // Two letters get a condensed face first (taller at the same width), Segoe UI Black otherwise.
+    // Measured in a bitmap three times the tile so that nothing gets clipped (a big font leaves its leading above the letters).
     struct Face { const wchar_t* name; int weight; };
     std::vector<Face> faces;
     if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift SemiBold Condensed", FW_NORMAL});
     faces.push_back({L"Segoe UI", FW_HEAVY});
-    auto clear = [&] { HBRUSH b = CreateSolidBrush(bgc); FillRect(dc, &rc, b); DeleteObject(b); };
+    const int M = big * 3;
+    BITMAPINFO mi = {}; mi.bmiHeader = {sizeof(BITMAPINFOHEADER), M, -M, 1, 32, BI_RGB};
+    void* msrc; HDC mdc = CreateCompatibleDC(nullptr);
+    HBITMAP mbm = CreateDIBSection(mdc, &mi, DIB_RGB_COLORS, &msrc, nullptr, 0);
+    HGDIOBJ mold = SelectObject(mdc, mbm);
+    SetBkMode(mdc, TRANSPARENT); SetTextColor(mdc, fg);
     const int bgp = (GetRValue(bgc) << 16) | (GetGValue(bgc) << 8) | GetBValue(bgc);
-    auto inkBox = [&](int& x0, int& y0, int& x1, int& y1) {  // where the letters are: pixels clearly unlike the tile colour
-        GdiFlush();  // GDI batches its drawing: the pixels in memory are only up to date after this
-        x0 = y0 = big; x1 = y1 = -1;
-        for (int y = 0; y < big; y++) for (int x = 0; x < big; x++) {
-            DWORD p = ((DWORD*)src)[y * big + x];
-            int d = abs(int((p >> 16) & 255) - ((bgp >> 16) & 255)) + abs(int((p >> 8) & 255) - ((bgp >> 8) & 255)) + abs(int(p & 255) - (bgp & 255));
-            if (d >= 96) { x0 = std::min(x0, x); y0 = std::min(y0, y); x1 = std::max(x1, x); y1 = std::max(y1, y); }
-        }
-    };
     auto makeFont = [&](const Face& fc, int h) { return CreateFontW(-h, 0, 0, 0, fc.weight, 0, 0, 0, DEFAULT_CHARSET, 0, 0, ANTIALIASED_QUALITY, 0, fc.name); };
-    int bestH = 0, bestInk = 0; Face bestFace = faces.back();
-    for (const Face& fc : faces) for (int h = big * 5 / 4; h > 4; h--) {
-        HFONT f = makeFont(fc, h); HGDIOBJ of = SelectObject(dc, f);
-        wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(dc, LF_FACESIZE, got);
+    // draws the text with its origin at (big, big) of the big bitmap and finds the letters: pixels clearly unlike the tile colour
+    auto measure = [&](const Face& fc, int h, int& x0, int& y0, int& x1, int& y1) {
+        HFONT f = makeFont(fc, h); HGDIOBJ of = SelectObject(mdc, f);
+        wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(mdc, LF_FACESIZE, got);
         bool have = !_wcsicmp(got, fc.name);  // the face is not installed: Windows quietly substitutes another
-        int x0 = 0, y0 = 0, x1 = -1, y1 = -1;
-        if (have) { clear(); TextOutW(dc, 0, 0, text.c_str(), int(text.size())); inkBox(x0, y0, x1, y1); }
-        SelectObject(dc, of); DeleteObject(f);
-        if (!have) break;
-        int w = x1 - x0 + 1, ht = y1 - y0 + 1;
-        if (x1 >= 0 && w <= big * 90 / 100 && ht <= big * 86 / 100) { if (ht > bestInk) { bestInk = ht; bestH = h; bestFace = fc; } break; }
+        x0 = y0 = M; x1 = y1 = -1;
+        if (have) {
+            RECT all{0, 0, M, M}; HBRUSH b = CreateSolidBrush(bgc); FillRect(mdc, &all, b); DeleteObject(b);
+            TextOutW(mdc, big, big, text.c_str(), int(text.size()));
+            GdiFlush();  // GDI batches its drawing: the pixels in memory are only up to date after this
+            for (int y = 0; y < M; y++) for (int x = 0; x < M; x++) {
+                DWORD p = ((DWORD*)msrc)[y * M + x];
+                int d = abs(int((p >> 16) & 255) - ((bgp >> 16) & 255)) + abs(int((p >> 8) & 255) - ((bgp >> 8) & 255)) + abs(int(p & 255) - (bgp & 255));
+                if (d >= 96) { x0 = std::min(x0, x); y0 = std::min(y0, y); x1 = std::max(x1, x); y1 = std::max(y1, y); }
+            }
+        }
+        SelectObject(mdc, of); DeleteObject(f);
+        return have;
+    };
+    int bestH = 0, bestInk = 0; Face bestFace = faces.back();
+    for (const Face& fc : faces) {
+        int lo = 4, hi = big * 5 / 4, fit = 0, fitInk = 0;   // the ink grows with the font: binary search for the largest that fits
+        while (lo <= hi) {
+            int h = (lo + hi) / 2, x0, y0, x1, y1;
+            if (!measure(fc, h, x0, y0, x1, y1)) { fit = 0; break; }
+            if (x1 >= 0 && x1 - x0 + 1 <= big * 90 / 100 && y1 - y0 + 1 <= big * 86 / 100) { fit = h; fitInk = y1 - y0 + 1; lo = h + 1; } else hi = h - 1;
+        }
+        if (fit && fitInk > bestInk) { bestInk = fitInk; bestH = fit; bestFace = fc; }
     }
     if (!bestH) bestH = big / 2;
+    int x0, y0, x1, y1;
+    measure(bestFace, bestH, x0, y0, x1, y1);
+    SelectObject(mdc, mold); DeleteObject(mbm); DeleteDC(mdc);
     HFONT f = makeFont(bestFace, bestH); HGDIOBJ of = SelectObject(dc, f);
 #ifdef AURA_TEST
     { wchar_t got[LF_FACESIZE] = {}; GetTextFaceW(dc, LF_FACESIZE, got); trayFaceUsed = got; }
 #endif
-    int x0, y0, x1, y1;
-    clear(); TextOutW(dc, 0, 0, text.c_str(), int(text.size())); inkBox(x0, y0, x1, y1);
-    clear();
-    if (x1 >= 0) TextOutW(dc, (big - (x1 - x0 + 1)) / 2 - x0, (big - (y1 - y0 + 1)) / 2 - y0, text.c_str(), int(text.size()));  // centred by the letters themselves
+    if (x1 >= 0) TextOutW(dc, (big - (x1 - x0 + 1)) / 2 - (x0 - big), (big - (y1 - y0 + 1)) / 2 - (y0 - big), text.c_str(), int(text.size()));  // centred by the letters themselves
     SelectObject(dc, of); DeleteObject(f);
     if (dot) {  // update reminder: red dot in the top-right corner, ringed with the tile colour
         auto circle = [&](double cx, double cy, double r, COLORREF c) {
