@@ -128,9 +128,9 @@ static void writeBmp(const std::string& path, int w, int h, const std::vector<DW
     f.write((const char*)px.data(), px.size() * 4);
 }
 static int iconTest(const std::string& dir) {
-    const int sizes[] = {16, 20, 24, 32, 48};
+    const int sizes[] = {16, 20, 24, 28, 32, 40, 48};   // 100, 125, 150, 175, 200, 250, 300 % of 16
     const wchar_t* codes[] = {L"UK", L"EN", L"RU", L"DE", L"PL", L"--"};
-    const int nc = 6, ns = 5, cell = 112, scale[] = {6, 5, 4, 3, 2};
+    const int nc = 6, ns = 7, cell = 112, scale[] = {6, 5, 4, 4, 3, 3, 2};
     int bad = 0;
     for (int mode = 0; mode < 3; mode++) {   // light taskbar, dark taskbar, high contrast (black)
         const bool dark = mode > 0, hc = mode == 2;
@@ -263,6 +263,37 @@ int wmain(int argc, wchar_t** argv) {
             if (focusWindow() == plain && focusIsPassword()) { mustFail++; printf("MUST FAIL: a plain EDIT seen as a password\n"); }
         }
         DestroyWindow(top);
+    }
+    // clipboard put back after the copy: text, rich text (a private format) and an image survive byte for byte
+    {
+        WNDCLASSW wc{}; wc.lpfnWndProc = DefWindowProcW; wc.lpszClassName = L"AuraTestClip"; RegisterClassW(&wc);
+        hwndMain = CreateWindowExW(0, L"AuraTestClip", L"", 0, 0, 0, 10, 10, nullptr, nullptr, nullptr, nullptr);
+        UINT html = RegisterClipboardFormatW(L"HTML Format");
+        auto put = [&](UINT f, const void* d, size_t n) { HGLOBAL g = GlobalAlloc(GMEM_MOVEABLE, n); memcpy(GlobalLock(g), d, n); GlobalUnlock(g); if (!SetClipboardData(f, g)) GlobalFree(g); };
+        const wchar_t txt[] = L"hello \u043f\u0440\u0438\u0432\u0456\u0442"; const char rich[] = "Version:0.9\r\n<b>x</b>"; BYTE dib[40 + 16] = {40, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 1, 0, 32, 0};
+        if (!OpenClipboard(hwndMain)) printf("skipped (no clipboard in this session)\n");
+        else {
+            EmptyClipboard(); put(CF_UNICODETEXT, txt, sizeof txt); put(html, rich, sizeof rich); put(CF_DIB, dib, sizeof dib); CloseClipboard();
+            auto saved = saveClipboard();
+            if (OpenClipboard(hwndMain)) { EmptyClipboard(); const wchar_t other[] = L"copied"; put(CF_UNICODETEXT, other, sizeof other); CloseClipboard(); }
+            restoreClipboard(saved);
+            auto back = saveClipboard();
+            auto find = [&](vector<ClipFormat>& v, UINT f) -> const ClipFormat* { for (auto& c : v) if (c.fmt == f) return &c; return nullptr; };
+            auto same = [&](UINT f, const void* d, size_t n) { auto* c = find(back, f); return c && c->data.size() >= n && !memcmp(c->data.data(), d, n); };
+            if (!same(CF_UNICODETEXT, txt, sizeof txt) || !same(html, rich, sizeof rich) || !find(back, CF_DIB)) { mustFail++; printf("MUST FAIL: clipboard not put back (text/rich/image)\n"); }
+        }
+        DestroyWindow(hwndMain); hwndMain = nullptr;
+    }
+    // update manifest: the published one is signed by us, a changed byte or a short/empty signature is refused; versions compare by number
+    {
+        auto readAll = [&](const wchar_t* name) { std::ifstream f(std::filesystem::path(root) / L"site" / name, std::ios::binary); return std::string(std::istreambuf_iterator<char>(f), {}); };
+        std::string j = readAll(L"update.json"), sig = readAll(L"update.sig");
+        while (!sig.empty() && (sig.back() == '\n' || sig.back() == '\r' || sig.back() == ' ')) sig.pop_back();
+        std::string bad = j; if (!bad.empty()) bad[bad.size() / 2] ^= 1;
+        if (j.empty() || !manifestSigned(j, sig)) { mustFail++; printf("MUST FAIL: update.json is not accepted with update.sig\n"); }
+        if (manifestSigned(bad, sig) || manifestSigned(j, sig.substr(0, 100)) || manifestSigned(j, "") || manifestSigned("{}", sig)) { mustFail++; printf("MUST FAIL: a changed manifest or a bad signature was accepted\n"); }
+        if (sha256hex("abc") != "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") { mustFail++; printf("MUST FAIL: sha256\n"); }
+        if (!newerVersion("0.11.10", "0.11.9") || newerVersion("0.11.3", "0.11.3") || newerVersion("0.9.9", "0.11.0") || !newerVersion("1.0.0", "0.99.9")) { mustFail++; printf("MUST FAIL: version compare\n"); }
     }
     for (auto& m : must) {
         if (!enDict && wcspbrk(m.w, L".(")) { printf("skipped (no English spell checker): %s\n", utf8(m.w).c_str()); continue; }
