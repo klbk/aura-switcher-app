@@ -1,0 +1,8 @@
+# Every change is reviewed by the maintainer. linux/ and its tests and docs were contributed by an outside
+# contributor (beta, community-maintained); a code owner needs write access, so only the maintainer is listed.
+*                      @klbk
+/linux/                @klbk
+/tests/linux.cpp       @klbk
+/tests/run-linux.sh    @klbk
+/docs/linux*.md        @klbk
+/.github/              @klbk
