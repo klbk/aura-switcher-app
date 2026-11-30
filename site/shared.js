@@ -450,6 +450,12 @@ if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.p
     if (navigator.share) { try { await navigator.share({ title: document.title, url: link() }); } catch {} return; }
     location.href = "mailto:?subject=AURA%20Switcher&body=" + encodeURIComponent(link());  // no Web Share: write the link to yourself
   });
+  // sticky bar: shown only while the in-page phone blocks are off screen
+  const bar = document.querySelector(".stickybar"), blocks = [...document.querySelectorAll(".phone")], seen = new Set();
+  if (bar && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); bar.classList.toggle("off", seen.size > 0); });
+    blocks.forEach(b => io.observe(b));
+  } else if (bar) bar.classList.remove("off");
   document.querySelectorAll(".copylink").forEach(b => b.onclick = () => { count("copy-link"); copy(b); });
 }
 setLang(lang);

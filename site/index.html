@@ -144,6 +144,10 @@ footer strong { color:var(--text); }
 .phone .btn { font:inherit; font-weight:600; border:0; cursor:pointer; } .phone .btn.ghost { border:1px solid var(--line); color:var(--text); }
 .mobile .phone { display:block; } .mobile .arm { display:none; } .mobile .cta a:not(.coffee) { display:none; }
 .final .phone { margin-bottom:12px; }
+.stickybar { display:none; }
+.mobile .stickybar { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:50; justify-content:center; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:rgba(7,8,15,.92); border-top:1px solid var(--line); backdrop-filter:blur(10px); transition:transform .2s; }
+.mobile .stickybar.off { transform:translateY(110%); } .mobile .stickybar .btn { width:100%; max-width:420px; justify-content:center; font:inherit; font-weight:700; border:0; cursor:pointer; padding:13px 16px; }
+.mobile body { padding-bottom:76px; }
 @media (max-width:600px) { .mobile header.hero { padding-top:36px; } .mobile h1 { font-size:clamp(34px,10vw,48px); margin-top:16px; } .mobile .lead { font-size:16px; margin:14px auto 20px; }
   .mobile .pbtns .btn { padding:11px 16px; font-size:15px; } .mobile .pnote { font-size:15px; } }
 .ph { font-size:22px; font-weight:750; letter-spacing:-.02em; margin:0 auto 8px; } .ph:empty { display:none; }
@@ -240,6 +244,7 @@ footer strong { color:var(--text); }
   <div><span class="uaflag"></span><strong data-t="made"></strong></div>
   <div><span data-t="foot"></span> · <a href="https://donatello.to/aura-switcher" target="_blank" rel="noopener">☕ <span data-t="donate"></span></a> · <a href="mailto:auraswitcher@gmail.com">✉︎ <span data-t="contact"></span></a> · <a href="https://github.com/klbk/aura-switcher-app" target="_blank" rel="noopener">GitHub</a></div>
 </div></footer>
+<div class="stickybar off"><button class="btn light sendlink" data-t="phoneBtn"></button></div>
 <script src="i18n-more.js"></script>
 <script src="seo.js"></script>
 <script src="shared.js"></script>
