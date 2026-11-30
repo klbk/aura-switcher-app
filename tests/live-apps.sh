@@ -17,6 +17,8 @@ cat > $T/page.html <<'H'
 H
 echo "(Safari: open file://$T/page.html by hand in a NEW window, click the first field, then type ghbdsn and press ⇧⇧; Tab for the password field)" >&2
 START=$(defaults read com.chernov.aura hotkey 2>/dev/null)
+SKIP0=$(defaults read com.chernov.aura skipFirstAfterSwitch 2>/dev/null)
+defaults write com.chernov.aura skipFirstAfterSwitch -int 0   # the option keeps the first word after a manual switch; this test needs it off (restored at the end)
 aura_ok() { pgrep -x "AURA Switcher" >/dev/null && [[ "$(defaults read com.chernov.aura hotkey 2>/dev/null || echo shift)" == shift ]] && [[ "$(defaults read com.chernov.aura enabled 2>/dev/null || echo 1)" != 0 ]]; }
 windows() { # names of the windows of the user's apps, one line per window — before and after must be the same
   for a in TextEdit "Google Chrome" Safari "Visual Studio Code" "Code"; do
@@ -62,9 +64,9 @@ for app in "$@"; do
   [[ "$(frontpid)" == "$APPPID" ]] || { echo "| $app | — | — | SKIPPED: the test copy is not in front | ⚠️ |"; close_app $app; continue; }
   if [[ $app == Chrome ]]; then t0=$(text Chrome); [[ "$t0" == T:* ]] || { echo "| $app | — | — | SKIPPED: front window is not the test page ($t0) | ⚠️ |"; close_app $app; continue; }; fi
   row $app "empty field, double ⇧" UK "$(post empty | sed 's/Ukrainian-PC/UK/')"
-  post word >/dev/null; row $app "«ghbdsn» + double ⇧, text" "$(exp $app)" "$(text $app)"
-  post clear >/dev/null
   post space >/dev/null; row $app "«ghbdsn» + space (auto-correction), text" "$(exp $app " ")" "$(text $app)"
+  post clear >/dev/null
+  post word >/dev/null; row $app "«ghbdsn» + double ⇧, text" "$(exp $app)" "$(text $app)"
   post clear >/dev/null
   post select >/dev/null; row $app "«ghbdsn», select all, double ⇧, text" "$(exp $app)" "$(text $app)"
   post clear >/dev/null
@@ -76,6 +78,7 @@ for app in "$@"; do
   close_app $app; sleep 2
 done
 defaults write com.chernov.aura hotkey "${START:-shift}"
+defaults write com.chernov.aura skipFirstAfterSwitch -int "${SKIP0:-0}"
 sleep 1; windows > $T/after.txt
 if diff -q $T/before.txt $T/after.txt >/dev/null; then echo "windows of the user's apps before/after: unchanged ✅"
 else echo "WINDOWS DIFFER ⚠️:"; diff $T/before.txt $T/after.txt; fi
