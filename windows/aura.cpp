@@ -1375,6 +1375,7 @@ static wstring shownCode;
 // supersampled 4× for smooth letters and rounded corners.
 #ifdef AURA_TEST
 static wstring trayFaceUsed;   // which font the last icon was drawn with (the test prints it)
+static const wchar_t* trayFaceForce = nullptr; static int trayWeightForce = FW_NORMAL;   // the test draws a contact sheet with one font each
 #endif
 static bool highContrastOn() {
     HIGHCONTRASTW hc = {sizeof hc};
@@ -1407,6 +1408,9 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     std::vector<Face> faces;
     if (text.size() > 1 && text != L"--") faces.push_back({L"Bahnschrift SemiBold Condensed", FW_NORMAL});
     faces.push_back({L"Segoe UI", FW_HEAVY});
+#ifdef AURA_TEST
+    if (trayFaceForce) { faces.clear(); faces.push_back({trayFaceForce, trayWeightForce}); }
+#endif
     const int M = big * 3;
     BITMAPINFO mi = {}; mi.bmiHeader = {sizeof(BITMAPINFOHEADER), M, -M, 1, 32, BI_RGB};
     void* msrc; HDC mdc = CreateCompatibleDC(nullptr);

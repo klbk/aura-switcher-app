@@ -165,6 +165,30 @@ static int iconTest(const std::string& dir) {
         }
         writeBmp(dir + (hc ? "/icons-contrast.bmp" : dark ? "/icons-dark.bmp" : "/icons-light.bmp"), W, H, sheet);
     }
+    {   // the same tile in other fonts, one row each (24 px enlarged x5, then 16 px and 24 px at 1:1): which letters look least squeezed
+        struct F { const wchar_t* name; int w; } fonts[] = {{L"Bahnschrift SemiBold Condensed", FW_NORMAL}, {L"Bahnschrift SemiBold SemiCondensed", FW_NORMAL},
+            {L"Bahnschrift SemiBold", FW_NORMAL}, {L"Bahnschrift", FW_BOLD}, {L"Segoe UI", FW_BOLD}, {L"Segoe UI Semibold", FW_NORMAL}, {L"Segoe UI", FW_HEAVY}};
+        const int nf = 7, ncs = 4, rowH = 24 * 5 + 16, W2 = ncs * (24 * 5 + 16) + 120;
+        std::vector<DWORD> sheet(size_t(W2) * nf * rowH, 0x202020);
+        for (int fi = 0; fi < nf; fi++) for (int ci = 0; ci < ncs; ci++) {
+            trayFaceForce = fonts[fi].name; trayWeightForce = fonts[fi].w;
+            for (int pass = 0; pass < 3; pass++) {
+                int sz = pass == 0 ? 24 : pass == 1 ? 16 : 24, sc = pass == 0 ? 5 : 1;
+                std::vector<DWORD> px; renderTrayIcon(codes[ci], true, false, sz, px, false);
+                int ox = ci * (24 * 5 + 16) + 8, oy = fi * rowH + 8;
+                if (pass == 1) { ox += 24 * 5 - 40; oy += 24 * 5 - sz; } if (pass == 2) { ox += 24 * 5 - 20; oy += 24 * 5 - sz; }
+                for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+                    DWORD p = px[y * sz + x]; unsigned a = p >> 24;
+                    auto mix = [&](int sh) { return ((((p >> sh) & 255) * a + (0x20u) * (255 - a)) / 255) << sh; };
+                    DWORD c = mix(16) | mix(8) | mix(0);
+                    for (int dy = 0; dy < sc; dy++) for (int dx = 0; dx < sc; dx++) sheet[size_t(oy + y * sc + dy) * W2 + ox + x * sc + dx] = c;
+                }
+            }
+            printf("face %d: %ls %d (%ls)\n", fi, fonts[fi].name, fonts[fi].w, trayFaceUsed.c_str());
+        }
+        trayFaceForce = nullptr;
+        writeBmp(dir + "/icons-fonts.bmp", W2, nf * rowH, sheet);
+    }
     // letters against the tile: WCAG contrast of the two colours (on and off), at least 4.5
     auto lum = [](unsigned c) { double v[3]; for (int i = 0; i < 3; i++) { double q = ((c >> (16 - 8 * i)) & 255) / 255.0; v[i] = q <= 0.03928 ? q / 12.92 : pow((q + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     for (int on = 0; on < 2; on++) {
