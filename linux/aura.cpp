@@ -141,9 +141,21 @@ static bool readFile(const std::string& path, std::string& out) {
     std::ifstream f(path, std::ios::binary); if (!f) return false;
     std::stringstream ss; ss << f.rdbuf(); out = ss.str(); return true;
 }
+// a fresh file next to the target (never through a link or into a file someone else made), then renamed over it
 static bool writeFile(const std::string& path, const std::string& data) {
-    std::ofstream f(path, std::ios::binary | std::ios::trunc); if (!f) return false;
-    f << data; return bool(f);
+    std::string tmp = path + ".tmp";
+    unlink(tmp.c_str());
+    int fd = open(tmp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (fd < 0) return false;
+    bool ok = true;
+    for (size_t done = 0; ok && done < data.size();) {
+        ssize_t n = write(fd, data.data() + done, data.size() - done);
+        if (n < 0 && errno == EINTR) continue;
+        ok = n > 0; done += ok ? size_t(n) : 0;
+    }
+    ok = close(fd) == 0 && ok;
+    if (ok && rename(tmp.c_str(), path.c_str()) == 0) return true;
+    unlink(tmp.c_str()); return false;
 }
 
 // MARK: - Helper programs (clipboard, sound, dialogs, opening a link) — started directly, never through a shell
@@ -250,7 +262,7 @@ static void cfgSet(const char* name, const wstring& v) { conf()[name] = utf8(v);
 static void cfgFlush() {
     std::string s; for (auto& kv : conf()) s += kv.first + "=" + kv.second + "\n";
     makeDirs(configDir() + "/aura-switcher");
-    writeFile(settingsPath() + ".tmp", s); rename((settingsPath() + ".tmp").c_str(), settingsPath().c_str());
+    writeFile(settingsPath(), s);
 }
 static vector<wstring> split(const wstring& s) {
     vector<wstring> r; size_t a = 0;
@@ -2162,7 +2174,7 @@ int main(int argc, char** argv) {
         else { printf("usage: aura-switcher [--check] [--debug] [--version]\n"); return a == "--help" ? 0 : 2; }
     }
     // single instance: a second copy would double every correction
-    int lock = open((runtimeDir() + "/lock").c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+    int lock = open((runtimeDir() + "/lock").c_str(), O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
     if (!check && (lock < 0 || flock(lock, LOCK_EX | LOCK_NB) < 0)) { fprintf(stderr, "AURA Switcher is already running\n"); return 0; }
 
     if (sd_bus_open_user(&bus) < 0) { fprintf(stderr, "AURA Switcher: no D-Bus session bus\n"); return 1; }
