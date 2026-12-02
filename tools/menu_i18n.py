@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "dblKey", "trayFlags"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2259,16 +2259,117 @@ NEW = {
         "da": "Ret ikke første ord efter manuel skift af layout",
         "nb": "Ikke rett første ord etter manuell bytte av layout",
     },
+    "dblKey": {
+        "en": "Double {k}",
+        "uk": "Подвійний {k}",
+        "pl": "Podwójny {k}",
+        "de": "Doppeltes {k}",
+        "es": "Doble {k}",
+        "fr": "Double {k}",
+        "it": "Doppio {k}",
+        "pt": "{k} duplo",
+        "tr": "Çift {k}",
+        "nl": "Dubbel {k}",
+        "cs": "Dvojitý {k}",
+        "sv": "Dubbel {k}",
+        "fi": "Kaksois-{k}",
+        "ro": "{k} dublu",
+        "hu": "Dupla {k}",
+        "el": "Διπλό {k}",
+        "bg": "Двоен {k}",
+        "he": "{k} כפול",
+        "ar": "{k} مزدوج",
+        "hi": "डबल {k}",
+        "ko": "{k} 두 번",
+        "be": "Падвойны {k}",
+        "kk": "Қос {k}",
+        "ky": "Кош {k}",
+        "ka": "ორმაგი {k}",
+        "hy": "Կրկնակի {k}",
+        "az": "İkiqat {k}",
+        "sr": "Двоструки {k}",
+        "mk": "Двоен {k}",
+        "sk": "Dvojitý {k}",
+        "hr": "Dvostruki {k}",
+        "sl": "Dvojni {k}",
+        "lt": "Dvigubas {k}",
+        "lv": "Dubults {k}",
+        "et": "Topelt-{k}",
+        "da": "Dobbelt {k}",
+        "nb": "Dobbel {k}",
+        "is": "Tvöfalt {k}",
+        "sq": "{k} i dyfishtë",
+        "fa": "دو بار {k}",
+        "vi": "{k} hai lần",
+        "tg": "{k}-и дукарата",
+        "mn": "Давхар {k}",
+        "tt": "Икеле {k}",
+        "uz": "Ikki marta {k}",
+        "ga": "{k} faoi dhó",
+        "mt": "{k} doppju",
+        "cy": "{k} dwbl",
+    },
+    "trayFlags": {
+        "en": "Flags on the tray icon",
+        "uk": "Прапори на значку в треї",
+        "pl": "Flagi na ikonie w zasobniku",
+        "de": "Flaggen im Infobereich-Symbol",
+        "es": "Banderas en el icono de la bandeja",
+        "fr": "Drapeaux sur l’icône de la zone de notification",
+        "it": "Bandiere sull’icona nell’area di notifica",
+        "pt": "Bandeiras no ícone da bandeja",
+        "tr": "Tepsi simgesinde bayraklar",
+        "nl": "Vlaggen op het systeemvakpictogram",
+        "cs": "Vlajky na ikoně v oznamovací oblasti",
+        "sv": "Flaggor på ikonen i meddelandefältet",
+        "fi": "Liput ilmaisinalueen kuvakkeessa",
+        "ro": "Steaguri pe pictograma din tavă",
+        "hu": "Zászlók az értesítési terület ikonján",
+        "el": "Σημαίες στο εικονίδιο της περιοχής ειδοποιήσεων",
+        "bg": "Знамена на иконата в областта за уведомяване",
+        "he": "דגלים בסמל במגש המערכת",
+        "ar": "الأعلام على أيقونة شريط المهام",
+        "hi": "ट्रे आइकन पर झंडे",
+        "ko": "트레이 아이콘에 국기 표시",
+        "be": "Сцягі на значку ў трэі",
+        "kk": "Науадағы белгішеде жалаулар",
+        "ky": "Трейдеги белгиде желектер",
+        "ka": "დროშები უჯრის ხატულაზე",
+        "hy": "Դրոշներ սկուտեղի պատկերակի վրա",
+        "az": "Treydəki nişanda bayraqlar",
+        "sr": "Заставе на икони у системској траци",
+        "mk": "Знамиња на иконата во системската лента",
+        "sk": "Vlajky na ikone v oznamovacej oblasti",
+        "hr": "Zastave na ikoni u programskoj traci",
+        "sl": "Zastave na ikoni v sistemski vrstici",
+        "lt": "Vėliavos pranešimų srities piktogramoje",
+        "lv": "Karogi paziņojumu apgabala ikonā",
+        "et": "Lipud teavitusala ikoonil",
+        "da": "Flag på ikonet i meddelelsesområdet",
+        "nb": "Flagg på ikonet i systemstatusfeltet",
+        "is": "Fánar á tákninu á tilkynningasvæðinu",
+        "sq": "Flamuj në ikonën e shiritit",
+        "fa": "پرچم روی نماد سینی سیستم",
+        "vi": "Cờ trên biểu tượng khay hệ thống",
+        "tg": "Парчамҳо дар нишонаи трей",
+        "mn": "Трэйн дүрс дээр туг харуулах",
+        "tt": "Трей билгесендә флаглар",
+        "uz": "Trey belgisida bayroqlar",
+        "ga": "Bratacha ar dheilbhín an tráidire",
+        "mt": "Bnadar fuq l-ikona tat-trej",
+        "cy": "Baneri ar eicon yr hambwrdd",
+    },
 }
 
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 4, (code, len(lines))
+    assert len(lines) == len(KEYS) - 6, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
+    lines += [NEW["dblKey"][code], NEW["trayFlags"][code]]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 
