@@ -52,7 +52,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_DONATE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_DONATE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -91,6 +91,7 @@ struct Settings {
     bool sound = regGet(L"sound", L"1") == L"1";
     bool skipFirst = regGet(L"skipFirst", L"0") == L"1";  // the first word after a manual layout change stays as typed
     bool tip = regGet(L"tip", L"1") == L"1";             // tray tooltip with the layout code
+    bool flags = regGet(L"flags", L"0") == L"1";         // flags instead of the letters on the tray icon
     wstring hotkey = regGet(L"hotkey", L"shift");       // shift | ctrl | alt | off
     wstring uiLang = regGet(L"uiLang", L"");            // "" = system
     vector<wstring> excluded = split(regGet(L"excluded", L""));
@@ -99,7 +100,7 @@ struct Settings {
     Settings() { hkVk = hkFromName(hotkey); for (auto& p : split(regGet(L"bindings", L""))) { size_t e = p.find(L'='); if (e != wstring::npos) bindings[p.substr(0, e)] = p.substr(e + 1); } }
     void save() {
         hkVk = hkFromName(hotkey); regSet(L"hotkey", hotkey);
-        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0");
+        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0"); regSet(L"flags", flags ? L"1" : L"0");
         regSet(L"uiLang", uiLang); regSet(L"excluded", join(excluded)); regSet(L"words", join(words));
         vector<wstring> b; for (auto& kv : bindings) b.push_back(kv.first + L"=" + kv.second); regSet(L"bindings", join(b));
     }
@@ -1514,6 +1515,11 @@ static HICON customTrayIcon(const wstring& dir, const wstring& locale, int sz) {
     }
     return nullptr;
 }
+// Built-in flags (tools/flags.py); nullptr for a language without one.
+static HICON flagIcon(const wstring& locale, int sz) {
+    wstring name = L"FLAG_" + locale.substr(0, 2); CharUpperBuffW(&name[0], DWORD(name.size()));
+    return (HICON)LoadImageW(GetModuleHandleW(nullptr), name.c_str(), IMAGE_ICON, sz, sz, 0);
+}
 static wstring customIconDir() {
     wchar_t buf[MAX_PATH]; DWORD n = GetEnvironmentVariableW(L"APPDATA", buf, MAX_PATH);
     return n && n < MAX_PATH ? wstring(buf) + L"\\AURA Switcher\\icons" : wstring();
@@ -1527,7 +1533,12 @@ static void updateTray(bool force = false) {
     shownCode = key;
     HICON old = nid.hIcon;
     // switched off: the grey letters, so it stays visible that AURA is off
-    HICON own = active && !layouts.empty() && !customIconDir().empty() ? customTrayIcon(customIconDir(), layouts[layoutIndex(fgLayout())].locale, trayIconSize()) : nullptr;
+    HICON own = nullptr;
+    if (active && !layouts.empty()) {
+        wstring locale = layouts[layoutIndex(fgLayout())].locale;
+        if (!customIconDir().empty()) own = customTrayIcon(customIconDir(), locale, trayIconSize());
+        if (!own && S.flags) own = flagIcon(locale, trayIconSize());   // the user's file wins over the flag
+    }
     nid.hIcon = own ? own : makeTextIcon(code, active, due);
     if (S.tip) swprintf_s(nid.szTip, L"%ls", code.c_str()); else nid.szTip[0] = 0;   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
@@ -1871,6 +1882,7 @@ static void showMenu() {
     tog(sm, ID_SKIPFIRST, L_(L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови"), S.skipFirst, S.enabled && S.autoFix);
     tog(sm, ID_TIP, L_(L"Layout tooltip on the tray icon", L"Підказка з мовою на значку в треї"), S.tip);
     // Store version: login start is the package's startup task, switched in Windows Settings → Apps → Startup
+    tog(sm, ID_FLAGS, L_(L"Flags on the tray icon", L"Прапори на значку в треї"), S.flags);
     tog(sm, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || loginEnabled());
     AppendMenuW(sm, MF_SEPARATOR, 0, nullptr);
     HMENU em = CreatePopupMenu(); menuExDel = S.excluded;
@@ -1931,6 +1943,7 @@ static void showMenu() {
     else if (cmd == ID_SOUND) { S.sound = !S.sound; playSound(sndAuto); }
     else if (cmd == ID_SKIPFIRST) { S.skipFirst = !S.skipFirst; }
     else if (cmd == ID_TIP) { S.tip = !S.tip; updateTray(true); }
+    else if (cmd == ID_FLAGS) { S.flags = !S.flags; updateTray(true); }
     else if (cmd == ID_EXCLUDE) toggleExcluded(menuExe);
     else if (cmd >= ID_RECENT0 && cmd < ID_RECENT0 + recentExe.size()) toggleExcluded(recentExe[cmd - ID_RECENT0]);
     else if (cmd == ID_NOBIND) S.bindings.erase(menuExe);

@@ -199,6 +199,17 @@ static int iconTest(const std::string& dir) {
         printf("own tray icons: %s\n", ok ? "ok" : "FAILED");
         if (!ok) bad++;
     }
+    // built-in flags: every language but Tatar has one at the tray sizes
+    {
+        int missing = 0;
+        for (const wchar_t* c : UI_LANGS) {
+            HICON h = flagIcon(c, 16);
+            if (h) DestroyIcon(h); else if (wcscmp(c, L"tt")) { printf("no flag: %ls\n", c); missing++; }
+        }
+        if (HICON h = flagIcon(L"ru-RU", 32)) DestroyIcon(h); else missing++;
+        printf("tray flags: %s\n", missing ? "FAILED" : "ok");
+        if (missing) bad++;
+    }
     // letters against the tile: WCAG contrast of the two colours (on and off), at least 4.5
     auto lum = [](unsigned c) { double v[3]; for (int i = 0; i < 3; i++) { double q = ((c >> (16 - 8 * i)) & 255) / 255.0; v[i] = q <= 0.03928 ? q / 12.92 : pow((q + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     for (int on = 0; on < 2; on++) {
