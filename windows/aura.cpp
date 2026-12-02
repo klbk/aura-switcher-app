@@ -1505,6 +1505,20 @@ static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
     return icon;
 }
 
+// The user's own icon instead of the letters: <dir>\\<language>.ico, e.g. uk.ico or en.ico (ua.ico too).
+static HICON customTrayIcon(const wstring& dir, const wstring& locale, int sz) {
+    wstring lang = locale.substr(0, 2);
+    for (const wstring& name : {lang, lang == L"uk" ? wstring(L"ua") : wstring()}) {
+        if (name.empty()) continue;
+        if (HANDLE h = LoadImageW(nullptr, (dir + L"\\" + name + L".ico").c_str(), IMAGE_ICON, sz, sz, LR_LOADFROMFILE)) return (HICON)h;
+    }
+    return nullptr;
+}
+static wstring customIconDir() {
+    wchar_t buf[MAX_PATH]; DWORD n = GetEnvironmentVariableW(L"APPDATA", buf, MAX_PATH);
+    return n && n < MAX_PATH ? wstring(buf) + L"\\AURA Switcher\\icons" : wstring();
+}
+
 static void updateTray(bool force = false) {
     wstring code = layouts.empty() ? L"--" : layouts[layoutIndex(fgLayout())].code();
     bool due = updateDue();
@@ -1512,7 +1526,9 @@ static void updateTray(bool force = false) {
     if (!force && key == shownCode) return;
     shownCode = key;
     HICON old = nid.hIcon;
-    nid.hIcon = makeTextIcon(code, active, due);
+    // switched off: the grey letters, so it stays visible that AURA is off
+    HICON own = active && !layouts.empty() && !customIconDir().empty() ? customTrayIcon(customIconDir(), layouts[layoutIndex(fgLayout())].locale, trayIconSize()) : nullptr;
+    nid.hIcon = own ? own : makeTextIcon(code, active, due);
     if (S.tip) swprintf_s(nid.szTip, L"%ls", code.c_str()); else nid.szTip[0] = 0;   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
     if (old) DestroyIcon(old);

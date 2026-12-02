@@ -189,6 +189,16 @@ static int iconTest(const std::string& dir) {
         trayFaceForce = nullptr;
         writeBmp(dir + "/icons-fonts.bmp", W2, nf * rowH, sheet);
     }
+    // the user's own icons: found by language (ua.ico for Ukrainian too), letters otherwise
+    {
+        CreateDirectoryW(L"build\\own-icons", nullptr);
+        CopyFileW(L"windows\\aura.ico", L"build\\own-icons\\en.ico", FALSE);
+        CopyFileW(L"windows\\aura.ico", L"build\\own-icons\\ua.ico", FALSE);
+        auto found = [](const wchar_t* locale) { HICON h = customTrayIcon(L"build\\own-icons", locale, 32); if (h) DestroyIcon(h); return h != nullptr; };
+        bool ok = found(L"en-US") && found(L"uk-UA") && !found(L"pl-PL");
+        printf("own tray icons: %s\n", ok ? "ok" : "FAILED");
+        if (!ok) bad++;
+    }
     // letters against the tile: WCAG contrast of the two colours (on and off), at least 4.5
     auto lum = [](unsigned c) { double v[3]; for (int i = 0; i < 3; i++) { double q = ((c >> (16 - 8 * i)) & 255) / 255.0; v[i] = q <= 0.03928 ? q / 12.92 : pow((q + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     for (int on = 0; on < 2; on++) {
