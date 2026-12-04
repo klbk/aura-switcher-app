@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "dblKey", "trayFlags"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "dblKey", "trayFlags", "newWord"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -29,7 +29,7 @@ Empty
 Launch at login
 My words…
 AURA Switcher — my words
-AURA Switcher treats these words as correct: it never changes them, and fixes them when typed in the wrong layout. Separate them with commas.
+AURA Switcher treats these words as correct: it never changes them, and fixes them when typed in the wrong layout.
 Save
 Cancel
 Menu language
@@ -71,7 +71,7 @@ uk Українська
 Запускати під час входу
 Мої слова…
 AURA Switcher — мої слова
-Ці слова AURA Switcher вважає правильними: не змінює їх, а набрані не в тій розкладці — виправляє на них. Через кому.
+Ці слова AURA Switcher вважає правильними: не змінює їх, а набрані не в тій розкладці — виправляє на них.
 Зберегти
 Скасувати
 Мова меню
@@ -113,7 +113,7 @@ Pusto
 Uruchamiaj przy logowaniu
 Moje słowa…
 AURA Switcher — moje słowa
-AURA Switcher uznaje te słowa za poprawne: nigdy ich nie zmienia, a wpisane w złym układzie poprawia na nie. Oddziel je przecinkami.
+AURA Switcher uznaje te słowa za poprawne: nigdy ich nie zmienia, a wpisane w złym układzie poprawia na nie.
 Zapisz
 Anuluj
 Język menu
@@ -155,7 +155,7 @@ Leer
 Bei Anmeldung starten
 Meine Wörter…
 AURA Switcher — meine Wörter
-AURA Switcher hält diese Wörter für richtig: ändert sie nie und korrigiert sie, wenn sie im falschen Layout getippt wurden. Durch Kommas trennen.
+AURA Switcher hält diese Wörter für richtig: ändert sie nie und korrigiert sie, wenn sie im falschen Layout getippt wurden.
 Sichern
 Abbrechen
 Menüsprache
@@ -197,7 +197,7 @@ Vacío
 Abrir al iniciar sesión
 Mis palabras…
 AURA Switcher — mis palabras
-AURA Switcher considera correctas estas palabras: nunca las cambia y las corrige si se escriben con la distribución equivocada. Sepáralas con comas.
+AURA Switcher considera correctas estas palabras: nunca las cambia y las corrige si se escriben con la distribución equivocada.
 Guardar
 Cancelar
 Idioma del menú
@@ -239,7 +239,7 @@ Vide
 Ouvrir à la connexion
 Mes mots…
 AURA Switcher — mes mots
-AURA Switcher considère ces mots comme corrects : il ne les modifie jamais et les corrige s'ils sont tapés avec la mauvaise disposition. Séparez-les par des virgules.
+AURA Switcher considère ces mots comme corrects : il ne les modifie jamais et les corrige s'ils sont tapés avec la mauvaise disposition.
 Enregistrer
 Annuler
 Langue du menu
@@ -281,7 +281,7 @@ Vuoto
 Apri al login
 Le mie parole…
 AURA Switcher — le mie parole
-AURA Switcher considera corrette queste parole: non le modifica mai e le corregge se le digiti con il layout sbagliato. Separale con una virgola.
+AURA Switcher considera corrette queste parole: non le modifica mai e le corregge se le digiti con il layout sbagliato.
 Salva
 Annulla
 Lingua del menu
@@ -323,7 +323,7 @@ Vazio
 Abrir ao iniciar sessão
 As minhas palavras…
 AURA Switcher — as minhas palavras
-O AURA Switcher considera estas palavras corretas: nunca as altera e corrige-as se forem digitadas no layout errado. Separe-as com vírgulas.
+O AURA Switcher considera estas palavras corretas: nunca as altera e corrige-as se forem digitadas no layout errado.
 Guardar
 Cancelar
 Idioma do menu
@@ -365,7 +365,7 @@ Boş
 Oturum açılışında başlat
 Kelimelerim…
 AURA Switcher — kelimelerim
-AURA Switcher bu kelimeleri doğru kabul eder: asla değiştirmez, yanlış düzende yazılırsa onlara düzeltir. Virgülle ayırın.
+AURA Switcher bu kelimeleri doğru kabul eder: asla değiştirmez, yanlış düzende yazılırsa onlara düzeltir.
 Kaydet
 İptal
 Menü dili
@@ -407,7 +407,7 @@ Leeg
 Starten bij inloggen
 Mijn woorden…
 AURA Switcher — mijn woorden
-AURA Switcher beschouwt deze woorden als juist: verandert ze nooit en verbetert ze als ze in de verkeerde indeling zijn getypt. Scheid ze met komma's.
+AURA Switcher beschouwt deze woorden als juist: verandert ze nooit en verbetert ze als ze in de verkeerde indeling zijn getypt.
 Bewaar
 Annuleer
 Menutaal
@@ -449,7 +449,7 @@ Prázdné
 Spouštět po přihlášení
 Moje slova…
 AURA Switcher — moje slova
-AURA Switcher považuje tato slova za správná: nikdy je nemění a opraví je, když jsou napsána ve špatném rozložení. Oddělte je čárkami.
+AURA Switcher považuje tato slova za správná: nikdy je nemění a opraví je, když jsou napsána ve špatném rozložení.
 Uložit
 Zrušit
 Jazyk nabídky
@@ -491,7 +491,7 @@ Tomt
 Starta vid inloggning
 Mina ord…
 AURA Switcher — mina ord
-AURA Switcher ser dessa ord som rätt: ändrar dem aldrig och rättar dem om de skrivs med fel layout. Separera med kommatecken.
+AURA Switcher ser dessa ord som rätt: ändrar dem aldrig och rättar dem om de skrivs med fel layout.
 Spara
 Avbryt
 Menyspråk
@@ -533,7 +533,7 @@ Tyhjä
 Käynnistä kirjautuessa
 Omat sanat…
 AURA Switcher — omat sanat
-AURA Switcher pitää näitä sanoja oikeina: ei koskaan muuta niitä ja korjaa ne, jos ne on kirjoitettu väärällä asettelulla. Erota pilkuilla.
+AURA Switcher pitää näitä sanoja oikeina: ei koskaan muuta niitä ja korjaa ne, jos ne on kirjoitettu väärällä asettelulla.
 Tallenna
 Kumoa
 Valikon kieli
@@ -575,7 +575,7 @@ Gol
 Pornește la autentificare
 Cuvintele mele…
 AURA Switcher — cuvintele mele
-AURA Switcher consideră aceste cuvinte corecte: nu le schimbă niciodată și le corectează dacă sunt tastate în aranjamentul greșit. Separați-le prin virgulă.
+AURA Switcher consideră aceste cuvinte corecte: nu le schimbă niciodată și le corectează dacă sunt tastate în aranjamentul greșit.
 Salvează
 Anulează
 Limba meniului
@@ -617,7 +617,7 @@ Nyelvi hozzárendelések
 Indítás bejelentkezéskor
 Saját szavak…
 AURA Switcher — saját szavak
-Az AURA Switcher ezeket a szavakat helyesnek tekinti: soha nem módosítja őket, és kijavítja, ha rossz kiosztással gépelték. Vesszővel válassza el.
+Az AURA Switcher ezeket a szavakat helyesnek tekinti: soha nem módosítja őket, és kijavítja, ha rossz kiosztással gépelték.
 Mentés
 Mégse
 Menü nyelve
@@ -659,7 +659,7 @@ el Ελληνικά
 Εκκίνηση κατά τη σύνδεση
 Οι λέξεις μου…
 AURA Switcher — οι λέξεις μου
-Το AURA Switcher θεωρεί σωστές αυτές τις λέξεις: δεν τις αλλάζει ποτέ και τις διορθώνει όταν πληκτρολογηθούν με λάθος διάταξη. Χωρίστε τις με κόμμα.
+Το AURA Switcher θεωρεί σωστές αυτές τις λέξεις: δεν τις αλλάζει ποτέ και τις διορθώνει όταν πληκτρολογηθούν με λάθος διάταξη.
 Αποθήκευση
 Ακύρωση
 Γλώσσα μενού
@@ -701,7 +701,7 @@ bg Български
 Стартиране при вход
 Моите думи…
 AURA Switcher — моите думи
-AURA Switcher смята тези думи за правилни: никога не ги променя и ги поправя, ако са написани с грешната подредба. Разделете ги със запетая.
+AURA Switcher смята тези думи за правилни: никога не ги променя и ги поправя, ако са написани с грешната подредба.
 Запази
 Отказ
 Език на менюто
@@ -743,7 +743,7 @@ he עברית
 הפעלה בעת התחברות
 המילים שלי…
 AURA Switcher — המילים שלי
-AURA Switcher מתייחס למילים אלה כנכונות: לעולם לא משנה אותן, ומתקן אליהן כשהן מוקלדות בפריסה הלא נכונה. הפרידו בפסיקים.
+AURA Switcher מתייחס למילים אלה כנכונות: לעולם לא משנה אותן, ומתקן אליהן כשהן מוקלדות בפריסה הלא נכונה.
 שמירה
 ביטול
 שפת התפריט
@@ -785,7 +785,7 @@ ar العربية
 التشغيل عند تسجيل الدخول
 كلماتي…
 AURA Switcher — كلماتي
-يعدّ AURA Switcher هذه الكلمات صحيحة: لا يغيّرها أبدًا، ويصحّحها إليها إذا كُتبت بالتخطيط الخطأ. افصل بينها بفواصل.
+يعدّ AURA Switcher هذه الكلمات صحيحة: لا يغيّرها أبدًا، ويصحّحها إليها إذا كُتبت بالتخطيط الخطأ.
 حفظ
 إلغاء
 لغة القائمة
@@ -827,7 +827,7 @@ hi हिन्दी
 लॉगिन पर शुरू करें
 मेरे शब्द…
 AURA Switcher — मेरे शब्द
-AURA Switcher इन शब्दों को सही मानता है: इन्हें कभी नहीं बदलता, और गलत लेआउट में टाइप होने पर इन्हीं में सुधार देता है। अल्पविराम से अलग करें।
+AURA Switcher इन शब्दों को सही मानता है: इन्हें कभी नहीं बदलता, और गलत लेआउट में टाइप होने पर इन्हीं में सुधार देता है।
 सहेजें
 रद्द करें
 मेनू की भाषा
@@ -869,7 +869,7 @@ ko 한국어
 로그인 시 실행
 내 단어…
 AURA Switcher — 내 단어
-AURA Switcher는 이 단어들을 올바른 단어로 봅니다. 절대 바꾸지 않고, 잘못된 자판으로 입력되면 이 단어로 고칩니다. 쉼표로 구분하세요.
+AURA Switcher는 이 단어들을 올바른 단어로 봅니다. 절대 바꾸지 않고, 잘못된 자판으로 입력되면 이 단어로 고칩니다.
 저장
 취소
 메뉴 언어
@@ -911,7 +911,7 @@ be Беларуская
 Запускаць пры ўваходзе
 Мае словы…
 AURA Switcher — мае словы
-AURA Switcher лічыць гэтыя словы правільнымі: не мяняе іх, а набраныя ў няправільнай раскладцы — выпраўляе на іх. Праз коску.
+AURA Switcher лічыць гэтыя словы правільнымі: не мяняе іх, а набраныя ў няправільнай раскладцы — выпраўляе на іх.
 Захаваць
 Скасаваць
 Мова меню
@@ -953,7 +953,7 @@ kk Қазақша
 Кіргенде іске қосу
 Менің сөздерім…
 AURA Switcher — менің сөздерім
-AURA Switcher бұл сөздерді дұрыс деп санайды: оларды өзгертпейді, ал қате пернетақта орналасуымен терілсе, осыларға түзетеді. Үтірмен бөліңіз.
+AURA Switcher бұл сөздерді дұрыс деп санайды: оларды өзгертпейді, ал қате пернетақта орналасуымен терілсе, осыларға түзетеді.
 Сақтау
 Бас тарту
 Мәзір тілі
@@ -995,7 +995,7 @@ ky Кыргызча
 Кирүүдө иштетүү
 Менин сөздөрүм…
 AURA Switcher — менин сөздөрүм
-AURA Switcher бул сөздөрдү туура деп эсептейт: аларды өзгөртпөйт, ал эми клавиатуранын туура эмес жайгашуусунда терилсе, ушуларга оңдойт. Үтүр менен бөлүңүз.
+AURA Switcher бул сөздөрдү туура деп эсептейт: аларды өзгөртпөйт, ал эми клавиатуранын туура эмес жайгашуусунда терилсе, ушуларга оңдойт.
 Сактоо
 Жокко чыгаруу
 Меню тили
@@ -1037,7 +1037,7 @@ ka ქართული
 გაშვება შესვლისას
 ჩემი სიტყვები…
 AURA Switcher — ჩემი სიტყვები
-AURA Switcher ამ სიტყვებს სწორად მიიჩნევს: არ ცვლის მათ, ხოლო არასწორი განლაგებით აკრეფილს ამათ ასწორებს. გამოყავით მძიმეებით.
+AURA Switcher ამ სიტყვებს სწორად მიიჩნევს: არ ცვლის მათ, ხოლო არასწორი განლაგებით აკრეფილს ამათ ასწორებს.
 შენახვა
 გაუქმება
 მენიუს ენა
@@ -1079,7 +1079,7 @@ hy Հայերեն
 Գործարկել մուտքի ժամանակ
 Իմ բառերը…
 AURA Switcher — իմ բառերը
-AURA Switcher-ն այս բառերը ճիշտ է համարում՝ չի փոխում դրանք, իսկ սխալ դասավորությամբ տպվածները ուղղում է դրանց։ Բաժանեք ստորակետերով։
+AURA Switcher-ն այս բառերը ճիշտ է համարում՝ չի փոխում դրանք, իսկ սխալ դասավորությամբ տպվածները ուղղում է դրանց։
 Պահպանել
 Չեղարկել
 Ցանկի լեզուն
@@ -1121,7 +1121,7 @@ Boşdur
 Girişdə başlat
 Mənim sözlərim…
 AURA Switcher — mənim sözlərim
-AURA Switcher bu sözləri düzgün sayır: onları dəyişmir, səhv düzülüşdə yığılanda isə bunlara düzəldir. Vergüllə ayırın.
+AURA Switcher bu sözləri düzgün sayır: onları dəyişmir, səhv düzülüşdə yığılanda isə bunlara düzəldir.
 Saxla
 Ləğv et
 Menyu dili
@@ -1163,7 +1163,7 @@ sr Српски
 Покрени при пријави
 Моје речи…
 AURA Switcher — моје речи
-AURA Switcher сматра ове речи исправним: не мења их, а када су откуцане у погрешном распореду — исправља их на ове. Одвојите зарезима.
+AURA Switcher сматра ове речи исправним: не мења их, а када су откуцане у погрешном распореду — исправља их на ове.
 Сачувај
 Откажи
 Језик менија
@@ -1205,7 +1205,7 @@ mk Македонски
 Стартувај при најава
 Моите зборови…
 AURA Switcher — моите зборови
-AURA Switcher ги смета овие зборови за точни: не ги менува, а кога се напишани во погрешен распоред — ги исправа на нив. Одвојте ги со запирки.
+AURA Switcher ги смета овие зборови за точни: не ги менува, а кога се напишани во погрешен распоред — ги исправа на нив.
 Зачувај
 Откажи
 Јазик на менито
@@ -1247,7 +1247,7 @@ Prázdne
 Spúšťať po prihlásení
 Moje slová…
 AURA Switcher — moje slová
-AURA Switcher považuje tieto slová za správne: nikdy ich nemení a opravuje ich, keď sú napísané v nesprávnom rozložení. Oddeľte ich čiarkami.
+AURA Switcher považuje tieto slová za správne: nikdy ich nemení a opravuje ich, keď sú napísané v nesprávnom rozložení.
 Uložiť
 Zrušiť
 Jazyk ponuky
@@ -1289,7 +1289,7 @@ Prazno
 Pokreni pri prijavi
 Moje riječi…
 AURA Switcher — moje riječi
-AURA Switcher ove riječi smatra ispravnima: nikad ih ne mijenja, a ispravlja ih kad su utipkane u pogrešnom rasporedu. Odvojite ih zarezima.
+AURA Switcher ove riječi smatra ispravnima: nikad ih ne mijenja, a ispravlja ih kad su utipkane u pogrešnom rasporedu.
 Spremi
 Odustani
 Jezik izbornika
@@ -1331,7 +1331,7 @@ Prazno
 Zaženi ob prijavi
 Moje besede…
 AURA Switcher — moje besede
-AURA Switcher te besede šteje za pravilne: nikoli jih ne spremeni, popravi pa jih, če so natipkane v napačni razporeditvi. Ločite jih z vejicami.
+AURA Switcher te besede šteje za pravilne: nikoli jih ne spremeni, popravi pa jih, če so natipkane v napačni razporeditvi.
 Shrani
 Prekliči
 Jezik menija
@@ -1373,7 +1373,7 @@ Tuščia
 Paleisti prisijungiant
 Mano žodžiai…
 AURA Switcher — mano žodžiai
-AURA Switcher laiko šiuos žodžius teisingais: niekada jų nekeičia, o surinktus netinkamu išdėstymu — pataiso į juos. Atskirkite kableliais.
+AURA Switcher laiko šiuos žodžius teisingais: niekada jų nekeičia, o surinktus netinkamu išdėstymu — pataiso į juos.
 Išsaugoti
 Atšaukti
 Meniu kalba
@@ -1415,7 +1415,7 @@ Tukšs
 Palaist pieteikšanās brīdī
 Mani vārdi…
 AURA Switcher — mani vārdi
-AURA Switcher uzskata šos vārdus par pareiziem: nekad tos nemaina un labo uz tiem, ja tie ievadīti nepareizā izkārtojumā. Atdaliet ar komatiem.
+AURA Switcher uzskata šos vārdus par pareiziem: nekad tos nemaina un labo uz tiem, ja tie ievadīti nepareizā izkārtojumā.
 Saglabāt
 Atcelt
 Izvēlnes valoda
@@ -1457,7 +1457,7 @@ Tühi
 Käivita sisselogimisel
 Minu sõnad…
 AURA Switcher — minu sõnad
-AURA Switcher peab neid sõnu õigeks: ei muuda neid kunagi ja parandab nendeks, kui need on sisestatud vales paigutuses. Eralda komadega.
+AURA Switcher peab neid sõnu õigeks: ei muuda neid kunagi ja parandab nendeks, kui need on sisestatud vales paigutuses.
 Salvesta
 Tühista
 Menüü keel
@@ -1499,7 +1499,7 @@ Tom
 Start ved login
 Mine ord…
 AURA Switcher — mine ord
-AURA Switcher regner disse ord for korrekte: ændrer dem aldrig og retter til dem, når de er skrevet i forkert tastaturlayout. Adskil med komma.
+AURA Switcher regner disse ord for korrekte: ændrer dem aldrig og retter til dem, når de er skrevet i forkert tastaturlayout.
 Gem
 Annuller
 Menusprog
@@ -1541,7 +1541,7 @@ Tom
 Start ved innlogging
 Mine ord…
 AURA Switcher — mine ord
-AURA Switcher regner disse ordene som riktige: endrer dem aldri og retter til dem når de er skrevet med feil tastaturoppsett. Skill med komma.
+AURA Switcher regner disse ordene som riktige: endrer dem aldri og retter til dem når de er skrevet med feil tastaturoppsett.
 Lagre
 Avbryt
 Menyspråk
@@ -1583,7 +1583,7 @@ Tómt
 Ræsa við innskráningu
 Mín orð…
 AURA Switcher — mín orð
-AURA Switcher telur þessi orð rétt: breytir þeim aldrei og lagfærir í þau þegar þau eru rituð með röngu lyklaborðsskipulagi. Aðskildu með kommum.
+AURA Switcher telur þessi orð rétt: breytir þeim aldrei og lagfærir í þau þegar þau eru rituð með röngu lyklaborðsskipulagi.
 Vista
 Hætta við
 Tungumál valmyndar
@@ -1625,7 +1625,7 @@ Bosh
 Hap në hyrje
 Fjalët e mia…
 AURA Switcher — fjalët e mia
-AURA Switcher i konsideron këto fjalë të sakta: nuk i ndryshon kurrë dhe i korrigjon në to kur shkruhen me paraqitje të gabuar të tastierës. Ndajini me presje.
+AURA Switcher i konsideron këto fjalë të sakta: nuk i ndryshon kurrë dhe i korrigjon në to kur shkruhen me paraqitje të gabuar të tastierës.
 Ruaj
 Anulo
 Gjuha e menysë
@@ -1667,7 +1667,7 @@ fa فارسی
 اجرا هنگام ورود
 واژه‌های من…
 AURA Switcher — واژه‌های من
-AURA Switcher این واژه‌ها را درست می‌داند: هرگز تغییرشان نمی‌دهد و اگر با چیدمان اشتباه تایپ شوند، به آن‌ها اصلاحشان می‌کند. با ویرگول جدا کنید.
+AURA Switcher این واژه‌ها را درست می‌داند: هرگز تغییرشان نمی‌دهد و اگر با چیدمان اشتباه تایپ شوند، به آن‌ها اصلاحشان می‌کند.
 ذخیره
 لغو
 زبان منو
@@ -1709,7 +1709,7 @@ Trống
 Chạy khi đăng nhập
 Từ của tôi…
 AURA Switcher — từ của tôi
-AURA Switcher coi những từ này là đúng: không bao giờ đổi chúng và sửa thành chúng khi gõ sai bố cục bàn phím. Cách nhau bằng dấu phẩy.
+AURA Switcher coi những từ này là đúng: không bao giờ đổi chúng và sửa thành chúng khi gõ sai bố cục bàn phím.
 Lưu
 Hủy
 Ngôn ngữ menu
@@ -1751,7 +1751,7 @@ tg Тоҷикӣ
 Оғоз ҳангоми воридшавӣ
 Калимаҳои ман…
 AURA Switcher — калимаҳои ман
-AURA Switcher ин калимаҳоро дуруст мешуморад: онҳоро ҳаргиз тағйир намедиҳад ва агар бо тарҳбандии нодурусти клавиатура навишта шаванд, ба онҳо ислоҳ мекунад. Бо вергул ҷудо кунед.
+AURA Switcher ин калимаҳоро дуруст мешуморад: онҳоро ҳаргиз тағйир намедиҳад ва агар бо тарҳбандии нодурусти клавиатура навишта шаванд, ба онҳо ислоҳ мекунад.
 Захира кардан
 Бекор кардан
 Забони меню
@@ -1793,7 +1793,7 @@ mn Монгол
 Нэвтрэхэд эхлүүлэх
 Миний үгс…
 AURA Switcher — миний үгс
-AURA Switcher эдгээр үгсийг зөв гэж үздэг: хэзээ ч өөрчлөхгүй, буруу гарын байрлалаар бичигдсэн бол тэдгээр рүү засна. Таслалаар тусгаарлана уу.
+AURA Switcher эдгээр үгсийг зөв гэж үздэг: хэзээ ч өөрчлөхгүй, буруу гарын байрлалаар бичигдсэн бол тэдгээр рүү засна.
 Хадгалах
 Цуцлах
 Цэсний хэл
@@ -1835,7 +1835,7 @@ tt Татарча
 Керүдә эшләтеп җибәрергә
 Минем сүзләр…
 AURA Switcher — минем сүзләр
-AURA Switcher бу сүзләрне дөрес дип саный: аларны беркайчан да үзгәртми, ә дөрес булмаган клавиатура рәвешендә язылса, алар итеп төзәтә. Өтер белән аерыгыз.
+AURA Switcher бу сүзләрне дөрес дип саный: аларны беркайчан да үзгәртми, ә дөрес булмаган клавиатура рәвешендә язылса, алар итеп төзәтә.
 Саклау
 Баш тарту
 Меню теле
@@ -1877,7 +1877,7 @@ Boʻsh
 Kirishda ishga tushirish
 Mening soʻzlarim…
 AURA Switcher — mening soʻzlarim
-AURA Switcher bu soʻzlarni toʻgʻri deb hisoblaydi: ularni hech qachon oʻzgartirmaydi, notoʻgʻri klaviatura terilishida yozilsa, ularga tuzatadi. Vergul bilan ajrating.
+AURA Switcher bu soʻzlarni toʻgʻri deb hisoblaydi: ularni hech qachon oʻzgartirmaydi, notoʻgʻri klaviatura terilishida yozilsa, ularga tuzatadi.
 Saqlash
 Bekor qilish
 Menyu tili
@@ -1919,7 +1919,7 @@ Folamh
 Seol ag logáil isteach
 Mo chuid focal…
 AURA Switcher — mo chuid focal
-Measann AURA Switcher go bhfuil na focail seo ceart: ní athraíonn sé iad choíche, agus ceartaíonn sé chucu iad nuair a chlóscríobhtar le leagan amach mícheart iad. Deighil le camóga.
+Measann AURA Switcher go bhfuil na focail seo ceart: ní athraíonn sé iad choíche, agus ceartaíonn sé chucu iad nuair a chlóscríobhtar le leagan amach mícheart iad.
 Sábháil
 Cealaigh
 Teanga an roghchláir
@@ -1961,7 +1961,7 @@ Vojt
 Ibda mad-dħul
 Kliemi…
 AURA Switcher — kliemi
-AURA Switcher iqis dan il-kliem bħala korrett: ma jbiddlu qatt, u jikkoreġi għalih meta jinkiteb bi tqassim żbaljat tat-tastiera. Aqsamhom b’virgola.
+AURA Switcher iqis dan il-kliem bħala korrett: ma jbiddlu qatt, u jikkoreġi għalih meta jinkiteb bi tqassim żbaljat tat-tastiera.
 Salva
 Ikkanċella
 Lingwa tal-menu
@@ -2003,7 +2003,7 @@ Gwag
 Cychwyn wrth fewngofnodi
 Fy ngeiriau…
 AURA Switcher — fy ngeiriau
-Mae AURA Switcher yn ystyried bod y geiriau hyn yn gywir: nid yw byth yn eu newid, ac mae’n cywiro iddyn nhw pan fyddan nhw wedi’u teipio gyda’r cynllun bysellfwrdd anghywir. Gwahanwch â choma.
+Mae AURA Switcher yn ystyried bod y geiriau hyn yn gywir: nid yw byth yn eu newid, ac mae’n cywiro iddyn nhw pan fyddan nhw wedi’u teipio gyda’r cynllun bysellfwrdd anghywir.
 Cadw
 Diddymu
 Iaith y ddewislen
@@ -2361,15 +2361,66 @@ NEW = {
     },
 }
 
+NEW["newWord"] = {
+    "en": "New word",
+    "uk": "Нове слово",
+    "pl": "Nowe słowo",
+    "de": "Neues Wort",
+    "es": "Nueva palabra",
+    "fr": "Nouveau mot",
+    "it": "Nuova parola",
+    "pt": "Nova palavra",
+    "tr": "Yeni kelime",
+    "nl": "Nieuw woord",
+    "cs": "Nové slovo",
+    "sv": "Nytt ord",
+    "fi": "Uusi sana",
+    "ro": "Cuvânt nou",
+    "hu": "Új szó",
+    "el": "Νέα λέξη",
+    "bg": "Нова дума",
+    "he": "מילה חדשה",
+    "ar": "كلمة جديدة",
+    "hi": "नया शब्द",
+    "ko": "새 단어",
+    "be": "Новае слова",
+    "kk": "Жаңа сөз",
+    "ky": "Жаңы сөз",
+    "ka": "ახალი სიტყვა",
+    "hy": "Նոր բառ",
+    "az": "Yeni söz",
+    "sr": "Нова реч",
+    "mk": "Нов збор",
+    "sk": "Nové slovo",
+    "hr": "Nova riječ",
+    "sl": "Nova beseda",
+    "lt": "Naujas žodis",
+    "lv": "Jauns vārds",
+    "et": "Uus sõna",
+    "da": "Nyt ord",
+    "nb": "Nytt ord",
+    "is": "Nýtt orð",
+    "sq": "Fjalë e re",
+    "fa": "واژهٔ جدید",
+    "vi": "Từ mới",
+    "tg": "Калимаи нав",
+    "mn": "Шинэ үг",
+    "tt": "Яңа сүз",
+    "uz": "Yangi soʻz",
+    "ga": "Focal nua",
+    "mt": "Kelma ġdida",
+    "cy": "Gair newydd",
+}
+
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 6, (code, len(lines))
+    assert len(lines) == len(KEYS) - 7, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
-    lines += [NEW["dblKey"][code], NEW["trayFlags"][code]]
+    lines += [NEW["dblKey"][code], NEW["trayFlags"][code], NEW["newWord"][code]]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 

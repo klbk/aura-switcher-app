@@ -264,8 +264,7 @@ final class WordsWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate {
         table.dataSource = self; table.delegate = self
         let scroll = NSScrollView()
         scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.borderType = .bezelBorder
-        field.placeholderString = "geekbot"
-        field.target = self; field.action = #selector(addWords)
+                field.target = self; field.action = #selector(addWords)
         let plus = NSButton(title: "＋", target: self, action: #selector(addWords))
         let minus = NSButton(title: "−", target: self, action: #selector(removeWords))
         minus.keyEquivalent = "\u{8}"
@@ -281,6 +280,7 @@ final class WordsWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate {
 
     func show() {
         window.title = L("wordsTitle")
+        field.placeholderString = L("newWord")
         info.stringValue = L("wordsInfo")
         table.reloadData()
         window.center()
