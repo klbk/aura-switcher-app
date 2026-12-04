@@ -52,7 +52,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_DONATE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -386,6 +386,7 @@ static bool takeSkipNextWord() { if (!skipNextWord) return false; skipNextWord =
 static ULONGLONG shiftDownAt = 0, lastShiftTap = 0; static bool sawOther = false, shiftHeld = false;
 
 struct Snapshot { vector<Key> keys; int trailing; unsigned seq; vector<Key> before; };
+static wstring offerWord;  // the last double-⇧ result, the menu offers it for «My words»; memory only
 
 // the user went back into the text (Backspace over a space, arrows, a Ctrl/Alt/Win combo in the middle of a word):
 // until the next space AURA neither checks nor converts what is typed — it's the user's own word
@@ -1222,6 +1223,10 @@ static void onDoubleShift(Snapshot* s) {
             while (edgeTail < int(s->keys.size()) - 1 - edgeLead && sign(s->keys[s->keys.size() - 1 - edgeTail])) edgeTail++;
         }
         int lead = std::min(edgeLead, int(s->keys.size())), tail = std::min(edgeTail, int(s->keys.size()) - lead);
+        wstring core = n.text(vector<Key>(s->keys.begin() + lead, s->keys.end() - tail));
+        while (!core.empty() && !IsCharAlphaW(core.back())) core.pop_back();
+        while (!core.empty() && !IsCharAlphaW(core.front())) core.erase(0, 1);
+        offerWord = core.size() >= 2 && core.find(L' ') == wstring::npos ? lower(core) : L"";
         replaceIn(int(cur.text(s->keys).size()) + s->trailing, textKeepingEdges(s->keys, orig, n, lead, tail) + wstring(s->trailing, L' '), n);
         return;
     }
@@ -1745,15 +1750,40 @@ static wstring langName(const wstring& locale) {
     return locale;
 }
 
-// MARK: - Word exceptions dialog (small modal window, no resources)
+// MARK: - «My words» window (small modal window, no resources): one word per row, every change saved at once
+
+static HWND wordsDlg = nullptr, wordsList = nullptr, wordsEdit = nullptr;
+
+static bool hasWord(const wstring& w) { return std::find(S.words.begin(), S.words.end(), w) != S.words.end(); }
+
+static void fillWords() {
+    SendMessageW(wordsList, LB_RESETCONTENT, 0, 0);
+    for (auto& w : S.words) SendMessageW(wordsList, LB_ADDSTRING, 0, (LPARAM)w.c_str());
+}
+static void addTypedWords() {
+    int len = GetWindowTextLengthW(wordsEdit); wstring buf(len + 1, 0);
+    GetWindowTextW(wordsEdit, buf.data(), len + 1); buf.resize(len);
+    vector<wstring> r;
+    for (auto& w : parseWords(buf)) if (!hasWord(w)) r.push_back(w);
+    r.insert(r.end(), S.words.begin(), S.words.end());   // the newest on top, where they are seen
+    S.words = r; S.save();
+    SetWindowTextW(wordsEdit, L""); fillWords(); SetFocus(wordsEdit);
+}
+static void removeSelectedWords() {
+    vector<wstring> r;
+    for (size_t i = 0; i < S.words.size(); i++) if (SendMessageW(wordsList, LB_GETSEL, i, 0) <= 0) r.push_back(S.words[i]);
+    S.words = r; S.save(); fillWords();
+}
 
 static LRESULT CALLBACK wordsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
-    if (msg == WM_COMMAND && (LOWORD(wp) == IDOK || LOWORD(wp) == IDCANCEL)) { SetWindowLongPtrW(h, GWLP_USERDATA, LOWORD(wp)); return 0; }
-    if (msg == WM_CLOSE) { SetWindowLongPtrW(h, GWLP_USERDATA, IDCANCEL); return 0; }
+    if (msg == WM_COMMAND && LOWORD(wp) == IDOK) { addTypedWords(); return 0; }   // ＋ and Enter
+    if (msg == WM_COMMAND && LOWORD(wp) == 102) { removeSelectedWords(); return 0; }
+    if ((msg == WM_COMMAND && LOWORD(wp) == IDCANCEL) || msg == WM_CLOSE) { SetWindowLongPtrW(h, GWLP_USERDATA, 1); return 0; }
     return DefWindowProcW(h, msg, wp, lp);
 }
 
 static void editWords() {
+    if (wordsDlg) { SetForegroundWindow(wordsDlg); return; }
     static bool registered = false;
     HINSTANCE inst = GetModuleHandleW(nullptr);
     if (!registered) {
@@ -1767,39 +1797,34 @@ static void editWords() {
     ncm.lfMessageFont.lfHeight = -D(14);
     HFONT font = CreateFontIndirectW(&ncm.lfMessageFont);
 
-    RECT rc{0, 0, D(420), D(150)};
+    RECT rc{0, 0, D(360), D(400)};
     AdjustWindowRectEx(&rc, WS_CAPTION | WS_SYSMENU, FALSE, WS_EX_DLGMODALFRAME);
     int w = rc.right - rc.left, hgt = rc.bottom - rc.top;
     POINT p; GetCursorPos(&p);
     HMONITOR mon = MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST); MONITORINFO mi = {sizeof(mi)}; GetMonitorInfoW(mon, &mi);
     int x = (mi.rcWork.left + mi.rcWork.right - w) / 2, y = (mi.rcWork.top + mi.rcWork.bottom - hgt) / 3;
-    HWND dlg = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, L"AURAWords", L_(L"AURA Switcher — word exceptions", L"AURA Switcher — слова-винятки"),
+    wordsDlg = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, L"AURAWords", L_(L"AURA Switcher — my words", L"AURA Switcher — мої слова"),
                                WS_CAPTION | WS_SYSMENU, x, y, w, hgt, nullptr, nullptr, inst, nullptr);
     auto ctl = [&](const wchar_t* cls, const wchar_t* text, DWORD style, int cx, int cy, int cw, int ch, int id) {
-        HWND c = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style, D(cx), D(cy), D(cw), D(ch), dlg, (HMENU)(INT_PTR)id, inst, nullptr);
+        HWND c = CreateWindowExW(0, cls, text, WS_CHILD | WS_VISIBLE | style, D(cx), D(cy), D(cw), D(ch), wordsDlg, (HMENU)(INT_PTR)id, inst, nullptr);
         SendMessageW(c, WM_SETFONT, (WPARAM)font, TRUE);
         return c;
     };
-    ctl(L"STATIC", L_(L"AURA Switcher will never auto-correct these words. Separate them with commas.",
-                      L"Ці слова AURA Switcher ніколи не виправлятиме автоматично. Через кому."), 0, 16, 14, 388, 40, 0);
-    wstring cur; for (size_t i = 0; i < S.words.size(); i++) cur += (i ? L", " : L"") + S.words[i];
-    HWND edit = ctl(L"EDIT", cur.c_str(), WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 16, 60, 388, 28, 100);
-    SendMessageW(edit, EM_SETCUEBANNER, TRUE, (LPARAM)L"хз, ща, яж");
-    ctl(L"BUTTON", L_(L"Save", L"Зберегти"), WS_TABSTOP | BS_DEFPUSHBUTTON, 204, 106, 96, 30, IDOK);
-    ctl(L"BUTTON", L_(L"Cancel", L"Скасувати"), WS_TABSTOP, 308, 106, 96, 30, IDCANCEL);
+    ctl(L"STATIC", L_(L"AURA Switcher treats these words as correct: it never changes them, and fixes them when typed in the wrong layout. Separate them with commas.",
+                      L"Ці слова AURA Switcher вважає правильними: не змінює їх, а набрані не в тій розкладці — виправляє на них. Через кому."), 0, 16, 12, 328, 76, 0);
+    wordsList = ctl(L"LISTBOX", L"", WS_BORDER | WS_TABSTOP | WS_VSCROLL | LBS_EXTENDEDSEL | LBS_NOINTEGRALHEIGHT, 16, 92, 328, 252, 101);
+    wordsEdit = ctl(L"EDIT", L"", WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 16, 356, 240, 28, 100);
+    SendMessageW(wordsEdit, EM_SETCUEBANNER, TRUE, (LPARAM)L"geekbot");
+    ctl(L"BUTTON", L"＋", WS_TABSTOP | BS_DEFPUSHBUTTON, 264, 356, 36, 28, IDOK);
+    ctl(L"BUTTON", L"−", WS_TABSTOP, 308, 356, 36, 28, 102);
+    fillWords();
 
-    ShowWindow(dlg, SW_SHOW); SetForegroundWindow(dlg); SetFocus(edit);
-    SendMessageW(edit, EM_SETSEL, 0, -1);
+    ShowWindow(wordsDlg, SW_SHOW); SetForegroundWindow(wordsDlg); SetFocus(wordsEdit);
     MSG m;
-    while (!GetWindowLongPtrW(dlg, GWLP_USERDATA) && GetMessageW(&m, nullptr, 0, 0) > 0) {
-        if (!IsDialogMessageW(dlg, &m)) { TranslateMessage(&m); DispatchMessageW(&m); }
+    while (!GetWindowLongPtrW(wordsDlg, GWLP_USERDATA) && GetMessageW(&m, nullptr, 0, 0) > 0) {
+        if (!IsDialogMessageW(wordsDlg, &m)) { TranslateMessage(&m); DispatchMessageW(&m); }
     }
-    if (GetWindowLongPtrW(dlg, GWLP_USERDATA) == IDOK) {
-        int len = GetWindowTextLengthW(edit); wstring buf(len + 1, 0);
-        GetWindowTextW(edit, buf.data(), len + 1); buf.resize(len);
-        S.words = parseWords(buf);
-    }
-    DestroyWindow(dlg); DeleteObject(font);
+    DestroyWindow(wordsDlg); wordsDlg = nullptr; DeleteObject(font);
 }
 
 // Opens an email to the developer with version, Windows build and layouts already filled in.
@@ -1867,11 +1892,15 @@ static void showMenu() {
     }
     CheckMenuRadioItem(hm, ID_HK0, ID_HK0 + 3, ID_HK0 + hkI, MF_BYCOMMAND);
     AppendMenuW(m, MF_POPUP, (UINT_PTR)hm, hkTitle.c_str());
+    if (!offerWord.empty() && !hasWord(offerWord)) {
+        wstring name = L_(L"My words…", L"Мої слова…");
+        if (!name.empty() && name.back() == L'…') name.pop_back();
+        item(m, ID_ADDWORD, L"＋ «" + offerWord + L"» → " + name);
+    }
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
 
     if (!menuExe.empty()) {
-        item(m, 0, wstring(L_(L"Current app: ", L"Поточна програма: ")) + menuExe, false, false);
-        tog(m, ID_EXCLUDE, L_(L"Don't work in this app", L"Не працювати в цій програмі"), S.isExcluded(menuExe));
+        tog(m, ID_EXCLUDE, wstring(L_(L"Don't work in this app", L"Не працювати в цій програмі")) + L": " + menuExe, S.isExcluded(menuExe));
         HMENU lm = CreatePopupMenu();
         auto b = S.bindings.find(menuExe);
         item(lm, ID_NOBIND, L_(L"No binding", L"Без прив'язки"), b == S.bindings.end());
@@ -1962,6 +1991,7 @@ static void showMenu() {
         else setLogin(!loginEnabled());
     }
     else if (cmd == ID_WORDS) editWords();
+    else if (cmd == ID_ADDWORD && !offerWord.empty() && !hasWord(offerWord)) S.words.push_back(offerWord);
     else if (cmd == ID_REPORT) reportProblem();
     else if (cmd == ID_UPDATE && packaged())   // Store: the Store updates the app; open its page (Update / Open button)
         ShellExecuteW(nullptr, L"open", L"ms-windows-store://pdp/?productid=9PP3MK8CFCJK", nullptr, nullptr, SW_SHOWNORMAL);

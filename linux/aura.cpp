@@ -1826,8 +1826,7 @@ static void buildMenu() {
     separator(m);
 
     if (!menuApp.empty()) {
-        item(m, 0, wstring(L_(L"Current app: ", L"Поточна програма: ")) + menuApp);
-        item(m, ID_EXCLUDE, L_(L"Don't work in this app", L"Не працювати в цій програмі"), S.isExcluded(menuApp));
+        item(m, ID_EXCLUDE, wstring(L_(L"Don't work in this app", L"Не працювати в цій програмі")) + L": " + menuApp, S.isExcluded(menuApp));
         { MenuItem& lm = submenu(m, L_(L"Language for this app", L"Мова для цієї програми"));
           auto b = S.bindings.find(menuApp);
           item(lm, ID_NOBIND, L_(L"No binding", L"Без прив'язки"), b == S.bindings.end());

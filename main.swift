@@ -145,19 +145,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let url = c.url { NSWorkspace.shared.open(url) }
     }
 
-    func editWords() {
-        let a = NSAlert()
-        a.messageText = L("words").replacingOccurrences(of: "…", with: "")
-        a.informativeText = L("wordsInfo")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
-        field.stringValue = s.words.joined(separator: ", ")
-        field.placeholderString = "хз, ща, яж"
-        a.accessoryView = field
-        a.addButton(withTitle: L("save")); a.addButton(withTitle: L("cancel"))
-        a.window.initialFirstResponder = field
-        NSApp.activate(ignoringOtherApps: true)
-        if a.runModal() == .alertFirstButtonReturn { s.words = parseWords(field.stringValue) }
-    }
+    lazy var wordsWindow = WordsWindow()
+    func editWords() { wordsWindow.show() }
 
     func menuNeedsUpdate(_ m: NSMenu) {
         m.removeAllItems()
@@ -177,13 +166,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         m.addItem(hi)
         if engine.tap == nil { add(m, L("access"), enabled: true) {
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!) } }
+        if let w = engine.offerWord, !s.words.contains(w) {
+            add(m, "＋ «\(w)» → " + L("words").replacingOccurrences(of: "…", with: "")) { self.s.words.append(w) }
+        }
         m.addItem(.separator())
 
         let id = engine.frontBundle
-        add(m, L("app") + appName(id))
         if engine.frontIsGame { add(m, L("game")) }
         let ex = s.excluded.contains(id)
-        toggle(m, L("exclude"), ex) {
+        toggle(m, L("exclude") + ": " + appName(id), ex) {
             self.s.excluded = ex ? self.s.excluded.filter { $0 != id } : self.s.excluded + [id]
         }
         let langMenu = NSMenu()
@@ -252,6 +243,67 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add(m, L("donate")) { NSWorkspace.shared.open(URL(string: "https://donatello.to/aura-switcher")!) }
         add(m, L("quit")) { NSApp.terminate(nil) }
     }
+}
+
+/// «My words»: one word per row, added and removed one by one; every change is saved at once.
+final class WordsWindow: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 420), styleMask: [.titled, .closable], backing: .buffered, defer: true)
+    let table = NSTableView()
+    let field = NSTextField()
+    let info = NSTextField(wrappingLabelWithString: "")
+    var words: [String] { engine.settings.words }
+
+    override init() {
+        super.init()
+        window.isReleasedWhenClosed = false
+        let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("word"))
+        column.width = 290
+        table.addTableColumn(column)
+        table.headerView = nil
+        table.allowsMultipleSelection = true
+        table.dataSource = self; table.delegate = self
+        let scroll = NSScrollView()
+        scroll.documentView = table; scroll.hasVerticalScroller = true; scroll.borderType = .bezelBorder
+        field.placeholderString = "geekbot"
+        field.target = self; field.action = #selector(addWords)
+        let plus = NSButton(title: "＋", target: self, action: #selector(addWords))
+        let minus = NSButton(title: "−", target: self, action: #selector(removeWords))
+        minus.keyEquivalent = "\u{8}"
+        let row = NSStackView(views: [field, plus, minus])
+        let stack = NSStackView(views: [info, scroll, row])
+        stack.orientation = .vertical
+        stack.spacing = 10
+        stack.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        window.contentView = stack
+        for v in [info, scroll, row] { v.widthAnchor.constraint(equalToConstant: 312).isActive = true }
+        scroll.heightAnchor.constraint(equalToConstant: 280).isActive = true
+    }
+
+    func show() {
+        window.title = L("wordsTitle")
+        info.stringValue = L("wordsInfo")
+        table.reloadData()
+        window.center()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(field)
+    }
+
+    @objc func addWords() {
+        let new = parseWords(field.stringValue).filter { !words.contains($0) }
+        engine.settings.words = new + words   // the newest on top, where they are seen
+        field.stringValue = ""
+        table.reloadData()
+    }
+
+    @objc func removeWords() {
+        let gone = table.selectedRowIndexes
+        engine.settings.words = words.enumerated().filter { !gone.contains($0.offset) }.map(\.element)
+        table.reloadData()
+    }
+
+    func numberOfRows(in t: NSTableView) -> Int { words.count }
+    func tableView(_ t: NSTableView, viewFor c: NSTableColumn?, row: Int) -> NSView? { NSTextField(labelWithString: words[row]) }
 }
 
 final class ClosureItem: NSMenuItem {

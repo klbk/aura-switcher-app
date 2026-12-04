@@ -329,6 +329,7 @@ final class Engine {
     var word: [Key] = []        // word being typed
     var lastWord: [Key] = []    // previous word, still convertible
     var trailing = 0            // spaces typed after lastWord
+    var offerWord: String?      // the last double-⇧ result, the menu offers it for «My words»; memory only
     var before: [Key] = []      // one-letter word right before `word` («z буду»), fixed together with it
 
     var shiftDownAt: TimeInterval = 0, lastShiftTap: TimeInterval = 0, sawOther = false
@@ -892,6 +893,8 @@ final class Engine {
         }
         select(n)  // before the text: see autoCorrect
         let out = src.map { textKeepingEdges(keys, n, typed: $0, lead: edges.lead, tail: edges.tail) } ?? n.text(keys)
+        let core = n.text(Array(keys[edges.lead..<(keys.count - edges.tail)])).trimmingCharacters(in: CharacterSet.letters.inverted)
+        offerWord = core.count >= 2 && !core.contains(" ") ? core.lowercased() : nil
         replace(count: shown + trailing, with: out + String(repeating: " ", count: trailing))
     }
 
