@@ -1777,6 +1777,7 @@ static void removeSelectedWords() {
 }
 
 static LRESULT CALLBACK wordsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_CTLCOLORSTATIC) { SetBkMode((HDC)wp, TRANSPARENT); return (LRESULT)GetSysColorBrush(COLOR_WINDOW); }   // no gray box behind the text
     if (msg == WM_COMMAND && LOWORD(wp) == IDOK) { addTypedWords(); return 0; }   // ＋ and Enter
     if (msg == WM_COMMAND && LOWORD(wp) == 102) { removeSelectedWords(); return 0; }
     if ((msg == WM_COMMAND && LOWORD(wp) == IDCANCEL) || msg == WM_CLOSE) { SetWindowLongPtrW(h, GWLP_USERDATA, 1); return 0; }
