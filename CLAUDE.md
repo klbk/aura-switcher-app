@@ -30,5 +30,5 @@ Menu-bar app for macOS + Windows + Linux: fixes text typed in the wrong keyboard
 ## Docs & release order
 - Docs chain: README (uk/en pair) → one topic file in `docs/` (max one level deeper). Keep files short; split rather than grow. Every doc has a uk and an en twin that link to each other.
 - Numbers that go stale — version, language count (49 in `lang/`, 48 menu languages), beta label — live in `build.sh`, `windows/build.sh`, `linux/build.sh`, `lang/`; grep `0.10`, `49`, `48`, `alpha` across README, `docs/`, `translations/`, `site/` when bumping.
-- Release order: tests green on the release commit (CI + local + Mac live + Windows live) → both builds → `tools/update_manifest.py <version>` → GitHub release (tag `v<version>-beta`) → site (`site/latest.js`, badges) → Store.
+- Release order: tests green on the release commit (CI + local + Mac live + Windows live) → both builds → `tools/update_manifest.py <version>` → GitHub release (tag `v<version>-beta`) → site (`site/latest.js`, badges) → Store → Chocolatey (only if `windows/` changed: `tools/choco_update.py <version>`, commit, push, workflow `choco` with `push`).
 - Project history and decisions are in the Obsidian vault (`AURA Switcher/`, hub note `AURA Switcher.md`), not in this repo.
