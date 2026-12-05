@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>aura-switcher</id>
+    <version>0.11.6</version>
+    <title>AURA Switcher</title>
+    <authors>klbk</authors>
+    <owners>klbk</owners>
+    <projectUrl>https://klbk.github.io/aura-switcher/</projectUrl>
+    <projectSourceUrl>https://github.com/klbk/aura-switcher-app</projectSourceUrl>
+    <packageSourceUrl>https://github.com/klbk/aura-switcher-app</packageSourceUrl>
+    <bugTrackerUrl>https://github.com/klbk/aura-switcher-app/issues</bugTrackerUrl>
+    <releaseNotes>https://github.com/klbk/aura-switcher/releases/tag/v0.11.6-beta</releaseNotes>
+    <iconUrl>https://klbk.github.io/aura-switcher/favicon-192.png</iconUrl>
+    <licenseUrl>https://www.gnu.org/licenses/gpl-3.0.html</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <summary>Fixes text typed in the wrong keyboard layout.</summary>
+    <description>AURA Switcher is a free, open-source keyboard layout switcher. It fixes a word typed in the wrong layout right after Space ("ghbdsn" becomes "привіт"), and a double press of Shift converts the last word or the selected text. It works offline and supports 49 languages. Currently in beta.</description>
+    <tags>keyboard layout switcher punto-switcher portable foss</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

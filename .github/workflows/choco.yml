@@ -1,0 +1,48 @@
+# Chocolatey package (windows/choco): pack, install and uninstall on a clean runner. Run by hand: Actions → choco → Run workflow.
+# Sends it to community.chocolatey.org only with «push» ticked. For a new release update the version, URL and hashes first.
+name: choco
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Send the package to Chocolatey
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Pack
+        run: choco pack windows/choco/aura-switcher.nuspec --output-directory dist
+      - name: Install, start, uninstall
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $ErrorActionPreference = 'Stop'
+          choco install aura-switcher --source "$PWD\dist" -y --no-progress
+          $exe = "$env:ChocolateyInstall\lib\aura-switcher\tools\aura-switcher.exe"
+          $lnk = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'AURA Switcher.lnk'
+          if (!(Test-Path $exe) -or !(Test-Path $lnk)) { throw 'exe or shortcut missing' }
+          Start-Process $exe
+          Start-Sleep 5
+          if (!(Get-Process aura-switcher -ErrorAction SilentlyContinue)) { throw 'AURA did not stay running' }
+          choco uninstall aura-switcher -y --no-progress
+          if (Get-Process aura-switcher -ErrorAction SilentlyContinue) { throw 'AURA still running' }
+          if ((Test-Path $exe) -or (Test-Path $lnk)) { throw 'files left after uninstall' }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: nupkg
+          path: dist/*.nupkg
+      - name: Push to Chocolatey
+        if: inputs.push
+        env:
+          CHOCO_API_KEY: ${{ secrets.CHOCO_API_KEY }}
+        run: |
+          $nupkg = (Get-Item dist/*.nupkg).FullName
+          choco push $nupkg --source https://push.chocolatey.org/ --api-key $env:CHOCO_API_KEY
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
