@@ -246,6 +246,19 @@ for c in [CGKeyCode(5), 4, 49, 5, 4, 11] { press(c) }; for _ in 0..<4 { press(51
 if !engine.handsOff { mustFail += 1; print("MUST FAIL: Backspace into an earlier word must be handsOff") }
 engine.reset(); engine.fieldEmpty = { Engine.axFieldEmpty() }
 
+// the user's own word (handsOff) is not checked, but double ⇧ right after its space must still convert it (it used to
+// only switch the layout: the word was forgotten at the space)
+engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC")]; engine.reliable = [:]; engine.codes = engine.allCodes
+engine.reset(); engine.typedCount = 0; engine.typedUnknown = false; engine.fieldEmpty = { false }
+press(51); engine.releaseIfEmptyNow()  // Backspace with text left in the field → handsOff
+if !engine.handsOff { mustFail += 1; print("MUST FAIL: handsOff test setup") }
+engine.autoChecksQueued = 0
+for c in [CGKeyCode(37), 14, 9, 14, 37] { press(c) }; press(49)  // «level» on the keys, then a space
+if engine.lastWord.count != 5 || engine.trailing != 1 || engine.autoChecksQueued != 0 {
+    mustFail += 1; print("MUST FAIL: handsOff word + space: lastWord \(engine.lastWord.count), trailing \(engine.trailing), checks \(engine.autoChecksQueued); want 5, 1, 0")
+}
+engine.reset(); engine.fieldEmpty = { Engine.axFieldEmpty() }
+
 // the first word after a manual layout change stays as typed, only with the option on (off by default): the space that
 // ends it doesn't queue autoCorrect; the next word is checked again. Off, both words are queued.
 engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC")]; engine.reliable = [:]; engine.codes = engine.allCodes

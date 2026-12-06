@@ -793,7 +793,11 @@ static void onKey(Dev& dev, int code, int value, long long now) {
     } else if (handsOff) {
         // the user's own word: not checked, but its keys are kept — double ⇧ is an explicit command and converts it
         if (isCharKey(code)) word.push_back({uint16_t(code), shift, capsOn(dev)});
-        else resetState();  // a space, Return, Tab…: the user's word is over
+        else {  // a space, Return, Tab…: the user's word is over (after a space double ⇧ still converts it)
+            vector<Key> w; if (code == KEY_SPACE && !word.empty()) w = word;
+            resetState();
+            if (!w.empty()) { lastWord = w; trailing = 1; }
+        }
     } else if (code == KEY_SPACE) {
         if (!word.empty()) {
             lastWord = word; word.clear(); trailing = 1;

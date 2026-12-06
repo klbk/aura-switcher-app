@@ -504,7 +504,11 @@ static LRESULT CALLBACK kbHook(int code, WPARAM wp, LPARAM lp) {
     } else if (handsOff) {
         // the user's own word: not checked, but its keys are kept — double ⇧ is an explicit command and converts it
         if (isLetterVk(vk)) word.push_back(readKey(k));
-        else { if (vk == VK_SPACE && !word.empty()) takeSkipNextWord(); resetState(); }  // a space, Return, Tab…: the user's word is over
+        else {  // a space, Return, Tab…: the user's word is over (after a space double ⇧ still converts it)
+            vector<Key> w; if (vk == VK_SPACE && !word.empty()) { takeSkipNextWord(); w = word; }
+            resetState();
+            if (!w.empty()) { lastWord = w; trailing = 1; }
+        }
     } else if (vk == VK_SPACE) {
         if (!word.empty()) {
             lastWord = word; word.clear(); trailing = 1;

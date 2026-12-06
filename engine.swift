@@ -503,7 +503,13 @@ final class Engine {
             else { reset(); handsOff = true; releaseIfFieldEmpty() }
         case 49: // space (already delivered to the app)
             typedCount += 1
-            if handsOff { if !word.isEmpty { _ = takeSkipNextWord() }; reset(); return }  // the end of the user's own word: leave it as it is
+            if handsOff {  // the end of the user's own word: not checked, but double ⇧ right after the space still converts it
+                let w = word
+                if !w.isEmpty { _ = takeSkipNextWord() }
+                reset()
+                if !w.isEmpty { lastWord = w; trailing = 1 }
+                return
+            }
             if !word.isEmpty {
                 lastWord = word; word = []; trailing = 1
                 let kept = takeSkipNextWord()  // the first word after a manual layout change: left as typed
