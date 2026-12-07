@@ -515,7 +515,7 @@ static LRESULT CALLBACK kbHook(int code, WPARAM wp, LPARAM lp) {
             if (!takeSkipNextWord()) PostMessageW(hwndMain, WM_AUTO, 0, (LPARAM)new Snapshot{lastWord, 1, seq.load(), before});
         } else if (!lastWord.empty()) trailing++;
     } else if (isLetterVk(vk)) {
-        if (word.empty()) before = lastWord.size() == 1 && trailing == 1 ? lastWord : vector<Key>();
+        if (word.empty()) before = (lastWord.size() == 1 || lastWord.size() == 2) && trailing == 1 ? lastWord : vector<Key>();
         if (trailing > 0 || !lastWord.empty()) { lastWord.clear(); trailing = 0; }
         word.push_back(readKey(k));
     } else resetState();
@@ -1330,6 +1330,10 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     wstring out = textKeepingEdges(s->keys, cur, layouts[j], lead, tail);
     wstring b = layouts[j].text(s->before), bTyped = cur.text(s->before);
     bool fixBefore = s->before.size() == 1 && b != bTyped && isLetterWord(b, layouts[j].locale) && !isLetterWord(bTyped, cur.locale);
+    // two letters: «ті» (uk) / «ты» (ru) are the same keys and both words — alone it stays, but when the next word
+    // is only a word in the other layout, the pair says which language was meant
+    if (s->before.size() == 2 && b.size() == 2 && b != bTyped && isWord(b, layouts[j].locale) && isWord(bTyped, cur.locale)
+        && !isWord(cur.text(s->keys), cur.locale)) fixBefore = true;
     // UK/RU word spelled the same in both layouts: text is already right, only switch the layout
     int shown = int(cur.text(s->keys).size());  // on screen: accented letters are one character
     wstring sp(trailing, L' ');

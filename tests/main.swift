@@ -218,6 +218,21 @@ for w in ["было", "была", "были"] {
     if got != w { mustFail += 1; print("MUST FAIL: \(w) (ru typed in en, uk+ru+en) → \(got ?? "unchanged")") }
 }
 
+
+// two-letter word before a fixed word: «ті как» typed in Ukrainian = «ты как» (ru) — both «ті» and «ты» are words, the next word decides
+engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]
+do {
+    let enL = engine.layouts[0], ukL = engine.layouts[1], ruL = engine.layouts[2]
+    forcedLang = "uk"
+    for (b, w, wantFix) in [("ты", "как", true), ("ты", "думаешь", true), ("ти", "знаєш", false), ("не", "знаю", false), ("ты", "дом", true), ("ок", "всё", false)] {
+        guard let bk = keys(b, in: ruL, typedIn: ukL), let wk = keys(w, in: ruL, typedIn: ukL) else { continue }
+        let fix = engine.autoFix(wk)
+        let got = fix != nil && engine.fixesBefore(fix!, engine.typedLayout(wk), bk, typed: engine.typedLayout(wk)?.text(wk))
+        if got != wantFix { mustFail += 1; print("MUST FAIL: two-letter before: «\(b) \(w)» typed in uk → fix before \(got), expected \(wantFix)") }
+    }
+    _ = enL
+}
+
 // handsOff: Backspace/Delete on an emptied field must not leave the next word unchecked (audit P1 №1)
 func press(_ code: CGKeyCode) { engine.handleKey(CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true)!) }
 for (name, code, empty, want) in [("backspace, field empty", CGKeyCode(51), Bool?.some(true), false),

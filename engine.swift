@@ -527,7 +527,7 @@ final class Engine {
             if codes.contains(code) { typedCount += 1 } else { typedCount = 0; typedUnknown = false }  // Return, Tab…: the field starts over
             if handsOff { if codes.contains(code) { word.append(key(e, code)) } else { reset() }; return }  // Return, Tab…: over
             if codes.contains(code) {
-                if word.isEmpty { before = lastWord.count == 1 && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil
+                if word.isEmpty { before = (1...2).contains(lastWord.count) && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil
                                   wordStartLang = ownLang ?? currentLang() }
                 if trailing > 0 || !lastWord.isEmpty { lastWord = []; trailing = 0 }
                 word.append(key(e, code))
@@ -616,13 +616,27 @@ final class Engine {
     }
 
     /// puts the fixed word on screen: `trailing` = spaces typed after it (1 after a space, 0 before Return)
+    /// the word(s) right before the fixed one are retyped with it: one letter («z буду» → «я буду») or two («ті» / «ты»)
+    func fixesBefore(_ fix: Layout, _ src: Layout?, _ before: [Key], typed: String?) -> Bool {
+        let b = fix.text(before), bTyped = src?.text(before) ?? ""
+        guard b.count == before.count, b != bTyped else { return false }
+        if before.count == 1 {
+            return Engine.letterWords[fix.lang]?.contains(b.lowercased()) == true
+                && Engine.letterWords[src?.lang ?? ""]?.contains(bTyped.lowercased()) != true
+        }
+        // two letters: «ті» (uk) / «ты» (ru) are the same keys and both words — alone it stays, but when the next word
+        // is only a word in the other layout, the pair says which language was meant
+        return before.count == 2
+            && Engine.twoLetterWords[fix.lang]?.contains(b.lowercased()) == true
+            && Engine.twoLetterWords[src?.lang ?? ""]?.contains(bTyped.lowercased()) == true
+            && !isWord(typed ?? "", src?.lang ?? "")
+    }
+
     func applyFix(_ fix: Layout, _ keys: [Key], before: [Key], trailing: Int, edges: (lead: Int, tail: Int) = (0, 0)) {
         let src = typedLayout(keys), typed = src?.text(keys)
         let out = src.map { textKeepingEdges(keys, fix, typed: $0, lead: edges.lead, tail: edges.tail) } ?? fix.text(keys)
         let b = fix.text(before), bTyped = src?.text(before) ?? ""
-        let fixBefore = before.count == 1 && b.count == 1 && b != bTyped
-            && Engine.letterWords[fix.lang]?.contains(b.lowercased()) == true
-            && Engine.letterWords[src?.lang ?? ""]?.contains(bTyped.lowercased()) != true
+        let fixBefore = fixesBefore(fix, src, before, typed: typed)
         // UK/RU word spelled the same in both layouts: text is already right, only switch the layout
         let shown = typed?.count ?? keys.count  // on screen: accented letters are one character
         let sp = String(repeating: " ", count: trailing)
