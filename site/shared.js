@@ -330,30 +330,30 @@ const FAQ = {
 };
 for (const k in T) { const e = FAQ[k] || FAQ.en; FAQ_KEYS.forEach((key, i) => { if (T[k][key] === undefined) T[k][key] = e[i]; }); }
 // The app's menu, shown on the page (strings from engine.swift uiStrings)
-const MENU_KEYS = ["menabled", "mauto", "msound", "mapp", "mexclude", "mappLang", "mexclusions", "mbindings"];
+const MENU_KEYS = ["menabled", "mauto", "msound", "mapp", "mexclude", "mappLang", "msettings", "mupdate", "mdonate", "mquit"];
 const MENU = {
-  en: ["Enabled", "Auto-correction", "Sound", "App: ", "Don't work in this app", "Language for this app", "Exclusions", "Language bindings"],
-  uk: ["Увімкнено", "Автовиправлення", "Звук", "Програма: ", "Не працювати в цій програмі", "Мова для цієї програми", "Винятки", "Прив'язки мов"],
-  pl: ["Włączone", "Autokorekta", "Dźwięk", "Aplikacja: ", "Nie działaj w tej aplikacji", "Język dla tej aplikacji", "Wyjątki", "Przypisania języków"],
-  de: ["Aktiviert", "Autokorrektur", "Ton", "App: ", "In dieser App nicht aktiv", "Sprache für diese App", "Ausnahmen", "Sprachzuordnungen"],
-  es: ["Activado", "Autocorrección", "Sonido", "App: ", "No funcionar en esta app", "Idioma para esta app", "Excepciones", "Idiomas asignados"],
-  fr: ["Activé", "Correction automatique", "Son", "App : ", "Ne pas fonctionner dans cette app", "Langue pour cette app", "Exceptions", "Langues associées"],
-  it: ["Attivo", "Correzione automatica", "Suono", "App: ", "Non funzionare in questa app", "Lingua per questa app", "Eccezioni", "Lingue associate"],
-  pt: ["Ativado", "Correção automática", "Som", "App: ", "Não funcionar nesta app", "Idioma para esta app", "Exceções", "Idiomas associados"],
-  tr: ["Etkin", "Otomatik düzeltme", "Ses", "Uygulama: ", "Bu uygulamada çalışma", "Bu uygulama için dil", "İstisnalar", "Dil atamaları"],
-  nl: ["Ingeschakeld", "Autocorrectie", "Geluid", "App: ", "Niet werken in deze app", "Taal voor deze app", "Uitzonderingen", "Taalkoppelingen"],
-  cs: ["Zapnuto", "Automatické opravy", "Zvuk", "Aplikace: ", "Nefungovat v této aplikaci", "Jazyk pro tuto aplikaci", "Výjimky", "Přiřazení jazyků"],
-  sv: ["Aktiverad", "Autokorrigering", "Ljud", "App: ", "Arbeta inte i den här appen", "Språk för den här appen", "Undantag", "Språkkopplingar"],
-  fi: ["Käytössä", "Automaattinen korjaus", "Ääni", "Ohjelma: ", "Älä toimi tässä ohjelmassa", "Kieli tälle ohjelmalle", "Poikkeukset", "Kieliliitokset"],
-  ro: ["Activat", "Corectare automată", "Sunet", "Aplicație: ", "Nu funcționa în această aplicație", "Limba pentru această aplicație", "Excepții", "Limbi asociate"],
-  hu: ["Bekapcsolva", "Automatikus javítás", "Hang", "Alkalmazás: ", "Ne működjön ebben az alkalmazásban", "Nyelv ehhez az alkalmazáshoz", "Kivételek", "Nyelvi hozzárendelések"],
-  el: ["Ενεργό", "Αυτόματη διόρθωση", "Ήχος", "Εφαρμογή: ", "Να μη λειτουργεί σε αυτή την εφαρμογή", "Γλώσσα για αυτή την εφαρμογή", "Εξαιρέσεις", "Αντιστοιχίσεις γλωσσών"],
-  bg: ["Включено", "Автокорекция", "Звук", "Програма: ", "Да не работи в тази програма", "Език за тази програма", "Изключения", "Обвързани езици"],
-  he: ["מופעל", "תיקון אוטומטי", "צליל", "יישום: ", "לא לפעול ביישום זה", "שפה ליישום זה", "חריגים", "שיוכי שפה"],
-  ar: ["مفعّل", "التصحيح التلقائي", "الصوت", "التطبيق: ", "لا تعمل في هذا التطبيق", "لغة هذا التطبيق", "الاستثناءات", "ربط اللغات"],
-  hi: ["चालू", "स्वतः सुधार", "ध्वनि", "ऐप: ", "इस ऐप में काम न करें", "इस ऐप की भाषा", "अपवाद", "भाषा बंधन"],
-  ko: ["켜기", "자동 수정", "소리", "앱: ", "이 앱에서 작동 안 함", "이 앱의 언어", "예외", "언어 지정"],
-  zh: ["已启用", "自动纠错", "音效", "应用： ", "不在该应用中启用", "此应用语言", "不生效应用列表", "语言绑定"],
+  en: ["Enabled", "Auto-correction", "Sound", "App: ", "Don't work in this app", "Language for this app", "Settings", "Check for updates", "Support AURA Switcher ☕", "Quit"],
+  uk: ["Увімкнено", "Автовиправлення", "Звук", "Програма: ", "Не працювати в цій програмі", "Мова для цієї програми", "Налаштування", "Перевірити оновлення", "Підтримати AURA Switcher ☕", "Вихід"],
+  pl: ["Włączone", "Autokorekta", "Dźwięk", "Aplikacja: ", "Nie działaj w tej aplikacji", "Język dla tej aplikacji", "Ustawienia", "Sprawdź aktualizacje", "Wesprzyj AURA Switcher ☕", "Zakończ"],
+  de: ["Aktiviert", "Autokorrektur", "Ton", "App: ", "In dieser App nicht aktiv", "Sprache für diese App", "Einstellungen", "Nach Updates suchen", "AURA Switcher unterstützen ☕", "Beenden"],
+  es: ["Activado", "Autocorrección", "Sonido", "App: ", "No funcionar en esta app", "Idioma para esta app", "Ajustes", "Buscar actualizaciones", "Apoyar AURA Switcher ☕", "Salir"],
+  fr: ["Activé", "Correction automatique", "Son", "App : ", "Ne pas fonctionner dans cette app", "Langue pour cette app", "Réglages", "Rechercher des mises à jour", "Soutenir AURA Switcher ☕", "Quitter"],
+  it: ["Attivo", "Correzione automatica", "Suono", "App: ", "Non funzionare in questa app", "Lingua per questa app", "Impostazioni", "Controlla aggiornamenti", "Sostieni AURA Switcher ☕", "Esci"],
+  pt: ["Ativado", "Correção automática", "Som", "App: ", "Não funcionar nesta app", "Idioma para esta app", "Definições", "Procurar atualizações", "Apoiar o AURA Switcher ☕", "Sair"],
+  tr: ["Etkin", "Otomatik düzeltme", "Ses", "Uygulama: ", "Bu uygulamada çalışma", "Bu uygulama için dil", "Ayarlar", "Güncellemeleri denetle", "AURA Switcher'ı destekle ☕", "Çık"],
+  nl: ["Ingeschakeld", "Autocorrectie", "Geluid", "App: ", "Niet werken in deze app", "Taal voor deze app", "Instellingen", "Zoek naar updates", "Steun AURA Switcher ☕", "Stop"],
+  cs: ["Zapnuto", "Automatické opravy", "Zvuk", "Aplikace: ", "Nefungovat v této aplikaci", "Jazyk pro tuto aplikaci", "Nastavení", "Zkontrolovat aktualizace", "Podpořit AURA Switcher ☕", "Ukončit"],
+  sv: ["Aktiverad", "Autokorrigering", "Ljud", "App: ", "Arbeta inte i den här appen", "Språk för den här appen", "Inställningar", "Sök efter uppdateringar", "Stöd AURA Switcher ☕", "Avsluta"],
+  fi: ["Käytössä", "Automaattinen korjaus", "Ääni", "Ohjelma: ", "Älä toimi tässä ohjelmassa", "Kieli tälle ohjelmalle", "Asetukset", "Tarkista päivitykset", "Tue AURA Switcheriä ☕", "Lopeta"],
+  ro: ["Activat", "Corectare automată", "Sunet", "Aplicație: ", "Nu funcționa în această aplicație", "Limba pentru această aplicație", "Setări", "Caută actualizări", "Susține AURA Switcher ☕", "Ieșire"],
+  hu: ["Bekapcsolva", "Automatikus javítás", "Hang", "Alkalmazás: ", "Ne működjön ebben az alkalmazásban", "Nyelv ehhez az alkalmazáshoz", "Beállítások", "Frissítések keresése", "Az AURA Switcher támogatása ☕", "Kilépés"],
+  el: ["Ενεργό", "Αυτόματη διόρθωση", "Ήχος", "Εφαρμογή: ", "Να μη λειτουργεί σε αυτή την εφαρμογή", "Γλώσσα για αυτή την εφαρμογή", "Ρυθμίσεις", "Έλεγχος για ενημερώσεις", "Υποστηρίξτε το AURA Switcher ☕", "Έξοδος"],
+  bg: ["Включено", "Автокорекция", "Звук", "Програма: ", "Да не работи в тази програма", "Език за тази програма", "Настройки", "Проверка за актуализации", "Подкрепете AURA Switcher ☕", "Изход"],
+  he: ["מופעל", "תיקון אוטומטי", "צליל", "יישום: ", "לא לפעול ביישום זה", "שפה ליישום זה", "הגדרות", "בדיקת עדכונים", "תמכו ב-AURA Switcher ☕", "יציאה"],
+  ar: ["مفعّل", "التصحيح التلقائي", "الصوت", "التطبيق: ", "لا تعمل في هذا التطبيق", "لغة هذا التطبيق", "الإعدادات", "التحقق من التحديثات", "ادعم AURA Switcher ☕", "إنهاء"],
+  hi: ["चालू", "स्वतः सुधार", "ध्वनि", "ऐप: ", "इस ऐप में काम न करें", "इस ऐप की भाषा", "सेटिंग्स", "अपडेट जाँचें", "AURA Switcher का समर्थन करें ☕", "बंद करें"],
+  ko: ["켜기", "자동 수정", "소리", "앱: ", "이 앱에서 작동 안 함", "이 앱의 언어", "설정", "업데이트 확인", "AURA Switcher 후원하기 ☕", "종료"],
+  zh: ["已启用", "自动纠错", "音效", "应用： ", "不在该应用中启用", "此应用语言", "设置", "检查更新", "赞助 AURA Switcher ☕", "退出"],
 };
 for (const k in T) { const e = MENU[k] || MENU.en; MENU_KEYS.forEach((key, i) => { if (T[k][key] === undefined) T[k][key] = e[i]; }); }
 if (typeof SEO !== "undefined") for (const k in SEO) if (T[k]) Object.assign(T[k], SEO[k]);  // seo.js: title, description, "alternative to…"

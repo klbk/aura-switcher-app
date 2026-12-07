@@ -328,7 +328,7 @@ const MORE = {
     safeH: "Гэта бяспечна?", safe1h: "Адкрыты код", safe1p: "Увесь код ляжыць на <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: кожны можа праверыць, што робіць праграма.",
     safe2h: "Навошта доступ да клавіятуры", safe2p: "Каб бачыць набранае слова і выправіць яго. Тэкст не захоўваецца і нікуды не адпраўляецца, інтэрнэт праграме не патрэбны.",
     safe3h: "Папярэджанне пры першым запуску — гэта нармальна", safe3p: "Бэта пакуль без платнага подпісу Apple і Microsoft. Mac: «Гатова» → Сістэмныя налады → Прыватнасць і бяспека → «Усё роўна адкрыць». Windows: «Падрабязней» → «Усё роўна выканаць».",
-    menabled: "Уключана", mauto: "Аўтавыпраўленне", msound: "Гук", mapp: "Праграма: ", mexclude: "Не працаваць у гэтай праграме", mappLang: "Мова для гэтай праграмы", mexclusions: "Выключэнні", mbindings: "Прывязкі моў" },
+    menabled: "Уключана", mauto: "Аўтавыпраўленне", msound: "Гук", mapp: "Праграма: ", mexclude: "Не працаваць у гэтай праграме", mappLang: "Мова для гэтай праграмы", msettings: "Налады", mupdate: "Праверыць абнаўленні", mdonate: "Падтрымаць AURA Switcher ☕", mquit: "Выхад" },
 
   kk: { name: "Қазақша", title: "AURA Switcher — пернетақта орналасуы өзі түзетіледі", badge: "Бета 0.11.6 · тегін · тіркелусіз",
     h1: "Жай ғана теріңіз.<br>Орналасуды <span class=\"hl\">AURA</span> түзетеді", lead: "«привіт» орнына «ghbdsn» теріп қойдыңыз ба? AURA байқап, бос орыннан кейін-ақ түзетеді. macOS және Windows үшін.",
@@ -352,7 +352,7 @@ const MORE = {
     safeH: "Бұл қауіпсіз бе?", safe1h: "Ашық код", safe1p: "Барлық код <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> сайтында: бағдарламаның не істейтінін кез келген адам тексере алады.",
     safe2h: "Неге пернетақтаға қолжетімділік керек", safe2p: "Терілген сөзді көріп, түзету үшін. Мәтін сақталмайды және ешқайда жіберілмейді, бағдарламаға интернет керек емес.",
     safe3h: "Алғаш іске қосқанда ескерту шығуы — қалыпты жағдай", safe3p: "Бетаның Apple және Microsoft ақылы қолтаңбасы әзірге жоқ. Mac: «Дайын» → Жүйе параметрлері → Құпиялылық және қауіпсіздік → «Бәрібір ашу». Windows: «Қосымша ақпарат» → «Бәрібір іске қосу».",
-    menabled: "Қосулы", mauto: "Автотүзету", msound: "Дыбыс", mapp: "Қолданба: ", mexclude: "Бұл қолданбада жұмыс істемеу", mappLang: "Осы қолданбаның тілі", mexclusions: "Ерекшеліктер", mbindings: "Тіл байланыстары" },
+    menabled: "Қосулы", mauto: "Автотүзету", msound: "Дыбыс", mapp: "Қолданба: ", mexclude: "Бұл қолданбада жұмыс істемеу", mappLang: "Осы қолданбаның тілі", msettings: "Параметрлер", mupdate: "Жаңартуларды тексеру", mdonate: "AURA Switcher жобасын қолдау ☕", mquit: "Шығу" },
 
   ky: { name: "Кыргызча", title: "AURA Switcher — клавиатуранын жайгашуусу өзү оңдолот", badge: "Бета 0.11.6 · акысыз · катталбай",
     h1: "Жөн гана терип жатыңыз.<br>Жайгашууну <span class=\"hl\">AURA</span> оңдойт", lead: "«привіт» ордуна «ghbdsn» терип койдуңузбу? AURA байкап, боштуктан кийин эле оңдойт. macOS жана Windows үчүн.",
@@ -376,7 +376,7 @@ const MORE = {
     safeH: "Бул коопсузбу?", safe1h: "Ачык код", safe1p: "Бардык код <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> сайтында: программа эмне кылаарын каалаган адам текшерип көрө алат.",
     safe2h: "Эмне үчүн клавиатурага мүмкүнчүлүк керек", safe2p: "Терилген сөздү көрүп, оңдоо үчүн. Текст сакталбайт жана эч жакка жөнөтүлбөйт, программага интернет керек эмес.",
     safe3h: "Биринчи жолу ачканда эскертүү чыгышы — кадимки көрүнүш", safe3p: "Бетанын Apple жана Microsoft акы төлөнүүчү кол тамгасы азырынча жок. Mac: «Бүттү» → Тутум жөндөөлөрү → Купуялык жана коопсуздук → «Баары бир ачуу». Windows: «Кеңири маалымат» → «Баары бир иштетүү».",
-    menabled: "Күйгүзүлгөн", mauto: "Авто оңдоо", msound: "Үн", mapp: "Колдонмо: ", mexclude: "Бул колдонмодо иштебөө", mappLang: "Бул колдонмонун тили", mexclusions: "Өзгөчөлүктөр", mbindings: "Тил байланыштары" },
+    menabled: "Күйгүзүлгөн", mauto: "Авто оңдоо", msound: "Үн", mapp: "Колдонмо: ", mexclude: "Бул колдонмодо иштебөө", mappLang: "Бул колдонмонун тили", msettings: "Жөндөөлөр", mupdate: "Жаңыртууларды текшерүү", mdonate: "AURA Switcher долбоорун колдоо ☕", mquit: "Чыгуу" },
 
   ka: { name: "ქართული", title: "AURA Switcher — კლავიატურის განლაგება თავისით სწორდება", badge: "ბეტა 0.11.6 · უფასო · რეგისტრაციის გარეშე",
     h1: "უბრალოდ აკრიფეთ.<br>განლაგებას <span class=\"hl\">AURA</span> ასწორებს", lead: "აკრიფეთ «ghbdsn» «привіт»-ის ნაცვლად? AURA შეამჩნევს და გამოტოვების შემდეგ დაუყოვნებლივ გაასწორებს. macOS-ისა და Windows-ისთვის.",
@@ -400,7 +400,7 @@ const MORE = {
     safeH: "უსაფრთხოა?", safe1h: "ღია კოდი", safe1p: "მთელი კოდი <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>-ზეა: ნებისმიერს შეუძლია შეამოწმოს, რას აკეთებს პროგრამა.",
     safe2h: "რატომ სჭირდება წვდომა კლავიატურაზე", safe2p: "აკრეფილი სიტყვის სანახავად და გასასწორებლად. ტექსტი არ ინახება და არსად იგზავნება, პროგრამას ინტერნეტი არ სჭირდება.",
     safe3h: "გაფრთხილება პირველ გაშვებაზე ნორმალურია", safe3p: "ბეტას ჯერ არ აქვს Apple-ისა და Microsoft-ის ფასიანი ხელმოწერა. Mac: „Done“ → სისტემის პარამეტრები → კონფიდენციალურობა და უსაფრთხოება → „მაინც გახსნა“. Windows: „მეტი ინფორმაცია“ → „მაინც გაშვება“.",
-    menabled: "ჩართულია", mauto: "ავტოშესწორება", msound: "ხმა", mapp: "აპლიკაცია: ", mexclude: "ამ აპლიკაციაში არ იმუშაოს", mappLang: "ამ აპლიკაციის ენა", mexclusions: "გამონაკლისები", mbindings: "ენების მიბმა" },
+    menabled: "ჩართულია", mauto: "ავტოშესწორება", msound: "ხმა", mapp: "აპლიკაცია: ", mexclude: "ამ აპლიკაციაში არ იმუშაოს", mappLang: "ამ აპლიკაციის ენა", msettings: "პარამეტრები", mupdate: "განახლებების შემოწმება", mdonate: "AURA Switcher-ის მხარდაჭერა ☕", mquit: "გასვლა" },
 
   hy: { name: "Հայերեն", title: "AURA Switcher — ստեղնաշարի դասավորությունն ինքն է ուղղվում", badge: "Բետա 0.11.6 · անվճար · առանց գրանցման",
     h1: "Պարզապես տպեք։<br>Դասավորությունը կուղղի <span class=\"hl\">AURA</span>-ն", lead: "«привіт»-ի փոխարեն «ghbdsn» տպե՞լ եք։ AURA-ն կնկատի և բացատից անմիջապես հետո կուղղի։ macOS-ի և Windows-ի համար։",
@@ -424,7 +424,7 @@ const MORE = {
     safeH: "Անվտա՞նգ է", safe1h: "Բաց կոդ", safe1p: "Ամբողջ կոդը <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>-ում է. ցանկացած մարդ կարող է ստուգել, թե ինչ է անում ծրագիրը։",
     safe2h: "Ինչու է պետք մուտք ստեղնաշարին", safe2p: "Տպված բառը տեսնելու և ուղղելու համար։ Տեքստը չի պահվում և ոչ մի տեղ չի ուղարկվում, ծրագրին համացանց պետք չէ։",
     safe3h: "Առաջին գործարկման ժամանակ նախազգուշացումը նորմալ է", safe3p: "Բետան դեռ չունի Apple-ի և Microsoft-ի վճարովի ստորագրություն։ Mac՝ «Done» → Համակարգի կարգավորումներ → Գաղտնիություն և անվտանգություն → «Open Anyway»։ Windows՝ «More info» → «Run anyway»։",
-    menabled: "Միացված է", mauto: "Ինքնաուղղում", msound: "Ձայն", mapp: "Հավելված՝ ", mexclude: "Չաշխատել այս հավելվածում", mappLang: "Այս հավելվածի լեզուն", mexclusions: "Բացառություններ", mbindings: "Լեզուների կապակցումներ" },
+    menabled: "Միացված է", mauto: "Ինքնաուղղում", msound: "Ձայն", mapp: "Հավելված՝ ", mexclude: "Չաշխատել այս հավելվածում", mappLang: "Այս հավելվածի լեզուն", msettings: "Կարգավորումներ", mupdate: "Ստուգել թարմացումները", mdonate: "Աջակցել AURA Switcher-ին ☕", mquit: "Ելք" },
 
   az: { name: "Azərbaycan", title: "AURA Switcher — klaviatura düzülüşü özü düzəlir", badge: "Beta 0.11.6 · pulsuz · qeydiyyatsız",
     h1: "Sadəcə yığın.<br>Düzülüşü <span class=\"hl\">AURA</span> düzəldir", lead: "«привіт» əvəzinə «ghbdsn» yığdınız? AURA bunu görüb boşluqdan dərhal sonra düzəldir. macOS və Windows üçün.",
@@ -448,7 +448,7 @@ const MORE = {
     safeH: "Təhlükəsizdirmi?", safe1h: "Açıq mənbə", safe1p: "Bütün kod <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> səhifəsindədir: proqramın nə etdiyini hər kəs yoxlaya bilər.",
     safe2h: "Niyə klaviaturaya giriş lazımdır", safe2p: "Yığılan sözü görmək və düzəltmək üçün. Mətn saxlanmır və heç yerə göndərilmir, proqramın internetə ehtiyacı yoxdur.",
     safe3h: "İlk açılışda xəbərdarlıq normaldır", safe3p: "Betada hələ Apple və Microsoft-un ödənişli imzası yoxdur. Mac: «Done» → Sistem Parametrləri → Məxfilik və Təhlükəsizlik → «Yenə də aç». Windows: «Ətraflı məlumat» → «Yenə də işə sal».",
-    menabled: "Aktivdir", mauto: "Avtomatik düzəliş", msound: "Səs", mapp: "Tətbiq: ", mexclude: "Bu tətbiqdə işləmə", mappLang: "Bu tətbiq üçün dil", mexclusions: "İstisnalar", mbindings: "Dil bağlamaları" },
+    menabled: "Aktivdir", mauto: "Avtomatik düzəliş", msound: "Səs", mapp: "Tətbiq: ", mexclude: "Bu tətbiqdə işləmə", mappLang: "Bu tətbiq üçün dil", msettings: "Ayarlar", mupdate: "Yeniləmələri yoxla", mdonate: "AURA Switcher-i dəstəkləyin ☕", mquit: "Çıxış" },
 
   sr: { name: "Српски", title: "AURA Switcher — распоред тастатуре се исправља сам", badge: "Бета 0.11.6 · бесплатно · без регистрације",
     h1: "Само куцајте.<br><span class=\"hl\">AURA</span> исправља распоред", lead: "Откуцали сте «ghbdsn» уместо «привіт»? AURA то примети и исправи одмах после размака. За macOS и Windows.",
@@ -472,7 +472,7 @@ const MORE = {
     safeH: "Да ли је безбедно?", safe1h: "Отворен код", safe1p: "Сав код је на <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: свако може да провери шта програм ради.",
     safe2h: "Зашто је потребан приступ тастатури", safe2p: "Да види откуцану реч и исправи је. Текст се не чува и не шаље нигде, програму није потребан интернет.",
     safe3h: "Упозорење при првом покретању је нормално", safe3p: "Бета још нема плаћени потпис компанија Apple и Microsoft. Mac: „Done“ → Системска подешавања → Приватност и безбедност → „Open Anyway“. Windows: „More info“ → „Run anyway“.",
-    menabled: "Укључено", mauto: "Аутокорекција", msound: "Звук", mapp: "Апликација: ", mexclude: "Не радити у овој апликацији", mappLang: "Језик за ову апликацију", mexclusions: "Изузеци", mbindings: "Повезивање језика" },
+    menabled: "Укључено", mauto: "Аутокорекција", msound: "Звук", mapp: "Апликација: ", mexclude: "Не радити у овој апликацији", mappLang: "Језик за ову апликацију", msettings: "Подешавања", mupdate: "Провери ажурирања", mdonate: "Подржи AURA Switcher ☕", mquit: "Изађи" },
 
   mk: { name: "Македонски", title: "AURA Switcher — распоредот на тастатурата се поправа сам", badge: "Бета 0.11.6 · бесплатно · без регистрација",
     h1: "Само пишувајте.<br><span class=\"hl\">AURA</span> го поправа распоредот", lead: "Напишавте «ghbdsn» наместо «привіт»? AURA го забележува и го поправа веднаш по празното место. За macOS и Windows.",
@@ -496,7 +496,7 @@ const MORE = {
     safeH: "Дали е безбедно?", safe1h: "Отворен код", safe1p: "Целиот код е на <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: секој може да провери што прави програмата.",
     safe2h: "Зошто е потребен пристап до тастатурата", safe2p: "За да го види напишаниот збор и да го поправи. Текстот не се чува и не се испраќа никаде, на програмата не ѝ треба интернет.",
     safe3h: "Предупредување при првото стартување е нормално", safe3p: "Бетата сè уште нема платен потпис од Apple и Microsoft. Mac: „Done“ → Системски поставки → Приватност и безбедност → „Open Anyway“. Windows: „More info“ → „Run anyway“.",
-    menabled: "Вклучено", mauto: "Автокорекција", msound: "Звук", mapp: "Апликација: ", mexclude: "Не работи во оваа апликација", mappLang: "Јазик за оваа апликација", mexclusions: "Исклучоци", mbindings: "Врзувања на јазици" },
+    menabled: "Вклучено", mauto: "Автокорекција", msound: "Звук", mapp: "Апликација: ", mexclude: "Не работи во оваа апликација", mappLang: "Јазик за оваа апликација", msettings: "Поставки", mupdate: "Провери за ажурирања", mdonate: "Поддржи го AURA Switcher ☕", mquit: "Излези" },
 
   sk: { name: "Slovenčina", title: "AURA Switcher — rozloženie klávesnice sa opraví samo", badge: "Beta 0.11.6 · zadarmo · bez registrácie",
     h1: "Len píšte.<br>Rozloženie opraví <span class=\"hl\">AURA</span>", lead: "Napísali ste «ghbdsn» namiesto «привіт»? AURA si to všimne a opraví to hneď po medzerníku. Pre macOS a Windows.",
@@ -520,7 +520,7 @@ const MORE = {
     safeH: "Je to bezpečné?", safe1h: "Otvorený kód", safe1p: "Celý kód je na <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> — ktokoľvek si môže overiť, čo program robí.",
     safe2h: "Prečo potrebuje prístup ku klávesnici", safe2p: "Aby videl napísané slovo a opravil ho. Text sa neukladá ani nikam neodosiela, program nepotrebuje internet.",
     safe3h: "Upozornenie pri prvom spustení je normálne", safe3p: "Beta zatiaľ nemá platený podpis Apple a Microsoft. Mac: „Hotovo“ → Nastavenia systému → Súkromie a zabezpečenie → „Predsa otvoriť“. Windows: „Ďalšie informácie“ → „Predsa spustiť“.",
-    menabled: "Zapnuté", mauto: "Automatické opravy", msound: "Zvuk", mapp: "Aplikácia: ", mexclude: "V tejto aplikácii nepracovať", mappLang: "Jazyk pre túto aplikáciu", mexclusions: "Výnimky", mbindings: "Priradenia jazykov" },
+    menabled: "Zapnuté", mauto: "Automatické opravy", msound: "Zvuk", mapp: "Aplikácia: ", mexclude: "V tejto aplikácii nepracovať", mappLang: "Jazyk pre túto aplikáciu", msettings: "Nastavenia", mupdate: "Skontrolovať aktualizácie", mdonate: "Podporiť AURA Switcher ☕", mquit: "Ukončiť" },
 
   hr: { name: "Hrvatski", title: "AURA Switcher — raspored tipkovnice ispravlja se sam", badge: "Beta 0.11.6 · besplatno · bez registracije",
     h1: "Samo tipkajte.<br><span class=\"hl\">AURA</span> ispravlja raspored", lead: "Utipkali ste «ghbdsn» umjesto «привіт»? AURA to primijeti i ispravi odmah nakon razmaka. Za macOS i Windows.",
@@ -544,7 +544,7 @@ const MORE = {
     safeH: "Je li sigurno?", safe1h: "Otvoreni kod", safe1p: "Cijeli kod je na <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: svatko može provjeriti što program radi.",
     safe2h: "Zašto je potreban pristup tipkovnici", safe2p: "Da vidi utipkanu riječ i ispravi je. Tekst se ne sprema i ne šalje nigdje, program ne treba internet.",
     safe3h: "Upozorenje pri prvom pokretanju je normalno", safe3p: "Beta još nema plaćeni potpis tvrtki Apple i Microsoft. Mac: „Gotovo“ → Postavke sustava → Privatnost i sigurnost → „Svejedno otvori“. Windows: „Više informacija“ → „Svejedno pokreni“.",
-    menabled: "Uključeno", mauto: "Automatski ispravak", msound: "Zvuk", mapp: "Aplikacija: ", mexclude: "Ne radi u ovoj aplikaciji", mappLang: "Jezik za ovu aplikaciju", mexclusions: "Iznimke", mbindings: "Povezivanja jezika" },
+    menabled: "Uključeno", mauto: "Automatski ispravak", msound: "Zvuk", mapp: "Aplikacija: ", mexclude: "Ne radi u ovoj aplikaciji", mappLang: "Jezik za ovu aplikaciju", msettings: "Postavke", mupdate: "Provjeri ažuriranja", mdonate: "Podrži AURA Switcher ☕", mquit: "Izađi" },
 
   sl: { name: "Slovenščina", title: "AURA Switcher — razporeditev tipkovnice se popravi sama", badge: "Beta 0.11.6 · brezplačno · brez registracije",
     h1: "Samo tipkajte.<br><span class=\"hl\">AURA</span> popravi razporeditev", lead: "Ste natipkali «ghbdsn» namesto «привіт»? AURA to opazi in popravi takoj po preslednici. Za macOS in Windows.",
@@ -568,7 +568,7 @@ const MORE = {
     safeH: "Je varno?", safe1h: "Odprta koda", safe1p: "Vsa koda je na <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: vsak lahko preveri, kaj program počne.",
     safe2h: "Zakaj potrebuje dostop do tipkovnice", safe2p: "Da vidi natipkano besedo in jo popravi. Besedilo se ne shranjuje in se nikamor ne pošilja, program ne potrebuje interneta.",
     safe3h: "Opozorilo ob prvem zagonu je običajno", safe3p: "Beta še nima plačljivega podpisa podjetij Apple in Microsoft. Mac: „Končano“ → Sistemske nastavitve → Zasebnost in varnost → „Vseeno odpri“. Windows: „Več informacij“ → „Vseeno zaženi“.",
-    menabled: "Vklopljeno", mauto: "Samodejni popravki", msound: "Zvok", mapp: "Aplikacija: ", mexclude: "V tej aplikaciji ne delaj", mappLang: "Jezik za to aplikacijo", mexclusions: "Izjeme", mbindings: "Povezave jezikov" },
+    menabled: "Vklopljeno", mauto: "Samodejni popravki", msound: "Zvok", mapp: "Aplikacija: ", mexclude: "V tej aplikaciji ne delaj", mappLang: "Jezik za to aplikacijo", msettings: "Nastavitve", mupdate: "Preverite posodobitve", mdonate: "Podpri AURA Switcher ☕", mquit: "Končaj" },
 
   lt: { name: "Lietuvių", title: "AURA Switcher — klaviatūros išdėstymas pataisomas pats", badge: "Beta 0.11.6 · nemokama · be registracijos",
     h1: "Tiesiog rašykite.<br>Išdėstymą pataiso <span class=\"hl\">AURA</span>", lead: "Surinkote «ghbdsn» vietoj «привіт»? AURA tai pastebi ir pataiso iškart po tarpo. Skirta macOS ir Windows.",
@@ -592,7 +592,7 @@ const MORE = {
     safeH: "Ar tai saugu?", safe1h: "Atvirasis kodas", safe1p: "Visas kodas yra <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: kiekvienas gali patikrinti, ką programa daro.",
     safe2h: "Kodėl reikia prieigos prie klaviatūros", safe2p: "Kad matytų surinktą žodį ir jį pataisytų. Tekstas neišsaugomas ir niekur nesiunčiamas, programai interneto nereikia.",
     safe3h: "Įspėjimas pirmą kartą paleidus — normalus dalykas", safe3p: "Beta dar neturi mokamo „Apple“ ir „Microsoft“ parašo. Mac: „Done“ → Sistemos nustatymai → Privatumas ir sauga → „Vis tiek atidaryti“. Windows: „Daugiau informacijos“ → „Vis tiek vykdyti“.",
-    menabled: "Įjungta", mauto: "Automatinis taisymas", msound: "Garsas", mapp: "Programa: ", mexclude: "Šioje programoje nedirbti", mappLang: "Kalba šiai programai", mexclusions: "Išimtys", mbindings: "Kalbų priskyrimai" },
+    menabled: "Įjungta", mauto: "Automatinis taisymas", msound: "Garsas", mapp: "Programa: ", mexclude: "Šioje programoje nedirbti", mappLang: "Kalba šiai programai", msettings: "Nustatymai", mupdate: "Tikrinti naujinimus", mdonate: "Paremti AURA Switcher ☕", mquit: "Išeiti" },
 
   lv: { name: "Latviešu", title: "AURA Switcher — tastatūras izkārtojums salabojas pats", badge: "Beta 0.11.6 · bez maksas · bez reģistrācijas",
     h1: "Vienkārši rakstiet.<br>Izkārtojumu salabo <span class=\"hl\">AURA</span>", lead: "Uzrakstījāt «ghbdsn» «привіт» vietā? AURA to pamana un salabo uzreiz pēc atstarpes. Domāts macOS un Windows.",
@@ -616,7 +616,7 @@ const MORE = {
     safeH: "Vai tas ir droši?", safe1h: "Atvērtais kods", safe1p: "Viss kods ir <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: ikviens var pārbaudīt, ko programma dara.",
     safe2h: "Kāpēc vajadzīga piekļuve tastatūrai", safe2p: "Lai redzētu uzrakstīto vārdu un to salabotu. Teksts netiek glabāts un nekur netiek sūtīts, programmai internets nav vajadzīgs.",
     safe3h: "Brīdinājums pirmajā palaišanas reizē ir normāls", safe3p: "Betai vēl nav Apple un Microsoft maksas paraksta. Mac: „Done“ → Sistēmas iestatījumi → Privātums un drošība → „Tomēr atvērt“. Windows: „Vairāk informācijas“ → „Tomēr palaist“.",
-    menabled: "Ieslēgts", mauto: "Automātiskā labošana", msound: "Skaņa", mapp: "Lietotne: ", mexclude: "Šajā lietotnē nedarboties", mappLang: "Valoda šai lietotnei", mexclusions: "Izņēmumi", mbindings: "Valodu piesaistes" },
+    menabled: "Ieslēgts", mauto: "Automātiskā labošana", msound: "Skaņa", mapp: "Lietotne: ", mexclude: "Šajā lietotnē nedarboties", mappLang: "Valoda šai lietotnei", msettings: "Iestatījumi", mupdate: "Meklēt atjauninājumus", mdonate: "Atbalstīt AURA Switcher ☕", mquit: "Iziet" },
 
   et: { name: "Eesti", title: "AURA Switcher — klaviatuuripaigutus parandab end ise", badge: "Beeta 0.11.6 · tasuta · ilma registreerimiseta",
     h1: "Kirjuta lihtsalt.<br>Paigutuse parandab <span class=\"hl\">AURA</span>", lead: "Tippisid «ghbdsn» asemel «привіт»? AURA märkab seda ja parandab kohe pärast tühikut. macOS-ile ja Windowsile.",
@@ -640,7 +640,7 @@ const MORE = {
     safeH: "Kas see on turvaline?", safe1h: "Avatud lähtekood", safe1p: "Kogu kood on <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>-is: igaüks saab kontrollida, mida programm teeb.",
     safe2h: "Miks on vaja juurdepääsu klaviatuurile", safe2p: "Et näha sisestatud sõna ja seda parandada. Teksti ei salvestata ega saadeta kuhugi, programm ei vaja internetti.",
     safe3h: "Hoiatus esimesel käivitamisel on normaalne", safe3p: "Beetal pole veel Apple’i ega Microsofti tasulist allkirja. Mac: „Done“ → Süsteemiseaded → Privaatsus ja turvalisus → „Ava ikkagi“. Windows: „Rohkem teavet“ → „Käivita ikkagi“.",
-    menabled: "Sees", mauto: "Automaatne parandus", msound: "Heli", mapp: "Rakendus: ", mexclude: "Selles rakenduses mitte töötada", mappLang: "Selle rakenduse keel", mexclusions: "Erandid", mbindings: "Keeleseosed" },
+    menabled: "Sees", mauto: "Automaatne parandus", msound: "Heli", mapp: "Rakendus: ", mexclude: "Selles rakenduses mitte töötada", mappLang: "Selle rakenduse keel", msettings: "Seaded", mupdate: "Otsi uuendusi", mdonate: "Toeta AURA Switcherit ☕", mquit: "Välju" },
 
   da: { name: "Dansk", title: "AURA Switcher — dit tastaturlayout retter sig selv", badge: "Beta 0.11.6 · gratis · uden tilmelding",
     h1: "Bare skriv.<br><span class=\"hl\">AURA</span> retter layoutet", lead: "Skrev du «ghbdsn» i stedet for «привіт»? AURA opdager det og retter det lige efter mellemrum. Til macOS og Windows.",
@@ -664,7 +664,7 @@ const MORE = {
     safeH: "Er det sikkert?", safe1h: "Åben kildekode", safe1p: "Al koden ligger på <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: alle kan se, hvad programmet gør.",
     safe2h: "Hvorfor kræves adgang til tastaturet", safe2p: "For at se det ord, du skriver, og rette det. Teksten gemmes eller sendes ingen steder, og programmet behøver ikke internet.",
     safe3h: "En advarsel ved første start er normal", safe3p: "Betaen har endnu ikke den betalte signatur fra Apple eller Microsoft. Mac: «Færdig» → Systemindstillinger → Anonymitet og sikkerhed → «Åbn alligevel». Windows: «Flere oplysninger» → «Kør alligevel».",
-    menabled: "Aktiveret", mauto: "Automatisk rettelse", msound: "Lyd", mapp: "App: ", mexclude: "Virk ikke i denne app", mappLang: "Sprog for denne app", mexclusions: "Undtagelser", mbindings: "Sprogtilknytninger" },
+    menabled: "Aktiveret", mauto: "Automatisk rettelse", msound: "Lyd", mapp: "App: ", mexclude: "Virk ikke i denne app", mappLang: "Sprog for denne app", msettings: "Indstillinger", mupdate: "Søg efter opdateringer", mdonate: "Støt AURA Switcher ☕", mquit: "Afslut" },
 
   nb: { name: "Norsk bokmål", title: "AURA Switcher — tastaturoppsettet retter seg selv", badge: "Beta 0.11.6 · gratis · uten registrering",
     h1: "Bare skriv.<br><span class=\"hl\">AURA</span> retter oppsettet", lead: "Skrev du «ghbdsn» i stedet for «привіт»? AURA oppdager det og retter det rett etter mellomrom. For macOS og Windows.",
@@ -688,7 +688,7 @@ const MORE = {
     safeH: "Er det trygt?", safe1h: "Åpen kildekode", safe1p: "All koden ligger på <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: alle kan se hva programmet gjør.",
     safe2h: "Hvorfor trengs tilgang til tastaturet", safe2p: "For å se ordet du skriver og rette det. Teksten lagres eller sendes ingen steder, og programmet trenger ikke internett.",
     safe3h: "En advarsel ved første oppstart er normal", safe3p: "Betaen har ennå ikke den betalte signaturen fra Apple eller Microsoft. Mac: «Ferdig» → Systeminnstillinger → Personvern og sikkerhet → «Åpne likevel». Windows: «Mer informasjon» → «Kjør likevel».",
-    menabled: "På", mauto: "Autokorrigering", msound: "Lyd", mapp: "App: ", mexclude: "Ikke aktiv i denne appen", mappLang: "Språk for denne appen", mexclusions: "Unntak", mbindings: "Språkkoblinger" },
+    menabled: "På", mauto: "Autokorrigering", msound: "Lyd", mapp: "App: ", mexclude: "Ikke aktiv i denne appen", mappLang: "Språk for denne appen", msettings: "Innstillinger", mupdate: "Se etter oppdateringer", mdonate: "Støtt AURA Switcher ☕", mquit: "Avslutt" },
 
   is: { name: "Íslenska", title: "AURA Switcher — lyklaborðsskipulagið leiðréttir sig sjálft", badge: "Beta 0.11.6 · ókeypis · engin skráning",
     h1: "Skrifaðu bara.<br><span class=\"hl\">AURA</span> lagar skipulagið", lead: "Skrifaðir þú «ghbdsn» í stað «привіт»? AURA tekur eftir því og leiðréttir um leið og þú slærð á bilstöngina. Fyrir macOS og Windows.",
@@ -712,7 +712,7 @@ const MORE = {
     safeH: "Er þetta öruggt?", safe1h: "Opinn frumkóði", safe1p: "Allur kóðinn er á <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: hver sem er getur skoðað hvað forritið gerir.",
     safe2h: "Hvers vegna þarf aðgang að lyklaborðinu", safe2p: "Til að sjá orðið sem þú skrifar og leiðrétta það. Textinn er hvorki vistaður né sendur neitt og forritið þarf ekki netið.",
     safe3h: "Viðvörun við fyrstu ræsingu er eðlileg", safe3p: "Betan er ekki enn með greiddu undirskrift frá Apple eða Microsoft. Mac: «Lokið» → Kerfisstillingar → Persónuvernd og öryggi → «Opna samt». Windows: «Frekari upplýsingar» → «Keyra samt».",
-    menabled: "Kveikt", mauto: "Sjálfvirk leiðrétting", msound: "Hljóð", mapp: "Forrit: ", mexclude: "Ekki virkt í þessu forriti", mappLang: "Tungumál fyrir þetta forrit", mexclusions: "Undantekningar", mbindings: "Tungumálatengingar" },
+    menabled: "Kveikt", mauto: "Sjálfvirk leiðrétting", msound: "Hljóð", mapp: "Forrit: ", mexclude: "Ekki virkt í þessu forriti", mappLang: "Tungumál fyrir þetta forrit", msettings: "Stillingar", mupdate: "Athuga með uppfærslur", mdonate: "Styðja AURA Switcher ☕", mquit: "Hætta" },
 
   sq: { name: "Shqip", title: "AURA Switcher — paraqitja e tastierës korrigjohet vetë", badge: "Beta 0.11.6 · falas · pa regjistrim",
     h1: "Thjesht shkruaj.<br><span class=\"hl\">AURA</span> e rregullon paraqitjen", lead: "Shkrove «ghbdsn» në vend të «привіт»? AURA e vëren dhe e korrigjon menjëherë pas hapësirës. Për macOS dhe Windows.",
@@ -736,7 +736,7 @@ const MORE = {
     safeH: "A është e sigurt?", safe1h: "Kod i hapur", safe1p: "I gjithë kodi është në <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: kushdo mund të shohë çfarë bën programi.",
     safe2h: "Pse nevojitet qasja te tastiera", safe2p: "Për të parë fjalën që shkruan dhe për ta korrigjuar. Teksti nuk ruhet dhe nuk dërgohet askund; programi nuk ka nevojë për internet.",
     safe3h: "Paralajmërimi në nisjen e parë është normal", safe3p: "Beta ende nuk ka nënshkrimin me pagesë të Apple ose Microsoft. Mac: «U krye» → Cilësimet e sistemit → Privatësia dhe siguria → «Hape gjithsesi». Windows: «Më shumë informacion» → «Ekzekuto gjithsesi».",
-    menabled: "Aktivizuar", mauto: "Korrigjim automatik", msound: "Zëri", mapp: "Aplikacioni: ", mexclude: "Mos vepro në këtë aplikacion", mappLang: "Gjuha për këtë aplikacion", mexclusions: "Përjashtime", mbindings: "Lidhjet e gjuhëve" },
+    menabled: "Aktivizuar", mauto: "Korrigjim automatik", msound: "Zëri", mapp: "Aplikacioni: ", mexclude: "Mos vepro në këtë aplikacion", mappLang: "Gjuha për këtë aplikacion", msettings: "Cilësimet", mupdate: "Kontrollo për përditësime", mdonate: "Mbështet AURA Switcher ☕", mquit: "Mbyll" },
 
   fa: { name: "فارسی", dir: "rtl", title: "AURA Switcher — چیدمان صفحه‌کلید خودش درست می‌شود", badge: "بتا 0.11.6 · رایگان · بدون ثبت‌نام",
     h1: "فقط تایپ کنید.<br><span class=\"hl\">AURA</span> چیدمان را درست می‌کند", lead: "به‌جای «привіт» نوشتید «ghbdsn»؟ AURA متوجه می‌شود و درست بعد از فاصله اصلاحش می‌کند. برای macOS و Windows.",
@@ -760,7 +760,7 @@ const MORE = {
     safeH: "آیا امن است؟", safe1h: "کد باز", safe1p: "تمام کد در <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> است: هر کسی می‌تواند ببیند برنامه چه می‌کند.",
     safe2h: "چرا دسترسی به صفحه‌کلید لازم است", safe2p: "برای دیدن واژه‌ای که تایپ می‌کنید و اصلاح آن. متن جایی ذخیره یا ارسال نمی‌شود و برنامه به اینترنت نیاز ندارد.",
     safe3h: "هشدار در اولین اجرا طبیعی است", safe3p: "نسخهٔ بتا هنوز امضای پولی Apple یا Microsoft را ندارد. Mac: «تمام» ← تنظیمات سیستم ← حریم خصوصی و امنیت ← «به‌هرحال باز کن». Windows: «اطلاعات بیشتر» ← «به‌هرحال اجرا کن».",
-    menabled: "روشن", mauto: "تصحیح خودکار", msound: "صدا", mapp: "برنامه: ", mexclude: "در این برنامه کار نکن", mappLang: "زبان این برنامه", mexclusions: "استثناها", mbindings: "اتصال زبان‌ها" },
+    menabled: "روشن", mauto: "تصحیح خودکار", msound: "صدا", mapp: "برنامه: ", mexclude: "در این برنامه کار نکن", mappLang: "زبان این برنامه", msettings: "تنظیمات", mupdate: "بررسی به‌روزرسانی", mdonate: "حمایت از AURA Switcher ☕", mquit: "خروج" },
 
   vi: { name: "Tiếng Việt", title: "AURA Switcher — bố cục bàn phím tự sửa", badge: "Beta 0.11.6 · miễn phí · không cần đăng ký",
     h1: "Cứ gõ đi.<br><span class=\"hl\">AURA</span> sửa bố cục", lead: "Gõ «ghbdsn» thay vì «привіт»? AURA nhận ra và sửa ngay sau khi bạn nhấn phím cách. Cho macOS và Windows.",
@@ -784,7 +784,7 @@ const MORE = {
     safeH: "Có an toàn không?", safe1h: "Mã nguồn mở", safe1p: "Toàn bộ mã nằm trên <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: ai cũng có thể kiểm tra chương trình làm gì.",
     safe2h: "Vì sao cần quyền truy cập bàn phím", safe2p: "Để thấy từ bạn đang gõ và sửa nó. Văn bản không được lưu hay gửi đi đâu, và chương trình không cần Internet.",
     safe3h: "Cảnh báo khi chạy lần đầu là bình thường", safe3p: "Bản beta chưa có chữ ký có phí của Apple hay Microsoft. Mac: «Xong» → Cài đặt Hệ thống → Quyền riêng tư & Bảo mật → «Vẫn mở». Windows: «Thông tin thêm» → «Vẫn chạy».",
-    menabled: "Bật", mauto: "Tự động sửa", msound: "Âm thanh", mapp: "Ứng dụng: ", mexclude: "Không hoạt động trong ứng dụng này", mappLang: "Ngôn ngữ cho ứng dụng này", mexclusions: "Ngoại lệ", mbindings: "Gán ngôn ngữ" },
+    menabled: "Bật", mauto: "Tự động sửa", msound: "Âm thanh", mapp: "Ứng dụng: ", mexclude: "Không hoạt động trong ứng dụng này", mappLang: "Ngôn ngữ cho ứng dụng này", msettings: "Cài đặt", mupdate: "Kiểm tra cập nhật", mdonate: "Ủng hộ AURA Switcher ☕", mquit: "Thoát" },
 
   tg: { name: "Тоҷикӣ", title: "AURA Switcher — тарҳбандии клавиатура худаш ислоҳ мешавад", badge: "Бета 0.11.6 · ройгон · бе сабти ном",
     h1: "Танҳо нависед.<br><span class=\"hl\">AURA</span> тарҳбандиро ислоҳ мекунад", lead: "Ба ҷои «привіт» «ghbdsn» навиштед? AURA инро мебинад ва фавран пас аз фосила ислоҳ мекунад. Барои macOS ва Windows.",
@@ -808,7 +808,7 @@ const MORE = {
     safeH: "Оё ин бехатар аст?", safe1h: "Коди кушода", safe1p: "Тамоми код дар <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> аст: ҳар кас метавонад бубинад, ки барнома чӣ мекунад.",
     safe2h: "Чаро дастрасӣ ба клавиатура лозим аст", safe2p: "Барои дидани калимае, ки менависед, ва ислоҳи он. Матн ҷое захира ё фиристода намешавад ва барнома ба интернет ниёз надорад.",
     safe3h: "Огоҳӣ ҳангоми оғози аввал муқаррарӣ аст", safe3p: "Бета ҳанӯз имзои пулакии Apple ё Microsoft надорад. Mac: «Тайёр» → Танзимоти система → Махфият ва амният → «Ба ҳар ҳол кушодан». Windows: «Иттилооти бештар» → «Ба ҳар ҳол иҷро кардан».",
-    menabled: "Фаъол", mauto: "Ислоҳи худкор", msound: "Овоз", mapp: "Барнома: ", mexclude: "Дар ин барнома кор накун", mappLang: "Забон барои ин барнома", mexclusions: "Истисноҳо", mbindings: "Пайвасткунии забонҳо" },
+    menabled: "Фаъол", mauto: "Ислоҳи худкор", msound: "Овоз", mapp: "Барнома: ", mexclude: "Дар ин барнома кор накун", mappLang: "Забон барои ин барнома", msettings: "Танзимот", mupdate: "Санҷиши навсозиҳо", mdonate: "Дастгирии AURA Switcher ☕", mquit: "Баромадан" },
 
   mn: { name: "Монгол", title: "AURA Switcher — гарын байрлал өөрөө засагддаг", badge: "Бета 0.11.6 · үнэгүй · бүртгэлгүй",
     h1: "Зүгээр л бичээрэй.<br><span class=\"hl\">AURA</span> байрлалыг засна", lead: "«привіт» гэхийн оронд «ghbdsn» гэж бичсэн үү? AURA үүнийг анзаарч, зай авмагц засна. macOS болон Windows-д зориулсан.",
@@ -832,7 +832,7 @@ const MORE = {
     safeH: "Аюулгүй юу?", safe1h: "Нээлттэй эх код", safe1p: "Бүх код <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> дээр байгаа: хэн ч програм юу хийж байгааг шалгаж болно.",
     safe2h: "Яагаад гарт хандах эрх хэрэгтэй вэ", safe2p: "Таны бичиж буй үгийг харж, засахын тулд. Текст хаана ч хадгалагдахгүй, илгээгдэхгүй; програмд интернэт шаардлагагүй.",
     safe3h: "Анх нээхэд гарах анхааруулга хэвийн зүйл", safe3p: "Бета хувилбарт Apple, Microsoft-ын төлбөртэй гарын үсэг хараахан байхгүй. Mac: «Болсон» → Системийн тохиргоо → Нууцлал ба аюулгүй байдал → «Ямартай ч нээх». Windows: «Нэмэлт мэдээлэл» → «Ямартай ч ажиллуулах».",
-    menabled: "Идэвхтэй", mauto: "Автомат засвар", msound: "Дуу", mapp: "Апп: ", mexclude: "Энэ аппад ажиллахгүй", mappLang: "Энэ аппын хэл", mexclusions: "Үл хамаарах зүйлс", mbindings: "Хэлний холболтууд" },
+    menabled: "Идэвхтэй", mauto: "Автомат засвар", msound: "Дуу", mapp: "Апп: ", mexclude: "Энэ аппад ажиллахгүй", mappLang: "Энэ аппын хэл", msettings: "Тохиргоо", mupdate: "Шинэчлэлт шалгах", mdonate: "AURA Switcher-ийг дэмжих ☕", mquit: "Гарах" },
 
   tt: { name: "Татарча", title: "AURA Switcher — клавиатура рәвеше үзе төзәлә", badge: "Бета 0.11.6 · бушлай · теркәлүсез",
     h1: "Гади генә языгыз.<br><span class=\"hl\">AURA</span> рәвешне төзәтә", lead: "«привіт» урынына «ghbdsn» яздыгызмы? AURA моны абайлый һәм бушлыктан соң ук төзәтә. macOS һәм Windows өчен.",
@@ -856,7 +856,7 @@ const MORE = {
     safeH: "Ул куркынычсызмы?", safe1h: "Ачык чыганак коды", safe1p: "Бөтен код <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a> сайтында: программаның нәрсә эшләгәнен һәркем карый ала.",
     safe2h: "Нигә клавиатурага керү кирәк", safe2p: "Сез язган сүзне күрү һәм аны төзәтү өчен. Текст беркайда да сакланмый һәм җибәрелми, программага интернет кирәкми.",
     safe3h: "Беренче кабызганда кисәтү булу — гадәти хәл", safe3p: "Бетада әлегә Apple яки Microsoft'ның түләүле имзасы юк. Mac: «Әзер» → Система көйләүләре → Хосусыйлык һәм куркынычсызлык → «Барыбер ачарга». Windows: «Тулырак мәгълүмат» → «Барыбер эшләтергә».",
-    menabled: "Кабызылган", mauto: "Автоматик төзәтү", msound: "Тавыш", mapp: "Кушымта: ", mexclude: "Бу кушымтада эшләмәскә", mappLang: "Бу кушымта өчен тел", mexclusions: "Аерымлыклар", mbindings: "Телләр бәйләнеше" },
+    menabled: "Кабызылган", mauto: "Автоматик төзәтү", msound: "Тавыш", mapp: "Кушымта: ", mexclude: "Бу кушымтада эшләмәскә", mappLang: "Бу кушымта өчен тел", msettings: "Көйләүләр", mupdate: "Яңартуларны тикшерү", mdonate: "AURA Switcher'ны хупларга ☕", mquit: "Чыгу" },
 
   uz: { name: "Oʻzbek", title: "AURA Switcher — klaviatura terilishi oʻzi tuzaladi", badge: "Beta 0.11.6 · bepul · roʻyxatdan oʻtmasdan",
     h1: "Shunchaki yozing.<br><span class=\"hl\">AURA</span> terilishni tuzatadi", lead: "«привіт» oʻrniga «ghbdsn» yozdingizmi? AURA buni payqaydi va probeldan keyin darrov tuzatadi. macOS va Windows uchun.",
@@ -880,7 +880,7 @@ const MORE = {
     safeH: "Bu xavfsizmi?", safe1h: "Ochiq manba kodi", safe1p: "Barcha kod <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>’da: dastur nima qilishini har kim koʻrishi mumkin.",
     safe2h: "Nega klaviaturaga kirish kerak", safe2p: "Yozayotgan soʻzingizni koʻrish va tuzatish uchun. Matn hech qayerda saqlanmaydi va yuborilmaydi, dasturga internet kerak emas.",
     safe3h: "Birinchi ishga tushirishda ogohlantirish chiqishi odatiy hol", safe3p: "Betada hali Apple yoki Microsoft’ning pullik imzosi yoʻq. Mac: «Tayyor» → Tizim sozlamalari → Maxfiylik va xavfsizlik → «Baribir ochish». Windows: «Batafsil» → «Baribir ishga tushirish».",
-    menabled: "Yoqilgan", mauto: "Avtomatik tuzatish", msound: "Tovush", mapp: "Ilova: ", mexclude: "Bu ilovada ishlamasin", mappLang: "Bu ilova uchun til", mexclusions: "Istisnolar", mbindings: "Til bogʻlanishlari" },
+    menabled: "Yoqilgan", mauto: "Avtomatik tuzatish", msound: "Tovush", mapp: "Ilova: ", mexclude: "Bu ilovada ishlamasin", mappLang: "Bu ilova uchun til", msettings: "Sozlamalar", mupdate: "Yangilanishlarni tekshirish", mdonate: "AURA Switcher’ni qoʻllab-quvvatlash ☕", mquit: "Chiqish" },
 
   ga: { name: "Gaeilge", title: "AURA Switcher — ceartaíonn leagan amach an mhéarchláir é féin", badge: "Béite 0.11.6 · saor in aisce · gan chlárú",
     h1: "Clóscríobh go simplí.<br>Ceartóidh <span class=\"hl\">AURA</span> an leagan amach", lead: "Ar chlóscríobh tú «ghbdsn» in ionad «привіт»? Tugann AURA faoi deara é agus ceartaíonn sé láithreach tar éis an spáis. Do macOS agus Windows.",
@@ -904,7 +904,7 @@ const MORE = {
     safeH: "An bhfuil sé sábháilte?", safe1h: "Foinse oscailte", safe1p: "Tá an cód ar fad ar <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: féadann aon duine féachaint cad a dhéanann an clár.",
     safe2h: "Cén fáth a dteastaíonn rochtain ar an méarchlár", safe2p: "Chun an focal atá á chlóscríobh agat a fheiceáil agus a cheartú. Ní shábháiltear ná ní sheoltar an téacs áit ar bith, agus níl an t-idirlíon de dhíth ar an gclár.",
     safe3h: "Tá rabhadh ag an gcéad sheoladh gnáth", safe3p: "Níl síniú íoctha Apple ná Microsoft ag an mbéite go fóill. Mac: «Done» → Socruithe an Chórais → Príobháideacht & Slándáil → «Open Anyway». Windows: «More info» → «Run anyway».",
-    menabled: "Cumasaithe", mauto: "Ceartú uathoibríoch", msound: "Fuaim", mapp: "Aip: ", mexclude: "Ná oibrigh san aip seo", mappLang: "Teanga don aip seo", mexclusions: "Eisceachtaí", mbindings: "Naisc teanga" },
+    menabled: "Cumasaithe", mauto: "Ceartú uathoibríoch", msound: "Fuaim", mapp: "Aip: ", mexclude: "Ná oibrigh san aip seo", mappLang: "Teanga don aip seo", msettings: "Socruithe", mupdate: "Seiceáil le haghaidh nuashonruithe", mdonate: "Tacaigh le AURA Switcher ☕", mquit: "Scoir" },
 
   mt: { name: "Malti", title: "AURA Switcher — it-tqassim tat-tastiera jikkoreġi ruħu", badge: "Beta 0.11.6 · b’xejn · mingħajr reġistrazzjoni",
     h1: "Ikteb biss.<br><span class=\"hl\">AURA</span> tikkoreġi t-tqassim", lead: "Ktibt «ghbdsn» minflok «привіт»? AURA tinduna u tikkoreġih eżatt wara l-ispazju. Għal macOS u Windows.",
@@ -928,7 +928,7 @@ const MORE = {
     safeH: "Huwa sigur?", safe1h: "Kodiċi miftuħ", safe1p: "Il-kodiċi kollu jinsab fuq <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: kulħadd jista’ jara x’jagħmel il-programm.",
     safe2h: "Għaliex jinħtieġ aċċess għat-tastiera", safe2p: "Biex jarah il-kelma li tikteb u jikkoreġiha. It-test ma jinħażen u ma jintbagħat imkien, u l-programm ma jeħtieġx l-internet.",
     safe3h: "Twissija fl-ewwel tnedija hija normali", safe3p: "Il-beta għad m’għandhiex il-firma bi ħlas ta’ Apple jew Microsoft. Mac: «Done» → Settings tas-Sistema → Privatezza u Sigurtà → «Iftaħ xorta waħda». Windows: «Aktar informazzjoni» → «Mexxi xorta waħda».",
-    menabled: "Attivat", mauto: "Korrezzjoni awtomatika", msound: "Ħoss", mapp: "Applikazzjoni: ", mexclude: "Taħdimx f’din l-applikazzjoni", mappLang: "Lingwa għal din l-applikazzjoni", mexclusions: "Eċċezzjonijiet", mbindings: "Rabtiet tal-lingwi" },
+    menabled: "Attivat", mauto: "Korrezzjoni awtomatika", msound: "Ħoss", mapp: "Applikazzjoni: ", mexclude: "Taħdimx f’din l-applikazzjoni", mappLang: "Lingwa għal din l-applikazzjoni", msettings: "Settings", mupdate: "Iċċekkja għal aġġornamenti", mdonate: "Appoġġa lil AURA Switcher ☕", mquit: "Ieqaf" },
 
   cy: { name: "Cymraeg", title: "AURA Switcher — mae cynllun y bysellfwrdd yn cywiro ei hun", badge: "Beta 0.11.6 · am ddim · dim cofrestru",
     h1: "Teipiwch yn unig.<br>Mae <span class=\"hl\">AURA</span> yn trwsio’r cynllun", lead: "Wedi teipio «ghbdsn» yn lle «привіт»? Mae AURA yn sylwi ac yn ei gywiro’n syth ar ôl y bylchwr. Ar gyfer macOS a Windows.",
@@ -952,7 +952,7 @@ const MORE = {
     safeH: "A yw’n ddiogel?", safe1h: "Cod agored", safe1p: "Mae’r holl god ar <a href=\"https://github.com/klbk/aura-switcher-app\" target=\"_blank\" rel=\"noopener\">GitHub</a>: gall unrhyw un weld beth mae’r rhaglen yn ei wneud.",
     safe2h: "Pam mae angen mynediad i’r bysellfwrdd", safe2p: "I weld y gair rydych chi’n ei deipio a’i gywiro. Nid yw’r testun yn cael ei gadw nac yn cael ei anfon i unman, ac nid oes angen y rhyngrwyd ar y rhaglen.",
     safe3h: "Mae rhybudd wrth y lansiad cyntaf yn normal", safe3p: "Nid oes gan y beta lofnod taledig Apple na Microsoft eto. Mac: «Done» → Gosodiadau System → Preifatrwydd a Diogelwch → «Open Anyway». Windows: «More info» → «Run anyway».",
-    menabled: "Wedi’i alluogi", mauto: "Cywiro awtomatig", msound: "Sain", mapp: "Ap: ", mexclude: "Peidio â gweithio yn yr ap hwn", mappLang: "Iaith ar gyfer yr ap hwn", mexclusions: "Eithriadau", mbindings: "Cysylltiadau iaith" },
+    menabled: "Wedi’i alluogi", mauto: "Cywiro awtomatig", msound: "Sain", mapp: "Ap: ", mexclude: "Peidio â gweithio yn yr ap hwn", mappLang: "Iaith ar gyfer yr ap hwn", msettings: "Gosodiadau", mupdate: "Gwirio am ddiweddariadau", mdonate: "Cefnogi AURA Switcher ☕", mquit: "Gadael" },
 
 };
 
