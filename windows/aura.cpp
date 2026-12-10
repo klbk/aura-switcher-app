@@ -52,7 +52,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -1975,6 +1975,7 @@ static void showMenu() {
                                         : wstring(L_(L"Check for updates…", L"Перевірити оновлення…")) + L" (" APP_VERSION L" beta)");
     item(m, ID_REPORT, L_(L"Report a problem…", L"Повідомити про проблему…"));
     if (!packaged()) item(m, ID_DONATE, L_(L"Support AURA Switcher ☕", L"Підтримати AURA Switcher ☕"));  // Store: no outside payment links
+    if (packaged()) item(m, ID_SITE, L_(L"Developer's website", L"Сайт розробника"));  // Store: plain link to the project site, no payment wording
     item(m, ID_QUIT, L_(L"Quit", L"Вихід"));
 
     POINT p; GetCursorPos(&p);
@@ -2009,6 +2010,7 @@ static void showMenu() {
         updateChecked = (long long)time(nullptr); regSet(L"updateChecked", std::to_wstring(updateChecked));
         CloseHandle(CreateThread(nullptr, 0, updateCheckThread, nullptr, 0, nullptr));
     }
+    else if (cmd == ID_SITE) ShellExecuteW(nullptr, L"open", L"https://klbk.github.io/aura-switcher/", nullptr, nullptr, SW_SHOWNORMAL);
     else if (cmd == ID_DONATE) ShellExecuteW(nullptr, L"open", L"https://donatello.to/aura-switcher", nullptr, nullptr, SW_SHOWNORMAL);
     else if (cmd >= ID_HK0 && cmd < ID_HK0 + 4) S.hotkey = hkKeys[cmd - ID_HK0];
     else if (cmd == ID_UI_SYS) S.uiLang = L"";
