@@ -434,7 +434,7 @@ function setLang(l) {
   lang = l; localStorage.setItem("lang", l);
   document.documentElement.lang = l; document.documentElement.dir = T[l].dir || "ltr"; document.title = T[l].title;
   const desc = document.querySelector('meta[name="description"]'); if (desc && T[l].desc) desc.content = T[l].desc;
-  document.querySelectorAll("[data-t]").forEach(e => e.innerHTML = T[l][e.dataset.t]);
+  document.querySelectorAll("[data-t]").forEach(e => { const v = T[l][e.dataset.t]; if (v !== undefined) e.innerHTML = v; });  // an old cached shared.js next to a newer page leaves the page text as it is
   const name = document.getElementById("langName"); if (name) name.textContent = T[l].name;
   const fl = document.getElementById("langFlag"); if (fl) fl.src = FLAGS + l + ".svg";
   if (langModal) {
