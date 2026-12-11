@@ -1,12 +1,12 @@
 $ErrorActionPreference = 'Stop'
 $toolsDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
-$base = 'https://github.com/klbk/aura-switcher/releases/download/v0.11.8-beta'
+$base = 'https://github.com/klbk/aura-switcher/releases/download/v0.11.9-beta'
 if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
   $url = "$base/AURA-Switcher-windows-arm64.exe"
-  $sha = '18a1a38afb123db899315566ef992652e28b2d0563f514ade8c6f96b089bc184'
+  $sha = '30d8c392a7a483eeff484a2af621026fe1350aef04394c430afe25c45eaf8806'
 } else {
   $url = "$base/AURA-Switcher-windows-x64.exe"
-  $sha = 'ba3dde249b65559d92ed34b8b4a7242e0ec083c20bbcebaa60814f237b20b958'
+  $sha = '4fcaef143ebd0b3cdabf449e99c5269f55b6f356d14012d174c45ebe9eaa7bb8'
 }
 $exe = Join-Path $toolsDir 'aura-switcher.exe'
 Get-ChocolateyWebFile -PackageName $env:ChocolateyPackageName -FileFullPath $exe `
