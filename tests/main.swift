@@ -286,9 +286,10 @@ for (on, want) in [(false, [1, 2]), (true, [0, 1])] {
 }
 engine.skipOverride = nil; engine.reset(); engine.fieldEmpty = { Engine.axFieldEmpty() }
 // Ukrainian spelling options (apostrophe, ґ): dictionary only, never letter rules
-do {
+uk: do {
     engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]
     forcedLang = "uk"
+    guard engine.dictionaryWorks("uk") else { print("skipped (no Ukrainian spell checker): uk spelling options"); break uk }
     let ap = "\u{02BC}"
     // (typed, apostrophe on, ґ on, expected; nil = left alone)
     let cases: [(String, Bool, Bool, String?)] = [

@@ -1160,6 +1160,50 @@ static bool isCode(const wstring& t, const wstring& locale) {
 // while the user types on, the correction is skipped — so load all dictionaries up front.
 static void warmUpDictionaries() { reliable.clear(); for (auto& l : layouts) { isWord(L"aura", l.locale); model(l.locale); } }
 
+// Ukrainian spelling options (Settings, off by default; engine.swift ukSpelling — keep them together): a word typed in the
+// Ukrainian layout that the dictionary doesn't know gets an apostrophe (м'ясо) or ґ (ґрунт) when the dictionary knows it
+// that way. Dictionary only, never letter rules (рюкзак, бюро); right as typed (or in both forms: гуля / ґуля) stays.
+// The apostrophe is ʼ (U+02BC); ' ’ ` typed by the user become it. Signs at the word's edges stay. Empty = leave the word.
+static bool ukApos(wchar_t c) { return c == L'\'' || c == 0x2019 || c == 0x2BC || c == L'`' || c == 0x2018; }
+static bool ukLetter(wchar_t c) { return isAlpha(c) && !ukApos(c); }
+static bool ukWord(const wstring& w, const wstring& locale) {
+    if (isWord(w, locale)) return true;
+    wstring a = w; for (auto& c : a) if (c == 0x2BC) c = L'\'';   // a dictionary may know only the plain apostrophe
+    return a != w && isWord(a, locale);
+}
+static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const wstring& locale) {
+    if (!apostrophe && !ge) return L"";
+    size_t a = 0, b = typed.size();
+    while (a < b && !ukLetter(typed[a])) a++;
+    while (b > a && !ukLetter(typed[b - 1])) b--;
+    if (b - a < 3) return L"";
+    wstring lead = typed.substr(0, a), tail = typed.substr(b), core = typed.substr(a, b - a);
+    for (wchar_t c : core) if (!ukLetter(c) && !ukApos(c)) return L"";
+    if (S.isUserWord(core)) return L"";   // the user's own word
+    wstring norm = core; bool hasApos = false;
+    for (auto& c : norm) if (ukApos(c)) { c = 0x2BC; hasApos = true; }
+    if (hasApos) {   // typed by the user: only the sign is made the same (when the word is right with it)
+        if (!apostrophe || norm == core || !ukWord(norm, locale)) return L"";
+        return lead + norm + tail;
+    }
+    if (ukWord(core, locale)) return L"";   // right as typed
+    if (apostrophe) {
+        wstring found; int n = 0;
+        for (size_t i = 1; i < core.size(); i++) {
+            wstring c = core; c.insert(i, 1, wchar_t(0x2BC));
+            if (ukWord(c, locale)) { found = c; n++; }
+        }
+        if (n == 1) return lead + found + tail;
+    }
+    if (ge) {
+        vector<size_t> gs; for (size_t i = 0; i < core.size(); i++) if (core[i] == L'\u0433' || core[i] == L'\u0413') gs.push_back(i);
+        auto sw = [&](const vector<size_t>& idx) { wstring c = core; for (size_t i : idx) c[i] = c[i] == L'\u0413' ? wchar_t(0x490) : wchar_t(0x491); return c; };
+        vector<wstring> tries; if (!gs.empty()) { tries.push_back(sw(gs)); if (gs.size() > 1) for (size_t i : gs) tries.push_back(sw({i})); }
+        for (auto& c : tries) if (ukWord(c, locale)) return lead + c + tail;
+    }
+    return L"";
+}
+
 static int autoFixTarget(const vector<Key>& keys) {
     lastWasWord = false;
     if (keys.size() < 2 || layouts.empty()) return -1;
@@ -1674,50 +1718,6 @@ static void applyFix(int j, Snapshot* s, int trailing) {
     else selectLayout(layouts[j]);
     playSound(SND_AUTO);
     updateTray();
-}
-
-// Ukrainian spelling options (Settings, off by default; engine.swift ukSpelling — keep them together): a word typed in the
-// Ukrainian layout that the dictionary doesn't know gets an apostrophe (м'ясо) or ґ (ґрунт) when the dictionary knows it
-// that way. Dictionary only, never letter rules (рюкзак, бюро); right as typed (or in both forms: гуля / ґуля) stays.
-// The apostrophe is ʼ (U+02BC); ' ’ ` typed by the user become it. Signs at the word's edges stay. Empty = leave the word.
-static bool ukApos(wchar_t c) { return c == L'\'' || c == 0x2019 || c == 0x2BC || c == L'`' || c == 0x2018; }
-static bool ukLetter(wchar_t c) { return isAlpha(c) && !ukApos(c); }
-static bool ukWord(const wstring& w, const wstring& locale) {
-    if (isWord(w, locale)) return true;
-    wstring a = w; for (auto& c : a) if (c == 0x2BC) c = L'\'';   // a dictionary may know only the plain apostrophe
-    return a != w && isWord(a, locale);
-}
-static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const wstring& locale) {
-    if (!apostrophe && !ge) return L"";
-    size_t a = 0, b = typed.size();
-    while (a < b && !ukLetter(typed[a])) a++;
-    while (b > a && !ukLetter(typed[b - 1])) b--;
-    if (b - a < 3) return L"";
-    wstring lead = typed.substr(0, a), tail = typed.substr(b), core = typed.substr(a, b - a);
-    for (wchar_t c : core) if (!ukLetter(c) && !ukApos(c)) return L"";
-    if (S.isUserWord(core)) return L"";   // the user's own word
-    wstring norm = core; bool hasApos = false;
-    for (auto& c : norm) if (ukApos(c)) { c = 0x2BC; hasApos = true; }
-    if (hasApos) {   // typed by the user: only the sign is made the same (when the word is right with it)
-        if (!apostrophe || norm == core || !ukWord(norm, locale)) return L"";
-        return lead + norm + tail;
-    }
-    if (ukWord(core, locale)) return L"";   // right as typed
-    if (apostrophe) {
-        wstring found; int n = 0;
-        for (size_t i = 1; i < core.size(); i++) {
-            wstring c = core; c.insert(i, 1, wchar_t(0x2BC));
-            if (ukWord(c, locale)) { found = c; n++; }
-        }
-        if (n == 1) return lead + found + tail;
-    }
-    if (ge) {
-        vector<size_t> gs; for (size_t i = 0; i < core.size(); i++) if (core[i] == L'\u0433' || core[i] == L'\u0413') gs.push_back(i);
-        auto sw = [&](const vector<size_t>& idx) { wstring c = core; for (size_t i : idx) c[i] = c[i] == L'\u0413' ? wchar_t(0x490) : wchar_t(0x491); return c; };
-        vector<wstring> tries; if (!gs.empty()) { tries.push_back(sw(gs)); if (gs.size() > 1) for (size_t i : gs) tries.push_back(sw({i})); }
-        for (auto& c : tries) if (ukWord(c, locale)) return lead + c + tail;
-    }
-    return L"";
 }
 
 // the spelling options for the word just finished; true = handled (the word was changed, or typing went on).
