@@ -190,6 +190,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let setMenu = NSMenu()
         toggle(setMenu, L("sound"), s.sound, enabled: s.enabled) { self.s.sound.toggle(); if self.s.sound { Sounds.play(Sounds.auto) } }
         toggle(setMenu, L("skipAfterSwitch"), s.skipFirstAfterSwitch, enabled: s.enabled && s.auto) { self.s.skipFirstAfterSwitch.toggle() }
+        toggle(setMenu, L("ukApostrophe"), s.ukApostrophe, enabled: s.enabled && s.auto) { self.s.ukApostrophe.toggle() }
+        toggle(setMenu, L("ukG"), s.ukG, enabled: s.enabled && s.auto) { self.s.ukG.toggle() }
         let login = SMAppService.mainApp.status == .enabled
         toggle(setMenu, L("login"), login) {
             if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }

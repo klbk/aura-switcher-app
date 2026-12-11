@@ -285,6 +285,38 @@ for (on, want) in [(false, [1, 2]), (true, [0, 1])] {
     if queued != want { mustFail += 1; print("MUST FAIL: first word after a manual switch, option \(on ? "on" : "off"): queued \(queued), expected \(want)") }
 }
 engine.skipOverride = nil; engine.reset(); engine.fieldEmpty = { Engine.axFieldEmpty() }
+// Ukrainian spelling options (apostrophe, ґ): dictionary only, never letter rules
+do {
+    engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]
+    forcedLang = "uk"
+    let ap = "\u{02BC}"
+    // (typed, apostrophe on, ґ on, expected; nil = left alone)
+    let cases: [(String, Bool, Bool, String?)] = [
+        ("мясо", true, false, "м" + ap + "ясо"), ("пямять", false, false, nil), ("памяять", true, false, nil),
+        ("память", true, false, "пам" + ap + "ять"), ("компютер", true, false, "комп" + ap + "ютер"), ("Мясо", true, false, "М" + ap + "ясо"),
+        ("мясо", false, false, nil), ("мясо", false, true, nil),                      // option off: untouched
+        ("рюкзак", true, false, nil), ("бюро", true, false, nil), ("пюре", true, false, nil), ("різдвяний", true, false, nil),   // no letter rule
+        ("м'ясо", true, false, "м" + ap + "ясо"), ("м’ясо", true, false, "м" + ap + "ясо"), ("м`ясо", true, false, "м" + ap + "ясо"),
+        ("м" + ap + "ясо", true, false, nil),                                         // already the norm
+        ("грунт", false, true, "ґрунт"), ("грунт", true, false, nil), ("гуля", false, true, nil), ("ґуля", false, true, nil),  // both right: untouched
+        ("привіт", true, true, nil), ("ганок", false, true, nil)]
+    for (t, a, g, want) in cases {
+        let got = engine.ukSpelling(t, apostrophe: a, ge: g)
+        if got != want { mustFail += 1; print("MUST FAIL: uk spelling «\(t)» (apostrophe \(a), ґ \(g)) → \(got ?? "unchanged"), expected \(want ?? "unchanged")") }
+    }
+    // from keys: «мясо» in the Ukrainian layout is also a Russian word, but with the option on it is Ukrainian
+    let u = engine.layouts[1]
+    engine.ukOverride = (true, true)
+    for (t, want) in [("мясо", "м" + ap + "ясо"), ("грунт", "ґрунт"), ("привіт", nil), ("гуля", nil)] as [(String, String?)] {
+        guard let k = keys(t, in: u, typedIn: u) else { mustFail += 1; print("MUST FAIL: no keys for \(t)"); continue }
+        let got = engine.ukFix(k)
+        if got != want { mustFail += 1; print("MUST FAIL: uk keys «\(t)» → \(got ?? "unchanged"), expected \(want ?? "unchanged")") }
+    }
+    engine.ukOverride = (false, false)
+    if let k = keys("мясо", in: u, typedIn: u), engine.ukFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, word changed") }
+    engine.ukOverride = nil
+}
+
 // report and compare with the baseline
 let out = results.map { String(format: "%@\t%.1f%%\t%d/%d", $0.0, 100 * Double($0.1) / Double(max($0.2, 1)), $0.1, $0.2) }
 if CommandLine.arguments.contains("-v") { for l in out { print(l) } }

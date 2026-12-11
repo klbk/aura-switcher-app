@@ -52,7 +52,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_FLAGS, ID_UKAPOS, ID_UKG,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -90,6 +90,8 @@ struct Settings {
     bool autoFix = regGet(L"auto", L"1") == L"1";
     bool sound = regGet(L"sound", L"1") == L"1";
     bool skipFirst = regGet(L"skipFirst", L"0") == L"1";  // the first word after a manual layout change stays as typed
+    bool ukApostrophe = regGet(L"ukApostrophe", L"0") == L"1";  // Ukrainian: the apostrophe (м'ясо) and ґ (ґрунт) from the dictionary
+    bool ukG = regGet(L"ukG", L"0") == L"1";
     bool tip = regGet(L"tip", L"1") == L"1";             // tray tooltip with the layout code
     bool flags = regGet(L"flags", L"0") == L"1";         // flags instead of the letters on the tray icon
     wstring hotkey = regGet(L"hotkey", L"shift");       // shift | ctrl | alt | off
@@ -100,7 +102,7 @@ struct Settings {
     Settings() { hkVk = hkFromName(hotkey); for (auto& p : split(regGet(L"bindings", L""))) { size_t e = p.find(L'='); if (e != wstring::npos) bindings[p.substr(0, e)] = p.substr(e + 1); } }
     void save() {
         hkVk = hkFromName(hotkey); regSet(L"hotkey", hotkey);
-        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0"); regSet(L"flags", flags ? L"1" : L"0");
+        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"ukApostrophe", ukApostrophe ? L"1" : L"0"); regSet(L"ukG", ukG ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0"); regSet(L"flags", flags ? L"1" : L"0");
         regSet(L"uiLang", uiLang); regSet(L"excluded", join(excluded)); regSet(L"words", join(words));
         vector<wstring> b; for (auto& kv : bindings) b.push_back(kv.first + L"=" + kv.second); regSet(L"bindings", join(b));
     }
@@ -194,6 +196,8 @@ static const wchar_t* const UI_STR[][UI_N] = { // row: English first, then the o
     {L"Off", L"Вимкнено", L"Wyłączone", L"Aus", L"Desactivado", L"Désactivé", L"Disattivato", L"Desativado", L"Kapalı", L"Uit", L"Vypnuto", L"Av", L"Pois", L"Dezactivat", L"Ki", L"Ανενεργό", L"Изключено", L"כבוי", L"متوقف", L"बंद", L"끔", L"Выключана", L"Өшірулі", L"Өчүк", L"გამორთული", L"Անջատված", L"Söndürülüb", L"Искључено", L"Исклучено", L"Vypnuté", L"Isključeno", L"Izklopljeno", L"Išjungta", L"Izslēgts", L"Väljas", L"Fra", L"Av", L"Slökkt", L"Joaktiv", L"خاموش", L"Tắt", L"Хомӯш", L"Унтраасан", L"Сүндерелгән", L"Oʻchiq", L"As", L"Mitfi", L"I ffwrdd"},
     {L"Settings", L"Налаштування", L"Ustawienia", L"Einstellungen", L"Ajustes", L"Réglages", L"Impostazioni", L"Definições", L"Ayarlar", L"Instellingen", L"Nastavení", L"Inställningar", L"Asetukset", L"Setări", L"Beállítások", L"Ρυθμίσεις", L"Настройки", L"הגדרות", L"الإعدادات", L"सेटिंग्स", L"설정", L"Налады", L"Параметрлер", L"Жөндөөлөр", L"პარამეტრები", L"Կարգավորումներ", L"Ayarlar", L"Подешавања", L"Поставки", L"Nastavenia", L"Postavke", L"Nastavitve", L"Nustatymai", L"Iestatījumi", L"Seaded", L"Indstillinger", L"Innstillinger", L"Stillingar", L"Cilësimet", L"تنظیمات", L"Cài đặt", L"Танзимот", L"Тохиргоо", L"Көйләүләр", L"Sozlamalar", L"Socruithe", L"Settings", L"Gosodiadau"},
     {L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови", L"Nie poprawiaj pierwszego słowa po ręcznej zmianie układu", L"Erstes Wort nach manuellem Layoutwechsel nicht ändern", L"No corregir la primera palabra tras cambiar el teclado a mano", L"Ne pas corriger le premier mot après un changement manuel de disposition", L"Non correggere la prima parola dopo un cambio manuale di layout", L"Não corrigir a primeira palavra após mudar o layout manualmente", L"Manuel düzen değişikliğinden sonraki ilk kelimeyi düzeltme", L"Eerste woord na handmatig wisselen van indeling niet corrigeren", L"Neopravovat první slovo po ručním přepnutí rozložení", L"Rätta inte första ordet efter manuellt byte av layout", L"Älä korjaa ensimmäistä sanaa manuaalisen asettelun vaihdon jälkeen", L"Nu corecta primul cuvânt după schimbarea manuală a layout-ului", L"Az első szó ne javuljon kézi billentyűzetkiosztás-váltás után", L"Να μη διορθώνεται η πρώτη λέξη μετά από χειροκίνητη αλλαγή διάταξης", L"Да не се поправя първата дума след ръчна смяна на езика", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Не исправљај прву реч после ручне промене распореда", L"Keep first word after manual layout switch", L"Neopravovať prvé slovo po ručnom prepnutí rozloženia", L"Ne ispravljaj prvu riječ nakon ručne promjene rasporeda", L"Ne popravljaj prve besede po ročni spremembi postavitve", L"Nekeisti pirmo žodžio po rankinio išdėstymo perjungimo", L"Nelabot pirmo vārdu pēc manuālas izkārtojuma maiņas", L"Ära paranda esimest sõna pärast käsitsi paigutuse vahetamist", L"Ret ikke første ord efter manuel skift af layout", L"Ikke rett første ord etter manuell bytte av layout", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch"},
+    {L"Ukrainian: add the apostrophe (м'ясо)", L"Автоапостроф (м'ясо)", L"Ukraiński: dodawaj apostrof (м'ясо)", L"Ukrainisch: Apostroph ergänzen (м'ясо)", L"Ucraniano: añadir el apóstrofo (м'ясо)", L"Ukrainien : ajouter l'apostrophe (м'ясо)", L"Ucraino: aggiungi l'apostrofo (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrajinština: doplňovat apostrof (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Украински: добавяй апостроф (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Украінская: дадаваць апостраф (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)"},
+    {L"Ukrainian: use ґ where needed (ґрунт)", L"Ґ там, де треба (ґрунт)", L"Ukraiński: wstawiaj ґ tam, gdzie trzeba (ґрунт)", L"Ukrainisch: ґ setzen, wo nötig (ґрунт)", L"Ucraniano: usar ґ donde haga falta (ґрунт)", L"Ukrainien : mettre ґ où il faut (ґрунт)", L"Ucraino: usa ґ dove serve (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrajinština: psát ґ, kde je třeba (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Украински: слагай ґ, където трябва (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Украінская: ставіць ґ, дзе трэба (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)"},
     {L"Double {k}", L"Подвійний {k}", L"Podwójny {k}", L"Doppeltes {k}", L"Doble {k}", L"Double {k}", L"Doppio {k}", L"{k} duplo", L"Çift {k}", L"Dubbel {k}", L"Dvojitý {k}", L"Dubbel {k}", L"Kaksois-{k}", L"{k} dublu", L"Dupla {k}", L"Διπλό {k}", L"Двоен {k}", L"{k} כפול", L"{k} مزدوج", L"डबल {k}", L"{k} 두 번", L"Падвойны {k}", L"Қос {k}", L"Кош {k}", L"ორმაგი {k}", L"Կրկնակի {k}", L"İkiqat {k}", L"Двоструки {k}", L"Двоен {k}", L"Dvojitý {k}", L"Dvostruki {k}", L"Dvojni {k}", L"Dvigubas {k}", L"Dubults {k}", L"Topelt-{k}", L"Dobbelt {k}", L"Dobbel {k}", L"Tvöfalt {k}", L"{k} i dyfishtë", L"دو بار {k}", L"{k} hai lần", L"{k}-и дукарата", L"Давхар {k}", L"Икеле {k}", L"Ikki marta {k}", L"{k} faoi dhó", L"{k} doppju", L"{k} dwbl"},
     {L"Flags on the tray icon", L"Прапори на значку в треї", L"Flagi na ikonie w zasobniku", L"Flaggen im Infobereich-Symbol", L"Banderas en el icono de la bandeja", L"Drapeaux sur l’icône de la zone de notification", L"Bandiere sull’icona nell’area di notifica", L"Bandeiras no ícone da bandeja", L"Tepsi simgesinde bayraklar", L"Vlaggen op het systeemvakpictogram", L"Vlajky na ikoně v oznamovací oblasti", L"Flaggor på ikonen i meddelandefältet", L"Liput ilmaisinalueen kuvakkeessa", L"Steaguri pe pictograma din tavă", L"Zászlók az értesítési terület ikonján", L"Σημαίες στο εικονίδιο της περιοχής ειδοποιήσεων", L"Знамена на иконата в областта за уведомяване", L"דגלים בסמל במגש המערכת", L"الأعلام على أيقونة شريط المهام", L"ट्रे आइकन पर झंडे", L"트레이 아이콘에 국기 표시", L"Сцягі на значку ў трэі", L"Науадағы белгішеде жалаулар", L"Трейдеги белгиде желектер", L"დროშები უჯრის ხატულაზე", L"Դրոշներ սկուտեղի պատկերակի վրա", L"Treydəki nişanda bayraqlar", L"Заставе на икони у системској траци", L"Знамиња на иконата во системската лента", L"Vlajky na ikone v oznamovacej oblasti", L"Zastave na ikoni u programskoj traci", L"Zastave na ikoni v sistemski vrstici", L"Vėliavos pranešimų srities piktogramoje", L"Karogi paziņojumu apgabala ikonā", L"Lipud teavitusala ikoonil", L"Flag på ikonet i meddelelsesområdet", L"Flagg på ikonet i systemstatusfeltet", L"Fánar á tákninu á tilkynningasvæðinu", L"Flamuj në ikonën e shiritit", L"پرچم روی نماد سینی سیستم", L"Cờ trên biểu tượng khay hệ thống", L"Парчамҳо дар нишонаи трей", L"Трэйн дүрс дээр туг харуулах", L"Трей билгесендә флаглар", L"Trey belgisida bayroqlar", L"Bratacha ar dheilbhín an tráidire", L"Bnadar fuq l-ikona tat-trej", L"Baneri ar eicon yr hambwrdd"},
     {L"New word", L"Нове слово", L"Nowe słowo", L"Neues Wort", L"Nueva palabra", L"Nouveau mot", L"Nuova parola", L"Nova palavra", L"Yeni kelime", L"Nieuw woord", L"Nové slovo", L"Nytt ord", L"Uusi sana", L"Cuvânt nou", L"Új szó", L"Νέα λέξη", L"Нова дума", L"מילה חדשה", L"كلمة جديدة", L"नया शब्द", L"새 단어", L"Новае слова", L"Жаңа сөз", L"Жаңы сөз", L"ახალი სიტყვა", L"Նոր բառ", L"Yeni söz", L"Нова реч", L"Нов збор", L"Nové slovo", L"Nova riječ", L"Nova beseda", L"Naujas žodis", L"Jauns vārds", L"Uus sõna", L"Nyt ord", L"Nytt ord", L"Nýtt orð", L"Fjalë e re", L"واژهٔ جدید", L"Từ mới", L"Калимаи нав", L"Шинэ үг", L"Яңа сүз", L"Yangi soʻz", L"Focal nua", L"Kelma ġdida", L"Gair newydd"},
@@ -614,10 +618,10 @@ static void typeKeysIn(const wstring& s, HKL hkl) {
         pauseMs(c == L' ' && at + 1 < s.size() ? 40 : 12);
     }
 }
-static void replaceIn(int count, const wstring& s, const Layout& l) {
+static void replaceIn(int count, const wstring& s, const Layout& l, bool literal = false) {
     holdKeys();   // the user's keys wait until the message is handled (releaseKeys in wndProc)
     bool switched = false;
-    if (!forcedLayout) {   // (tests don't touch the system's layout)
+    if (!forcedLayout && !literal) {   // (tests don't touch the system's layout)
         selectLayout(l);
         for (int i = 0; i < 40 && !(switched = GetKeyboardLayout(GetWindowThreadProcessId(focusWindow(), nullptr)) == l.hkl); i++) pauseMs(5);
     }
@@ -628,7 +632,7 @@ static void replaceIn(int count, const wstring& s, const Layout& l) {
     // Win11 Notepad sometimes applies the last Backspaces after the first new letters («ривіт»): 30 ms lost
     // 2–4 of 20 replacements, double ⇧ and auto-correction alike; 100 ms lost none of 60
     pauseMs(100);
-    if (switched) typeKeysIn(s, l.hkl); else typeText(s);
+    if (switched && !literal) typeKeysIn(s, l.hkl); else typeText(s);   // literal: text the layout may have no key for (ʼ)
 }
 
 // MARK: - Spell checking (Windows Spell Checking API)
@@ -1343,6 +1347,67 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     playSound(sndAuto);
 }
 
+static bool isAlpha(wchar_t c) { return IsCharAlphaW(c) != 0; }
+// Ukrainian spelling options (Settings, off by default; engine.swift ukSpelling — keep them together): a word typed in the
+// Ukrainian layout that the dictionary doesn't know gets an apostrophe (м'ясо) or ґ (ґрунт) when the dictionary knows it
+// that way. Dictionary only, never letter rules (рюкзак, бюро); right as typed (or in both forms: гуля / ґуля) stays.
+// The apostrophe is ʼ (U+02BC); ' ’ ` typed by the user become it. Signs at the word's edges stay. Empty = leave the word.
+static bool ukApos(wchar_t c) { return c == L'\'' || c == 0x2019 || c == 0x2BC || c == L'`' || c == 0x2018; }
+static bool ukLetter(wchar_t c) { return isAlpha(c) && !ukApos(c); }
+static bool ukWord(const wstring& w, const wstring& locale) {
+    if (isWord(w, locale)) return true;
+    wstring a = w; for (auto& c : a) if (c == 0x2BC) c = L'\'';   // a dictionary may know only the plain apostrophe
+    return a != w && isWord(a, locale);
+}
+static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const wstring& locale) {
+    if (!apostrophe && !ge) return L"";
+    size_t a = 0, b = typed.size();
+    while (a < b && !ukLetter(typed[a])) a++;
+    while (b > a && !ukLetter(typed[b - 1])) b--;
+    if (b - a < 3) return L"";
+    wstring lead = typed.substr(0, a), tail = typed.substr(b), core = typed.substr(a, b - a);
+    for (wchar_t c : core) if (!ukLetter(c) && !ukApos(c)) return L"";
+    if (S.isUserWord(core)) return L"";   // the user's own word
+    wstring norm = core; bool hasApos = false;
+    for (auto& c : norm) if (ukApos(c)) { c = 0x2BC; hasApos = true; }
+    if (hasApos) {   // typed by the user: only the sign is made the same (when the word is right with it)
+        if (!apostrophe || norm == core || !ukWord(norm, locale)) return L"";
+        return lead + norm + tail;
+    }
+    if (ukWord(core, locale)) return L"";   // right as typed
+    if (apostrophe) {
+        wstring found; int n = 0;
+        for (size_t i = 1; i < core.size(); i++) {
+            wstring c = core; c.insert(i, 1, wchar_t(0x2BC));
+            if (ukWord(c, locale)) { found = c; n++; }
+        }
+        if (n == 1) return lead + found + tail;
+    }
+    if (ge) {
+        vector<size_t> gs; for (size_t i = 0; i < core.size(); i++) if (core[i] == L'\u0433' || core[i] == L'\u0413') gs.push_back(i);
+        auto sw = [&](const vector<size_t>& idx) { wstring c = core; for (size_t i : idx) c[i] = c[i] == L'\u0413' ? wchar_t(0x490) : wchar_t(0x491); return c; };
+        vector<wstring> tries; if (!gs.empty()) { tries.push_back(sw(gs)); if (gs.size() > 1) for (size_t i : gs) tries.push_back(sw({i})); }
+        for (auto& c : tries) if (ukWord(c, locale)) return lead + c + tail;
+    }
+    return L"";
+}
+
+// the spelling options for the word just finished; true = handled (the word was changed, or the user kept typing)
+static bool ukApply(Snapshot* s, int trailing, bool hold) {
+    if (!S.ukApostrophe && !S.ukG) return false;
+    if (s->keys.size() < 3 || layouts.empty()) return false;
+    const Layout& cur = layouts[layoutIndex(fgLayout())];
+    if (cur.locale.compare(0, 2, L"uk")) return false;
+    wstring typed = cur.text(s->keys), out = ukSpelling(typed, S.ukApostrophe, S.ukG, cur.locale);
+    if (out.empty() || out == typed) return false;
+    if (hold) { holdKeys(); if (seq.load() != s->seq) return true; }   // user kept typing meanwhile — skip
+    if (focusIsPassword()) return true;
+    recentLang = cur.locale; recentAt = GetTickCount64();
+    replaceIn(int(typed.size()) + trailing, out + wstring(trailing, L' '), cur, true);
+    playSound(sndAuto);
+    return true;
+}
+
 // autoFixTarget + remembering the language of the last non-Latin word (fixed, or typed right)
 static int autoFixRemember(const vector<Key>& keys, int pair, int& lead, int& tail) {
     lead = tail = 0;
@@ -1357,6 +1422,7 @@ static int autoFixRemember(const vector<Key>& keys, int pair, int& lead, int& ta
 static void onAuto(Snapshot* s) {
     if (!S.autoFix || S.bindings.count(fgExe())) return;
     // «b yt»: both «и не» (ru) and «не» alone (uk) fit; the pair that makes both words a language wins
+    if (ukApply(s, 1, true)) return;
     int lead, tail;
     int j = autoFixRemember(s->keys, pairFixTarget(s->keys, s->before), lead, tail);
     if (j < 0) return;
@@ -1369,8 +1435,10 @@ static void onAuto(Snapshot* s) {
 static void onEnter(Snapshot* s) {
     if (active && S.autoFix && !S.bindings.count(fgExe())) {
         int lead, tail;
-        int j = autoFixRemember(s->keys, pairFixTarget(s->keys, s->before), lead, tail);
-        if (j >= 0) applyFix(j, s, 0, lead, tail);
+        if (!ukApply(s, 0, false)) {
+            int j = autoFixRemember(s->keys, pairFixTarget(s->keys, s->before), lead, tail);
+            if (j >= 0) applyFix(j, s, 0, lead, tail);
+        }
     }
     // Return goes on as the user pressed it: same scan code, numpad Enter stays numpad Enter
     INPUT in[2] = {};
@@ -1924,6 +1992,8 @@ static void showMenu() {
     HMENU sm = CreatePopupMenu();
     tog(sm, ID_SOUND, L_(L"Sound", L"Звук"), S.sound, S.enabled);
     tog(sm, ID_SKIPFIRST, L_(L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови"), S.skipFirst, S.enabled && S.autoFix);
+    tog(sm, ID_UKAPOS, L_(L"Ukrainian: add the apostrophe (м'ясо)", L"Автоапостроф (м'ясо)"), S.ukApostrophe, S.enabled && S.autoFix);
+    tog(sm, ID_UKG, L_(L"Ukrainian: use ґ where needed (ґрунт)", L"Ґ там, де треба (ґрунт)"), S.ukG, S.enabled && S.autoFix);
     tog(sm, ID_TIP, L_(L"Layout tooltip on the tray icon", L"Підказка з мовою на значку в треї"), S.tip);
     // Store version: login start is the package's startup task, switched in Windows Settings → Apps → Startup
     tog(sm, ID_FLAGS, L_(L"Flags on the tray icon", L"Прапори на значку в треї"), S.flags);
@@ -1987,6 +2057,8 @@ static void showMenu() {
     else if (cmd == ID_AUTO) { S.autoFix = !S.autoFix; }
     else if (cmd == ID_SOUND) { S.sound = !S.sound; playSound(sndAuto); }
     else if (cmd == ID_SKIPFIRST) { S.skipFirst = !S.skipFirst; }
+    else if (cmd == ID_UKAPOS) { S.ukApostrophe = !S.ukApostrophe; }
+    else if (cmd == ID_UKG) { S.ukG = !S.ukG; }
     else if (cmd == ID_TIP) { S.tip = !S.tip; updateTray(true); }
     else if (cmd == ID_FLAGS) { S.flags = !S.flags; updateTray(true); }
     else if (cmd == ID_EXCLUDE) toggleExcluded(menuExe);

@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "dblKey", "trayFlags", "newWord"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "trayFlags", "newWord"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2361,6 +2361,31 @@ NEW = {
     },
 }
 
+# Ukrainian-only options (off by default); other languages get the English text
+NEW["ukApostrophe"] = {
+    "en": "Ukrainian: add the apostrophe (м'ясо)",
+    "uk": "Автоапостроф (м'ясо)",
+    "pl": "Ukraiński: dodawaj apostrof (м'ясо)",
+    "de": "Ukrainisch: Apostroph ergänzen (м'ясо)",
+    "be": "Украінская: дадаваць апостраф (м'ясо)",
+    "bg": "Украински: добавяй апостроф (м'ясо)",
+    "cs": "Ukrajinština: doplňovat apostrof (м'ясо)",
+    "es": "Ucraniano: añadir el apóstrofo (м'ясо)",
+    "fr": "Ukrainien : ajouter l'apostrophe (м'ясо)",
+    "it": "Ucraino: aggiungi l'apostrofo (м'ясо)",
+}
+NEW["ukG"] = {
+    "en": "Ukrainian: use ґ where needed (ґрунт)",
+    "uk": "Ґ там, де треба (ґрунт)",
+    "pl": "Ukraiński: wstawiaj ґ tam, gdzie trzeba (ґрунт)",
+    "de": "Ukrainisch: ґ setzen, wo nötig (ґрунт)",
+    "be": "Украінская: ставіць ґ, дзе трэба (ґрунт)",
+    "bg": "Украински: слагай ґ, където трябва (ґрунт)",
+    "cs": "Ukrajinština: psát ґ, kde je třeba (ґрунт)",
+    "es": "Ucraniano: usar ґ donde haga falta (ґрунт)",
+    "fr": "Ukrainien : mettre ґ où il faut (ґрунт)",
+    "it": "Ucraino: usa ґ dove serve (ґрунт)",
+}
 NEW["newWord"] = {
     "en": "New word",
     "uk": "Нове слово",
@@ -2416,10 +2441,11 @@ langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 7, (code, len(lines))
+    assert len(lines) == len(KEYS) - 9, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
+    lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG")]
     lines += [NEW["dblKey"][code], NEW["trayFlags"][code], NEW["newWord"][code]]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))

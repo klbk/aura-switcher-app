@@ -162,6 +162,9 @@ final class Settings {
     var sound: Bool { get { d.object(forKey: "sound") as? Bool ?? true } set { d.set(newValue, forKey: "sound") } }
     /// the first word after a manual layout change (double ⇧ or the layout key) stays as typed: not checked (off by default)
     var skipFirstAfterSwitch: Bool { get { d.object(forKey: "skipFirstAfterSwitch") as? Bool ?? false } set { d.set(newValue, forKey: "skipFirstAfterSwitch") } }
+    /// Ukrainian spelling, both off by default: put the apostrophe (м'ясо) and ґ (ґрунт) where the dictionary asks for it
+    var ukApostrophe: Bool { get { d.object(forKey: "ukApostrophe") as? Bool ?? false } set { d.set(newValue, forKey: "ukApostrophe") } }
+    var ukG: Bool { get { d.object(forKey: "ukG") as? Bool ?? false } set { d.set(newValue, forKey: "ukG") } }
     /// user's words that are never auto-corrected (slang like «хз», «ща»), stored lowercased
     var words: [String] { get { d.stringArray(forKey: "words") ?? [] } set { d.set(newValue, forKey: "words") } }
     /// when the user last opened the releases page (seconds since 1970), 0 = never
@@ -300,6 +303,8 @@ let uiStrings: [String: [String]] = [ // key: one string per uiLangs
     "off": ["Off", "Вимкнено", "Wyłączone", "Aus", "Desactivado", "Désactivé", "Disattivato", "Desativado", "Kapalı", "Uit", "Vypnuto", "Av", "Pois", "Dezactivat", "Ki", "Ανενεργό", "Изключено", "כבוי", "متوقف", "बंद", "끔", "Выключана", "Өшірулі", "Өчүк", "გამორთული", "Անջատված", "Söndürülüb", "Искључено", "Исклучено", "Vypnuté", "Isključeno", "Izklopljeno", "Išjungta", "Izslēgts", "Väljas", "Fra", "Av", "Slökkt", "Joaktiv", "خاموش", "Tắt", "Хомӯш", "Унтраасан", "Сүндерелгән", "Oʻchiq", "As", "Mitfi", "I ffwrdd"],
     "settings": ["Settings", "Налаштування", "Ustawienia", "Einstellungen", "Ajustes", "Réglages", "Impostazioni", "Definições", "Ayarlar", "Instellingen", "Nastavení", "Inställningar", "Asetukset", "Setări", "Beállítások", "Ρυθμίσεις", "Настройки", "הגדרות", "الإعدادات", "सेटिंग्स", "설정", "Налады", "Параметрлер", "Жөндөөлөр", "პარამეტრები", "Կարգավորումներ", "Ayarlar", "Подешавања", "Поставки", "Nastavenia", "Postavke", "Nastavitve", "Nustatymai", "Iestatījumi", "Seaded", "Indstillinger", "Innstillinger", "Stillingar", "Cilësimet", "تنظیمات", "Cài đặt", "Танзимот", "Тохиргоо", "Көйләүләр", "Sozlamalar", "Socruithe", "Settings", "Gosodiadau"],
     "skipAfterSwitch": ["Keep first word after manual layout switch", "Не виправляти перше слово після ручної зміни мови", "Nie poprawiaj pierwszego słowa po ręcznej zmianie układu", "Erstes Wort nach manuellem Layoutwechsel nicht ändern", "No corregir la primera palabra tras cambiar el teclado a mano", "Ne pas corriger le premier mot après un changement manuel de disposition", "Non correggere la prima parola dopo un cambio manuale di layout", "Não corrigir a primeira palavra após mudar o layout manualmente", "Manuel düzen değişikliğinden sonraki ilk kelimeyi düzeltme", "Eerste woord na handmatig wisselen van indeling niet corrigeren", "Neopravovat první slovo po ručním přepnutí rozložení", "Rätta inte första ordet efter manuellt byte av layout", "Älä korjaa ensimmäistä sanaa manuaalisen asettelun vaihdon jälkeen", "Nu corecta primul cuvânt după schimbarea manuală a layout-ului", "Az első szó ne javuljon kézi billentyűzetkiosztás-váltás után", "Να μη διορθώνεται η πρώτη λέξη μετά από χειροκίνητη αλλαγή διάταξης", "Да не се поправя първата дума след ръчна смяна на езика", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Не исправљај прву реч после ручне промене распореда", "Keep first word after manual layout switch", "Neopravovať prvé slovo po ručnom prepnutí rozloženia", "Ne ispravljaj prvu riječ nakon ručne promjene rasporeda", "Ne popravljaj prve besede po ročni spremembi postavitve", "Nekeisti pirmo žodžio po rankinio išdėstymo perjungimo", "Nelabot pirmo vārdu pēc manuālas izkārtojuma maiņas", "Ära paranda esimest sõna pärast käsitsi paigutuse vahetamist", "Ret ikke første ord efter manuel skift af layout", "Ikke rett første ord etter manuell bytte av layout", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch", "Keep first word after manual layout switch"],
+    "ukApostrophe": ["Ukrainian: add the apostrophe (м'ясо)", "Автоапостроф (м'ясо)", "Ukraiński: dodawaj apostrof (м'ясо)", "Ukrainisch: Apostroph ergänzen (м'ясо)", "Ucraniano: añadir el apóstrofo (м'ясо)", "Ukrainien : ajouter l'apostrophe (м'ясо)", "Ucraino: aggiungi l'apostrofo (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrajinština: doplňovat apostrof (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Украински: добавяй апостроф (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Украінская: дадаваць апостраф (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)", "Ukrainian: add the apostrophe (м'ясо)"],
+    "ukG": ["Ukrainian: use ґ where needed (ґрунт)", "Ґ там, де треба (ґрунт)", "Ukraiński: wstawiaj ґ tam, gdzie trzeba (ґрунт)", "Ukrainisch: ґ setzen, wo nötig (ґрунт)", "Ucraniano: usar ґ donde haga falta (ґрунт)", "Ukrainien : mettre ґ où il faut (ґрунт)", "Ucraino: usa ґ dove serve (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrajinština: psát ґ, kde je třeba (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Украински: слагай ґ, където трябва (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Украінская: ставіць ґ, дзе трэба (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)", "Ukrainian: use ґ where needed (ґрунт)"],
     "dblKey": ["Double {k}", "Подвійний {k}", "Podwójny {k}", "Doppeltes {k}", "Doble {k}", "Double {k}", "Doppio {k}", "{k} duplo", "Çift {k}", "Dubbel {k}", "Dvojitý {k}", "Dubbel {k}", "Kaksois-{k}", "{k} dublu", "Dupla {k}", "Διπλό {k}", "Двоен {k}", "{k} כפול", "{k} مزدوج", "डबल {k}", "{k} 두 번", "Падвойны {k}", "Қос {k}", "Кош {k}", "ორმაგი {k}", "Կրկնակի {k}", "İkiqat {k}", "Двоструки {k}", "Двоен {k}", "Dvojitý {k}", "Dvostruki {k}", "Dvojni {k}", "Dvigubas {k}", "Dubults {k}", "Topelt-{k}", "Dobbelt {k}", "Dobbel {k}", "Tvöfalt {k}", "{k} i dyfishtë", "دو بار {k}", "{k} hai lần", "{k}-и дукарата", "Давхар {k}", "Икеле {k}", "Ikki marta {k}", "{k} faoi dhó", "{k} doppju", "{k} dwbl"],
     "trayFlags": ["Flags on the tray icon", "Прапори на значку в треї", "Flagi na ikonie w zasobniku", "Flaggen im Infobereich-Symbol", "Banderas en el icono de la bandeja", "Drapeaux sur l’icône de la zone de notification", "Bandiere sull’icona nell’area di notifica", "Bandeiras no ícone da bandeja", "Tepsi simgesinde bayraklar", "Vlaggen op het systeemvakpictogram", "Vlajky na ikoně v oznamovací oblasti", "Flaggor på ikonen i meddelandefältet", "Liput ilmaisinalueen kuvakkeessa", "Steaguri pe pictograma din tavă", "Zászlók az értesítési terület ikonján", "Σημαίες στο εικονίδιο της περιοχής ειδοποιήσεων", "Знамена на иконата в областта за уведомяване", "דגלים בסמל במגש המערכת", "الأعلام على أيقونة شريط المهام", "ट्रे आइकन पर झंडे", "트레이 아이콘에 국기 표시", "Сцягі на значку ў трэі", "Науадағы белгішеде жалаулар", "Трейдеги белгиде желектер", "დროშები უჯრის ხატულაზე", "Դրոշներ սկուտեղի պատկերակի վրա", "Treydəki nişanda bayraqlar", "Заставе на икони у системској траци", "Знамиња на иконата во системската лента", "Vlajky na ikone v oznamovacej oblasti", "Zastave na ikoni u programskoj traci", "Zastave na ikoni v sistemski vrstici", "Vėliavos pranešimų srities piktogramoje", "Karogi paziņojumu apgabala ikonā", "Lipud teavitusala ikoonil", "Flag på ikonet i meddelelsesområdet", "Flagg på ikonet i systemstatusfeltet", "Fánar á tákninu á tilkynningasvæðinu", "Flamuj në ikonën e shiritit", "پرچم روی نماد سینی سیستم", "Cờ trên biểu tượng khay hệ thống", "Парчамҳо дар нишонаи трей", "Трэйн дүрс дээр туг харуулах", "Трей билгесендә флаглар", "Trey belgisida bayroqlar", "Bratacha ar dheilbhín an tráidire", "Bnadar fuq l-ikona tat-trej", "Baneri ar eicon yr hambwrdd"],
     "newWord": ["New word", "Нове слово", "Nowe słowo", "Neues Wort", "Nueva palabra", "Nouveau mot", "Nuova parola", "Nova palavra", "Yeni kelime", "Nieuw woord", "Nové slovo", "Nytt ord", "Uusi sana", "Cuvânt nou", "Új szó", "Νέα λέξη", "Нова дума", "מילה חדשה", "كلمة جديدة", "नया शब्द", "새 단어", "Новае слова", "Жаңа сөз", "Жаңы сөз", "ახალი სიტყვა", "Նոր բառ", "Yeni söz", "Нова реч", "Нов збор", "Nové slovo", "Nova riječ", "Nova beseda", "Naujas žodis", "Jauns vārds", "Uus sõna", "Nyt ord", "Nytt ord", "Nýtt orð", "Fjalë e re", "واژهٔ جدید", "Từ mới", "Калимаи нав", "Шинэ үг", "Яңа сүз", "Yangi soʻz", "Focal nua", "Kelma ġdida", "Gair newydd"],
@@ -583,6 +588,12 @@ final class Engine {
         noFix = ""
         // «b yt»: both «и не» (ru) and «не» alone (uk) fit; the pair that makes both words a language wins
         var edges = (lead: 0, tail: 0)
+        // Ukrainian spelling options: «мясо» typed in the Ukrainian layout is no Russian word, and no layout change either
+        if let uk = ukFix(keys), let l = typedLayout(keys) {
+            recentLang = l.lang; recentAt = ProcessInfo.processInfo.systemUptime
+            applyFix(l, keys, before: [], trailing: 1, replacement: uk)
+            return
+        }
         var found = pairFix(keys, before: before)
         if found == nil, let r = autoFixEdges(keys) { found = r.layout; edges = (r.lead, r.tail) }
         let ms = Int((ProcessInfo.processInfo.systemUptime - t0) * 1000)
@@ -602,6 +613,56 @@ final class Engine {
             auraLog.notice("skip: kept typing during a \(ms) ms check"); return
         }
         applyFix(fix, keys, before: before, trailing: 1, edges: edges)
+    }
+
+    /// Ukrainian spelling (the two options in Settings, off by default): a word typed in the Ukrainian layout that the
+    /// dictionary doesn't know gets an apostrophe (м'ясо, п'ять) or ґ (ґрунт) when the dictionary knows it that way.
+    /// Never by letter rules (рюкзак, бюро, різдвяний are right as they are): a word that is right as typed stays,
+    /// so does one right in both forms (гуля / ґуля). The apostrophe is ʼ (U+02BC); ' ’ ` typed by the user become it.
+    /// The signs at the word's edges stay as typed. Returns the new text, nil = leave the word alone.
+    var ukOverride: (apostrophe: Bool, ge: Bool)? = nil   // tests
+    static let apostrophes: Set<Character> = ["'", "’", "ʼ", "`", "‘"]
+    func ukSpelling(_ typed: String, apostrophe: Bool, ge: Bool) -> String? {
+        guard apostrophe || ge else { return nil }
+        let all = Array(typed)
+        func isLet(_ c: Character) -> Bool { c.isLetter && !Engine.apostrophes.contains(c) }
+        guard let a = all.firstIndex(where: isLet), let b = all.lastIndex(where: isLet), b - a >= 2 else { return nil }
+        let lead = String(all[..<a]), tail = String(all[(b + 1)...]), core = Array(all[a...b])
+        guard core.allSatisfy({ isLet($0) || Engine.apostrophes.contains($0) }) else { return nil }
+        if settings.words.contains(String(core).lowercased()) { return nil }   // the user's own word
+        func uk(_ c: [Character]) -> Bool { isWord(String(c), "uk") }
+        let norm = core.map { Engine.apostrophes.contains($0) ? Character("ʼ") : $0 }
+        let hasApos = core.contains { Engine.apostrophes.contains($0) }
+        if hasApos {   // typed by the user: only the sign is made the same (when the word is right with it)
+            guard apostrophe, norm != core, uk(norm) else { return nil }
+            return lead + String(norm) + tail
+        }
+        if uk(core) { return nil }   // right as typed (including both forms: гуля / ґуля)
+        if apostrophe {
+            var found: [[Character]] = []
+            for i in 1..<core.count where isLet(core[i - 1]) {
+                var c = core; c.insert("ʼ", at: i)
+                if uk(c) { found.append(c) }
+            }
+            if found.count == 1 { return lead + String(found[0]) + tail }
+        }
+        if ge {
+            let gs = core.indices.filter { core[$0] == "г" || core[$0] == "Г" }
+            var tries: [[Character]] = []
+            func swap(_ idx: [Int]) -> [Character] { var c = core; for i in idx { c[i] = c[i] == "Г" ? "Ґ" : "ґ" }; return c }
+            if !gs.isEmpty { tries.append(swap(gs)); if gs.count > 1 { tries += gs.map { swap([$0]) } } }
+            if let c = tries.first(where: uk) { return lead + String(c) + tail }
+        }
+        return nil
+    }
+
+    /// the text a word typed in the Ukrainian layout should become by the spelling options (nil = none)
+    func ukFix(_ keys: [Key]) -> String? {
+        let o = ukOverride ?? (settings.ukApostrophe, settings.ukG)
+        guard o.0 || o.1, keys.count >= 3, let cur = typedLayout(keys), cur.lang == "uk" else { return nil }
+        let typed = cur.text(keys)
+        guard let out = ukSpelling(typed, apostrophe: o.0, ge: o.1), out != typed else { return nil }
+        return out
     }
 
     /// logs when the text before the caret is not what the keys say (and which layout it does match)
@@ -632,11 +693,11 @@ final class Engine {
             && !isWord(typed ?? "", src?.lang ?? "")
     }
 
-    func applyFix(_ fix: Layout, _ keys: [Key], before: [Key], trailing: Int, edges: (lead: Int, tail: Int) = (0, 0)) {
+    func applyFix(_ fix: Layout, _ keys: [Key], before: [Key], trailing: Int, edges: (lead: Int, tail: Int) = (0, 0), replacement: String? = nil) {
         let src = typedLayout(keys), typed = src?.text(keys)
-        let out = src.map { textKeepingEdges(keys, fix, typed: $0, lead: edges.lead, tail: edges.tail) } ?? fix.text(keys)
+        let out = replacement ?? src.map { textKeepingEdges(keys, fix, typed: $0, lead: edges.lead, tail: edges.tail) } ?? fix.text(keys)
         let b = fix.text(before), bTyped = src?.text(before) ?? ""
-        let fixBefore = fixesBefore(fix, src, before, typed: typed)
+        let fixBefore = replacement == nil && fixesBefore(fix, src, before, typed: typed)
         // UK/RU word spelled the same in both layouts: text is already right, only switch the layout
         let shown = typed?.count ?? keys.count  // on screen: accented letters are one character
         let sp = String(repeating: " ", count: trailing)
@@ -651,7 +712,7 @@ final class Engine {
             auraLog.notice("skip: not on screen (password?) (\(keys.count) letters)"); return
         }
         // switch first, then retype: switched after the text, the macOS indicator at the caret showed the old layout
-        select(fix)
+        if replacement == nil { select(fix) }
         if fixBefore { replace(count: bTyped.count + shown + 1 + trailing, with: b + " " + out + sp) }
         else if out != typed { replace(count: shown + trailing, with: out + sp) }
         auraLog.notice("fixed: \(src?.lang ?? "?", privacy: .public) → \(fix.lang, privacy: .public) (\(keys.count) letters\(trailing == 0 ? ", before Return" : "", privacy: .public))")

@@ -153,6 +153,20 @@ int main(int argc, char** argv) {
         wstring got = run(want == 0 ? L"ты" : L"ті", layouts[want], layouts[2]);
         if (got != (want == 0 ? L"ты\x01" : L"ті\x01")) { mustFail++; printf("MUST FAIL (RU,UK,EN): ns after %s word -> %s\n", want ? "uk" : "ru", got.empty() ? "unchanged" : utf8(got).c_str()); }
     }
+    // Ukrainian spelling options (apostrophe, ґ): dictionary only, never letter rules. Needs the Ukrainian dictionary
+    if (dictionaryWorks(L"uk-UA")) {
+        struct UkCase { const wchar_t* typed; bool ap, ge; const wchar_t* want; };   // want: nullptr = left alone
+        const UkCase cs[] = {
+            {L"мясо", true, false, L"м\u02bcясо"}, {L"память", true, false, L"пам\u02bcять"}, {L"компютер", true, false, L"комп\u02bcютер"},
+            {L"Мясо", true, false, L"М\u02bcясо"}, {L"мясо", false, false, nullptr}, {L"мясо", false, true, nullptr},
+            {L"рюкзак", true, false, nullptr}, {L"бюро", true, false, nullptr}, {L"пюре", true, false, nullptr}, {L"різдвяний", true, false, nullptr},
+            {L"м'ясо", true, false, L"м\u02bcясо"}, {L"м\u2019ясо", true, false, L"м\u02bcясо"}, {L"м\u02bcясо", true, false, nullptr},
+            {L"грунт", false, true, L"ґрунт"}, {L"грунт", true, false, nullptr}, {L"гуля", false, true, nullptr}, {L"привіт", true, true, nullptr}};
+        for (auto& c : cs) {
+            wstring got = ukSpelling(c.typed, c.ap, c.ge, L"uk-UA");
+            if (got != (c.want ? c.want : L"")) { mustFail++; printf("MUST FAIL: uk spelling %s (apostrophe %d, g %d) -> %s\n", utf8(c.typed).c_str(), c.ap, c.ge, got.empty() ? "unchanged" : utf8(got).c_str()); }
+        }
+    } else printf("skipped (no Ukrainian dictionary): uk spelling options\n");
     recentLang.clear(); recentAt = 0;
     // a dead key and the letter after it are one accented letter (German layout: ´ then e → é), there and back
     {
