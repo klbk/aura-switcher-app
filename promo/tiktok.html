@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07080f;color:#f4f5fb;font-family:-apple-system,"SF Pro Display",sans-serif}
+.au{position:absolute;inset:0;filter:blur(120px);opacity:.6}
+.au i{position:absolute;border-radius:50%}
+.au i:nth-child(1){width:700px;height:600px;left:-150px;top:150px;background:#1d4ed8}
+.au i:nth-child(2){width:600px;height:500px;right:-150px;top:350px;background:#7c3aed}
+.au i:nth-child(3){width:500px;height:400px;left:300px;top:1300px;background:#eab308;opacity:.5}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.pill{margin-top:190px;font-size:42px;font-weight:800;padding:14px 36px;border-radius:60px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);color:#fff}
+.cap{margin-top:60px;height:300px;padding:0 60px;font-size:80px;font-weight:800;line-height:1.12;letter-spacing:-.02em;text-align:center;display:flex;align-items:center}
+.win{width:940px;border-radius:40px;border:2px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:0 60px 160px rgba(0,0,0,.6);overflow:hidden}
+.bar{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;border-bottom:2px solid rgba(255,255,255,.08)}
+.dots{display:flex;gap:16px}.dots b{width:24px;height:24px;border-radius:50%;background:#2a2d3d}
+.chip{font-weight:800;font-size:38px;padding:8px 22px;border-radius:14px;background:#2a2d3d;color:#cfd3e6}
+.chip.uk{background:#ffd500;color:#0b0d18;box-shadow:0 0 50px rgba(255,213,0,.7)}
+.body{padding:60px 56px;min-height:520px}
+.txt{font-size:86px;font-weight:700;line-height:1.15;letter-spacing:-.02em;word-break:break-word}
+.bad{color:#ff6b6b}.ok{color:#ffd500;text-shadow:0 0 40px rgba(255,213,0,.6)}
+.sel{background:rgba(59,140,255,.45);border-radius:10px}
+.caret{display:inline-block;width:8px;height:80px;background:#3b8cff;vertical-align:-10px;margin-left:6px}
+.status{margin-top:30px;font-size:42px;color:#9aa0b8;height:50px}
+.keys{display:flex;gap:40px;margin-top:60px;height:170px}
+.key{width:260px;height:150px;border-radius:30px;display:grid;place-items:center;font-size:52px;font-weight:800;background:linear-gradient(180deg,#2b2f44,#1b1e2d);border:2px solid rgba(255,255,255,.14);box-shadow:0 12px 0 #0e1019}
+.key.on{transform:translateY(10px);box-shadow:0 2px 0 #0e1019;background:linear-gradient(180deg,#3b8cff,#2563eb)}
+.final{justify-content:center;text-align:center;padding-bottom:160px}
+.final img{width:340px;margin-bottom:40px}
+.final h1{font-size:116px;font-weight:800;letter-spacing:-.03em}
+.final .p{font-size:54px;color:#cfd3e6;margin-top:28px;line-height:1.3;padding:0 70px}
+.final .big{margin-top:60px;font-size:60px;font-weight:800;padding:30px 50px;border-radius:30px;background:#ffd500;color:#07080f;line-height:1.2}
+.final .u{margin-top:50px;font-size:46px;font-weight:700;padding:24px 44px;border-radius:24px;background:#f4f5fb;color:#07080f}
+</style></head><body>
+<div class="au"><i></i><i></i><i></i></div>
+<div id="root"></div>
+<script>
+const P = new URLSearchParams(location.search), t = +P.get("t") || 0, V = +P.get("v") || 1;
+// Ukrainian text -> what the same keys give in the English layout
+const MAP = {"й":"q","ц":"w","у":"e","к":"r","е":"t","н":"y","г":"u","ш":"i","щ":"o","з":"p","х":"[","ї":"]","ф":"a","і":"s","в":"d","а":"f","п":"g","р":"h","о":"j","л":"k","д":"l","ж":";","є":"'","я":"z","ч":"x","с":"c","м":"v","и":"b","т":"n","ь":"m","б":",","ю":".","ґ":"\\"};
+const wrong = s => [...s].map(c => MAP[c] ?? c).join("");
+const typed = (s, t0, cps) => s.slice(0, Math.max(0, Math.min(s.length, Math.floor((t - t0) / cps) + 1)));
+const fade = (a, b) => Math.max(0, Math.min(1, (t - a) / .3, (b - t) / .3));
+const caret = t % 0.9 < 0.55 ? '<span class="caret"></span>' : '<span class="caret" style="opacity:0"></span>';
+const win = (chip, cls, html, status = "") => `<div class="win"><div class="bar"><div class="dots"><b></b><b></b><b></b></div><span class="chip ${cls}">${chip}</span></div>
+  <div class="body"><div class="txt">${html}${caret}</div><div class="status">${status}</div></div></div>`;
+const pill = `<div class="pill">💻 Для комп’ютера · Mac і Windows</div>`;
+const scene = (cap, inner, a, b) => `<div class="scene" style="opacity:${fade(a, b)}">${pill}<div class="cap">${cap}</div>${inner}</div>`;
+
+// each video: scenes [{start,end}], final card from F
+const S = {
+  1: {F: 7.2, cap: t => t < 2.9 ? "Це не шифр 😳" : "AURA сама виправляє розкладку — після пробілу", words: ["привіт", "як", "справи?"], long: false},
+  3: {F: 8.4, cap: t => t < 2.9 ? "POV: пишеш шефу о 23:59 🌙" : "Слово за словом — без Ctrl+Shift", words: ["добрий", "вечір,", "надсилаю", "звіт"], long: true},
+  2: {F: 7.6, cap: t => t < 3.4 ? "Написав цілий абзац не в тій розкладці 🤦" : "Двічі ⇧ — і все виправлено"}
+}[V];
+
+let h = "";
+if (t < S.F) {
+  let inner;
+  if (V === 2) {
+    const ua = "я вже півгодини пишу цей лист", ts = 3.6;
+    const on1 = t > ts + .5 && t < ts + .7, on2 = t > ts + .85 && t < ts + 1.05;
+    let html, chip = "EN", cls = "", st = "";
+    if (t < ts + 1.1) {
+      html = `<span class="bad">${typed(wrong(ua), .5, .04)}</span>`;
+      if (t > ts) html = `<span class="sel"><span class="bad">${wrong(ua)}</span></span>`;
+    } else { html = `<span class="ok">${ua}</span>`; chip = "УК"; cls = t < ts + 2 ? "uk" : ""; st = "✓ Двічі ⇧"; }
+    inner = win(chip, cls, html, st) + `<div class="keys"><div class="key ${on1 ? "on" : ""}">⇧ Shift</div><div class="key ${on2 ? "on" : ""}">⇧ Shift</div></div>`;
+  } else {
+    const words = S.words, per = 1.2, t0 = .6;
+    let done = "", cur = "", chip = "EN", cls = "", st = "";
+    words.forEach((w, i) => {
+      const s = t0 + i * per, flip = s + .65;
+      if (t >= flip + .05 && t >= s) { done += (done ? " " : "") + `<span class="ok">${w}</span>`; if (i === words.length - 1 || t < t0 + (i + 1) * per) { chip = "УК"; cls = t < flip + .8 ? "uk" : ""; st = "✓ Виправлено після пробілу"; } }
+      else if (t >= s) { cur = `<span class="bad">${typed(wrong(w), s, .09)}</span>`; }
+    });
+    const sep = done && cur ? " " : "";
+    inner = win(chip, cls, done + sep + cur, st);
+  }
+  h = scene(S.cap(t), inner, -1, S.F);
+} else {
+  h = `<div class="scene final" style="opacity:${fade(S.F, 99)}"><img src="icon.svg"><h1>AURA Switcher</h1>
+    <div class="p">Виправляє текст, набраний не в тій розкладці</div>
+    <div class="big">💻 Програма для комп’ютера<br>Mac · Windows · безкоштовно</div>
+    <div class="u">klbk.github.io/aura-switcher</div></div>`;
+}
+document.getElementById("root").innerHTML = h;
+</script></body></html>

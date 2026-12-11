@@ -12,3 +12,6 @@ swiftc -O encode.swift -o /tmp/v/enc && /tmp/v/enc /tmp/v/frames aura-promo-uk.m
 For the English version use `&l=en` and name the output `aura-promo-en.mp4`.
 
 The MP4 needs an audio track (even silent): without one Telegram turns it into a GIF and Instagram rejects it. Mux a silent WAV in with AVMutableComposition + AVAssetExportSession (preset HighestQuality, .mp4).
+
+## TikTok clips (10–11 s, 1080×1920, uk)
+`tiktok.html?v=<1|2|3>&t=<seconds>` — same pipeline as above (v1 `ghbdsn`→«привіт», v2 double ⇧ on a paragraph, v3 word-by-word). The wrong-layout text is generated from the Ukrainian text by the key map in the file. Lengths: v1 10 s, v2 10 s, v3 11 s.
