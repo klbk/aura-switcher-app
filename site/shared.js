@@ -307,6 +307,12 @@ const EXTRA = {
        "처음 실행할 때 경고가 뜨는 것은 정상입니다", "베타에는 아직 Apple과 Microsoft의 유료 서명이 없습니다. Mac: '완료' → 시스템 설정 → 개인정보 보호 및 보안 → '그래도 열기'. Windows: '추가 정보' → '실행'."],
   zh: ["把链接发给自己", "链接已复制", "它安全吗？", "安全透明", `所有源代码均托管在 ${GH} 上，任何人都可以审查代码。`, "为什么它需要键盘访问权限", "仅用于识别你输入的文本并进行纠错。软件不会保存或向任何地方发送输入内容，且应用本身无需联网。", "首次启动时提示安全警告是正常现象", "测试版尚未购买昂贵的 Apple 或 Microsoft 开发者签名证书。Mac：点击“好” → 系统设置 → 隐私与安全性 → 点击“仍要打开”。Windows：点击“更多信息” → “仍要运行”。"],
 };
+const CMP_KEYS = ["cmpH", "cmpAuto", "cmpUk", "cmpLangs", "cmpOpen", "cmpPrice", "cmpFree", "cmpYear", "cmpPaid", "cmpNs", "cmpNote"];
+const CMP = {
+  en: ["AURA and other switchers", "Auto-correction", "Ukrainian", "Languages", "Open source", "Price", "Free", "year", "Paid licence", "not stated", "From the products’ official pages, December 2026. Names are trademarks of their owners."],
+  uk: ["AURA та інші перемикачі", "Автовиправлення", "Українська", "Мови", "Відкритий код", "Ціна", "Безкоштовно", "рік", "Платна ліцензія", "не вказано", "За офіційними сторінками програм, грудень 2026. Назви — торгові марки їхніх власників."],
+};
+for (const k in T) { const e = CMP[k] || CMP.en; CMP_KEYS.forEach((key, i) => { if (T[k][key] === undefined) T[k][key] = e[i]; }); }
 const EXTRA_KEYS = ["phoneBtn", "phoneCopied", "safeH", "safe1h", "safe1p", "safe2h", "safe2p", "safe3h", "safe3p"];
 for (const k in T) { const e = EXTRA[k] || EXTRA.en; EXTRA_KEYS.forEach((key, i) => { if (T[k][key] === undefined) T[k][key] = e[i]; }); }  // a language may bring its own (i18n-more.js)
 // FAQ (questions people ask in comments): uk and en; other languages show the English text
