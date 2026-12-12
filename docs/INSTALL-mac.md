@@ -11,7 +11,7 @@ Requires macOS 13 or later (Apple Silicon or Intel).
 4. **Grant access** (two permissions): System Settings → Privacy & Security → **Accessibility** → enable AURA; then **Input Monitoring** → enable AURA. After the second, macOS offers to restart AURA — click "Restart" (or quit AURA and open it again).
    Updating from an older version: Accessibility is already granted, only Input Monitoring is new (once).
 5. **Done.** The language code (EN, УК, РУ…) appears in the menu bar. While it shows `⚠︎`, access isn't granted yet (step 4).
-   Settings → Indicator: letters, flag or the AURA icon. Own pictures: put `en.png`, `uk.png`… into `~/Library/Application Support/AURA Switcher/icons`.
+   Settings → Indicator: letters, flag or the AURA icon (Russian is a plain white flag). Own pictures: put `en.png`, `uk.png`… into `~/Library/Application Support/AURA Switcher/icons`.
 
 **Check:** in the English layout type `ghbdsn` and Space — it becomes "привіт". Select a word and press ⇧ twice — it's converted to another layout.
 

@@ -21,6 +21,7 @@ func layoutFlag(sourceID: String, lang: String) -> String? {
     if id.contains("latinamerican") || id.contains("afghan") { return nil }
     let byName = layoutCountries.first { id.hasSuffix($0.0) || (!$0.0.hasPrefix("keylayout") && id.contains($0.0)) }?.1
     guard let country = byName ?? languageCountries[lang] else { return nil }
+    if country == "RU" { return "\u{1F3F3}\u{FE0F}" }   // a plain white flag, as in the Windows version
     return String(String.UnicodeScalarView(country.unicodeScalars.compactMap { UnicodeScalar(127397 + $0.value) }))
 }
 
