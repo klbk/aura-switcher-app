@@ -11,6 +11,8 @@ Quick start — [docs/INSTALL-mac.md](docs/INSTALL-mac.md).
 
 Website — https://klbk.github.io/aura-switcher/ · Support ☕ — https://donatello.to/aura-switcher
 
+Follow — [YouTube](https://www.youtube.com/@AURASwitcher) · [Instagram](https://www.instagram.com/auraswitcher/) · [Facebook](https://www.facebook.com/profile.php?id=61597595004853)
+
 ## Open source & support
 
 - **Open source:** https://github.com/klbk/aura-switcher-app (GPL-3.0). The app sees everything you type, so anyone can check that it stores nothing and never sends what you type.

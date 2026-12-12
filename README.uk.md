@@ -11,6 +11,8 @@
 
 Сайт — https://klbk.github.io/aura-switcher/ · Підтримати ☕ — https://donatello.to/aura-switcher
 
+Слідкуйте — [YouTube](https://www.youtube.com/@AURASwitcher) · [Instagram](https://www.instagram.com/auraswitcher/) · [Facebook](https://www.facebook.com/profile.php?id=61597595004853)
+
 ## Відкритий код і підтримка
 
 - **Код відкритий:** https://github.com/klbk/aura-switcher-app (ліцензія GPL-3.0). Програма бачить усе, що ви набираєте, тому кожен може перевірити: вона нічого не зберігає і не передає те, що ви набираєте.
