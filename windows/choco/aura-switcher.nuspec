@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>aura-switcher</id>
-    <version>0.11.9</version>
+    <version>0.12</version>
     <title>AURA Switcher</title>
     <authors>klbk</authors>
     <owners>klbk</owners>
@@ -10,7 +10,7 @@
     <projectSourceUrl>https://github.com/klbk/aura-switcher-app</projectSourceUrl>
     <packageSourceUrl>https://github.com/klbk/aura-switcher-app</packageSourceUrl>
     <bugTrackerUrl>https://github.com/klbk/aura-switcher-app/issues</bugTrackerUrl>
-    <releaseNotes>https://github.com/klbk/aura-switcher/releases/tag/v0.11.9-beta</releaseNotes>
+    <releaseNotes>https://github.com/klbk/aura-switcher/releases/tag/v0.12-beta</releaseNotes>
     <iconUrl>https://klbk.github.io/aura-switcher/favicon-192.png</iconUrl>
     <licenseUrl>https://www.gnu.org/licenses/gpl-3.0.html</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
