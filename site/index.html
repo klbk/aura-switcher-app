@@ -163,12 +163,13 @@ footer strong { color:var(--text); }
 @media (max-width:360px) { .brand { gap:8px; font-size:15px; } .brand img { width:24px; height:24px; } .navr { gap:6px; } }
 @media (prefers-reduced-motion:reduce) { .aurora i { animation:none; } }
 .cmp { overflow-x:auto; border:1px solid var(--line); border-radius:18px; background:var(--card); }
-.cmp table { width:100%; min-width:720px; border-collapse:collapse; font-size:14px; text-align:center; }
+.cmp table { width:100%; min-width:880px; border-collapse:collapse; font-size:14px; text-align:center; }
 .cmp th, .cmp td { padding:14px 12px; border-top:1px solid var(--line); }
 .cmp thead th { border-top:0; font-weight:600; }
 .cmp tbody th { text-align:start; font-weight:500; position:sticky; inset-inline-start:0; background:#0d0e16; }
 .cmp td { color:var(--muted); }
 .cmp tr > :nth-child(2) { background:rgba(59,140,255,.1); color:var(--text); }
+.cmp th, .cmp td { line-height:1.35; }
 .cmp .yes { color:var(--yellow); font-weight:700; } .cmp .no { opacity:.45; }
 .cmpnote { color:var(--muted); font-size:13px; text-align:center; margin:12px 0 0; }
 </style>
@@ -235,15 +236,19 @@ footer strong { color:var(--text); }
   </div>
   <h2 class="h2 safeh" data-t="cmpH"></h2>
   <div class="cmp"><table>
-    <thead><tr><th></th><th>AURA Switcher</th><th>Punto Switcher</th><th>Caramba</th><th>Lang Switcher</th><th>EveryLang</th></tr></thead>
+    <thead><tr><th></th><th>AURA Switcher</th><th>Punto Switcher</th><th>Caramba</th><th>EveryLang</th><th>Lang Switcher</th><th>Boomkey</th></tr></thead>
     <tbody>
-        <tr><th>macOS</th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="no">✕</span></td></tr>
-        <tr><th>Windows</th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="no">✕</span></td><td><span class="yes">✓</span></td></tr>
-        <tr><th><span data-t="cmpAuto"></span></th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
-        <tr><th><span data-t="cmpUk"></span></th><td><span class="yes">✓</span></td><td><span data-t="cmpNs"></span></td><td><span class="no">✕</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
-        <tr><th><span data-t="cmpLangs"></span></th><td>49</td><td><span data-t="cmpNs"></span></td><td>EN, RU</td><td><span data-t="cmpNs"></span></td><td><span data-t="cmpNs"></span></td></tr>
-        <tr><th><span data-t="cmpOpen"></span></th><td>GPL-3.0</td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td></tr>
-        <tr><th><span data-t="cmpPrice"></span></th><td><span data-t="cmpFree"></span></td><td><span data-t="cmpFree"></span></td><td>$4.99–6.99 / <span data-t="cmpYear"></span></td><td>$7.99+ / <span data-t="cmpYear"></span></td><td><span data-t="cmpPaid"></span></td></tr>
+        <tr><th>macOS</th><td>13+</td><td><span class="yes">✓</span></td><td>12+</td><td><span class="no">✕</span></td><td>10.15+</td><td>14+</td></tr>
+        <tr><th>Windows</th><td>10, 11<br>Microsoft Store</td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td>7+</td><td><span class="no">✕</span></td><td><span class="no">✕</span></td></tr>
+        <tr><th>Linux</th><td><span data-t="cmpTest"></span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td></tr>
+        <tr><th><span data-t="cmpAuto"></span></th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span data-t="cmpBeta"></span></td></tr>
+        <tr><th><span data-t="cmpFix"></span></th><td>⇧⇧</td><td>Shift+Break</td><td>⇧⇧</td><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td>⇧⇧</td></tr>
+        <tr><th><span data-t="cmpUk"></span></th><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span class="no">✕</span></td><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span data-t="cmpBeta"></span></td></tr>
+        <tr><th><span data-t="cmpLangs"></span></th><td>49</td><td>EN, RU</td><td>EN, RU</td><td>21</td><td><span class="no">—</span></td><td><span data-t="cmpPairs"></span></td></tr>
+        <tr><th><span data-t="cmpApps"></span></th><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+        <tr><th><span data-t="cmpData"></span></th><td><span data-t="cmpUpd"></span></td><td><span data-t="cmpStats"></span></td><td><span data-t="cmpNoPd"></span></td><td><span class="no">—</span></td><td><span data-t="cmpDiag"></span></td><td><span data-t="cmpLic"></span></td></tr>
+        <tr><th><span data-t="cmpOpen"></span></th><td>GPL-3.0</td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">—</span></td><td><span class="no">✕</span></td><td><span class="no">—</span></td></tr>
+        <tr><th><span data-t="cmpPrice"></span></th><td><span data-t="cmpFree"></span></td><td><span data-t="cmpPersonal"></span></td><td>$4.99 / <span data-t="cmpYear"></span></td><td><span data-t="cmpPaid"></span></td><td>$7.99+ / <span data-t="cmpYear"></span></td><td>$14.99 <span data-t="cmpOnce"></span></td></tr>
     </tbody>
   </table></div>
   <p class="cmpnote" data-t="cmpNote"></p>
