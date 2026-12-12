@@ -26,6 +26,25 @@ func layoutFlag(sourceID: String, lang: String) -> String? {
 
 private let offAlpha: CGFloat = 0.35
 
+/// the user's own pictures, as in the Windows version: <language>.png (pdf, icns, ico), e.g. uk.png (ua.png too)
+let ownIconDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    .appendingPathComponent("AURA Switcher/icons", isDirectory: true)
+func ownIconFile(lang: String, dir: URL = ownIconDir) -> URL? {
+    for name in lang == "uk" ? [lang, "ua"] : [lang] {
+        for ext in ["png", "pdf", "icns", "ico"] {
+            let url = dir.appendingPathComponent("\(name).\(ext)")
+            if FileManager.default.fileExists(atPath: url.path) { return url }
+        }
+    }
+    return nil
+}
+/// the user's picture at menu-bar height, in its own colours; nil if the file is not a picture
+func ownImage(_ url: URL) -> NSImage? {
+    guard let img = NSImage(contentsOf: url), img.size.width > 0, img.size.height > 0 else { return nil }
+    img.size = NSSize(width: 18 * img.size.width / img.size.height, height: 18)
+    return img
+}
+
 /// the flag as a picture, so that «AURA is off» can fade it (a colour emoji in the title can't be faded)
 func flagImage(_ flag: String, off: Bool) -> NSImage {
     let text = NSAttributedString(string: flag, attributes: [.font: NSFont.systemFont(ofSize: 14)])

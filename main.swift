@@ -86,17 +86,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func updateTitle() {
         guard engine.tap != nil else { return }
         let lang = currentLang(), off = !engine.active, style = s.indicator
+        // the user's own picture for this language wins over every style (not while AURA is off)
+        let own = off ? nil : lang.flatMap { ownIconFile(lang: $0) }
         var flag: String? = nil
         if style == "flag" { let src = currentSourceInfo(); flag = layoutFlag(sourceID: src.id, lang: src.lang) }
-        let key = style == "icon" ? "icon \(off)" : flag.map { "\($0) \(off)" } ?? ""
+        let key = own?.path ?? (style == "icon" ? "icon \(off)" : flag.map { "\($0) \(off)" } ?? "")
         if key != imageKey {   // redraw only on a change: this runs four times a second
             imageKey = key
-            item.button?.image = style == "icon" ? markImage(off: off) : flag.map { flagImage($0, off: off) }
+            item.button?.image = own.flatMap(ownImage) ?? (style == "icon" ? markImage(off: off) : flag.map { flagImage($0, off: off) })
         }
         let l = displayCode(lang)
-        let letters = key.isEmpty ? (off ? l.lowercased() : l) : ""   // also when there is no flag for the layout
+        let letters = item.button?.image == nil ? (off ? l.lowercased() : l) : ""   // also when there is no flag or picture
         let title = letters + (updateDue() ? "•" : "")
-        item.button?.imagePosition = key.isEmpty ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
+        item.button?.imagePosition = item.button?.image == nil ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
         if item.button?.title != title { item.button?.title = title }
     }
 

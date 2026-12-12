@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "trayFlags", "newWord"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2309,56 +2309,6 @@ NEW = {
         "mt": "{k} doppju",
         "cy": "{k} dwbl",
     },
-    "trayFlags": {
-        "en": "Flags on the tray icon",
-        "uk": "Прапори на значку в треї",
-        "pl": "Flagi na ikonie w zasobniku",
-        "de": "Flaggen im Infobereich-Symbol",
-        "es": "Banderas en el icono de la bandeja",
-        "fr": "Drapeaux sur l’icône de la zone de notification",
-        "it": "Bandiere sull’icona nell’area di notifica",
-        "pt": "Bandeiras no ícone da bandeja",
-        "tr": "Tepsi simgesinde bayraklar",
-        "nl": "Vlaggen op het systeemvakpictogram",
-        "cs": "Vlajky na ikoně v oznamovací oblasti",
-        "sv": "Flaggor på ikonen i meddelandefältet",
-        "fi": "Liput ilmaisinalueen kuvakkeessa",
-        "ro": "Steaguri pe pictograma din tavă",
-        "hu": "Zászlók az értesítési terület ikonján",
-        "el": "Σημαίες στο εικονίδιο της περιοχής ειδοποιήσεων",
-        "bg": "Знамена на иконата в областта за уведомяване",
-        "he": "דגלים בסמל במגש המערכת",
-        "ar": "الأعلام على أيقونة شريط المهام",
-        "hi": "ट्रे आइकन पर झंडे",
-        "ko": "트레이 아이콘에 국기 표시",
-        "be": "Сцягі на значку ў трэі",
-        "kk": "Науадағы белгішеде жалаулар",
-        "ky": "Трейдеги белгиде желектер",
-        "ka": "დროშები უჯრის ხატულაზე",
-        "hy": "Դրոշներ սկուտեղի պատկերակի վրա",
-        "az": "Treydəki nişanda bayraqlar",
-        "sr": "Заставе на икони у системској траци",
-        "mk": "Знамиња на иконата во системската лента",
-        "sk": "Vlajky na ikone v oznamovacej oblasti",
-        "hr": "Zastave na ikoni u programskoj traci",
-        "sl": "Zastave na ikoni v sistemski vrstici",
-        "lt": "Vėliavos pranešimų srities piktogramoje",
-        "lv": "Karogi paziņojumu apgabala ikonā",
-        "et": "Lipud teavitusala ikoonil",
-        "da": "Flag på ikonet i meddelelsesområdet",
-        "nb": "Flagg på ikonet i systemstatusfeltet",
-        "is": "Fánar á tákninu á tilkynningasvæðinu",
-        "sq": "Flamuj në ikonën e shiritit",
-        "fa": "پرچم روی نماد سینی سیستم",
-        "vi": "Cờ trên biểu tượng khay hệ thống",
-        "tg": "Парчамҳо дар нишонаи трей",
-        "mn": "Трэйн дүрс дээр туг харуулах",
-        "tt": "Трей билгесендә флаглар",
-        "uz": "Trey belgisida bayroqlar",
-        "ga": "Bratacha ar dheilbhín an tráidire",
-        "mt": "Bnadar fuq l-ikona tat-trej",
-        "cy": "Baneri ar eicon yr hambwrdd",
-    },
 }
 
 # Ukrainian-only options (off by default); other languages get the English text
@@ -2437,69 +2387,69 @@ NEW["newWord"] = {
     "cy": "Gair newydd",
 }
 
-# Mac-only strings (generated into engine.swift only): code|indicator|letters|flag|icon
-MAC_KEYS = ["indicator", "indLetters", "indFlag", "indIcon"]
-MAC = """
-en|Menu bar indicator|Letters|Flag|Icon
-uk|Індикатор у рядку меню|Літери|Прапор|Значок
-pl|Wskaźnik na pasku menu|Litery|Flaga|Ikona
-de|Anzeige in der Menüleiste|Buchstaben|Flagge|Symbol
-es|Indicador en la barra de menús|Letras|Bandera|Icono
-fr|Indicateur dans la barre des menus|Lettres|Drapeau|Icône
-it|Indicatore nella barra dei menu|Lettere|Bandiera|Icona
-pt|Indicador na barra de menus|Letras|Bandeira|Ícone
-tr|Menü çubuğu göstergesi|Harfler|Bayrak|Simge
-nl|Aanduiding in de menubalk|Letters|Vlag|Symbool
-cs|Indikátor v řádku nabídek|Písmena|Vlajka|Ikona
-sv|Indikator i menyraden|Bokstäver|Flagga|Symbol
-fi|Valikkorivin ilmaisin|Kirjaimet|Lippu|Kuvake
-ro|Indicator în bara de meniu|Litere|Steag|Pictogramă
-hu|Jelző a menüsorban|Betűk|Zászló|Ikon
-el|Ένδειξη στη γραμμή μενού|Γράμματα|Σημαία|Εικονίδιο
-bg|Индикатор в лентата с менюта|Букви|Знаме|Икона
-he|מחוון בשורת התפריטים|אותיות|דגל|סמל
-ar|المؤشر في شريط القوائم|حروف|علم|أيقونة
-hi|मेनू बार संकेतक|अक्षर|झंडा|आइकन
-ko|메뉴 막대 표시|글자|국기|아이콘
-be|Індыкатар у радку меню|Літары|Сцяг|Значок
-kk|Мәзір жолағындағы көрсеткіш|Әріптер|Ту|Белгіше
-ky|Меню тилкесиндеги көрсөткүч|Тамгалар|Желек|Белгиче
-ka|ინდიკატორი მენიუს ზოლში|ასოები|დროშა|ხატულა
-hy|Ցուցիչ ընտրացանկի տողում|Տառեր|Դրոշ|Պատկերակ
-az|Menyu zolağındakı göstərici|Hərflər|Bayraq|İkona
-sr|Показивач на траци менија|Слова|Застава|Икона
-mk|Индикатор во лентата со менија|Букви|Знаме|Икона
-sk|Indikátor v lište ponúk|Písmená|Vlajka|Ikona
-hr|Pokazatelj na traci izbornika|Slova|Zastava|Ikona
-sl|Kazalnik v menijski vrstici|Črke|Zastava|Ikona
-lt|Indikatorius meniu juostoje|Raidės|Vėliava|Piktograma
-lv|Indikators izvēlņu joslā|Burti|Karogs|Ikona
-et|Näidik menüüribal|Tähed|Lipp|Ikoon
-da|Indikator på menulinjen|Bogstaver|Flag|Symbol
-nb|Indikator på menylinjen|Bokstaver|Flagg|Symbol
-is|Vísir á valmyndastiku|Stafir|Fáni|Táknmynd
-sq|Treguesi në shiritin e menusë|Shkronja|Flamur|Ikonë
-fa|نشانگر نوار منو|حروف|پرچم|نماد
-vi|Chỉ báo trên thanh menu|Chữ cái|Cờ|Biểu tượng
-tg|Нишондиҳанда дар сатри меню|Ҳарфҳо|Парчам|Нишона
-mn|Цэсний мөрийн заагч|Үсэг|Туг|Дүрс
-tt|Меню юлындагы күрсәткеч|Хәрефләр|Флаг|Иконка
-uz|Menyu satridagi ko‘rsatkich|Harflar|Bayroq|Belgi
-ga|Táscaire sa bharra roghchláir|Litreacha|Bratach|Deilbhín
-mt|Indikatur fil-bar tal-menu|Ittri|Bandiera|Ikona
-cy|Dangosydd y bar dewislen|Llythrennau|Baner|Eicon
+# code|indicator|letters|flag|icon
+IND = """
+en|Indicator|Letters|Flag|Icon
+uk|Індикатор|Літери|Прапор|Значок
+pl|Wskaźnik|Litery|Flaga|Ikona
+de|Anzeige|Buchstaben|Flagge|Symbol
+es|Indicador|Letras|Bandera|Icono
+fr|Indicateur|Lettres|Drapeau|Icône
+it|Indicatore|Lettere|Bandiera|Icona
+pt|Indicador|Letras|Bandeira|Ícone
+tr|Gösterge|Harfler|Bayrak|Simge
+nl|Aanduiding|Letters|Vlag|Symbool
+cs|Indikátor|Písmena|Vlajka|Ikona
+sv|Indikator|Bokstäver|Flagga|Symbol
+fi|Ilmaisin|Kirjaimet|Lippu|Kuvake
+ro|Indicator|Litere|Steag|Pictogramă
+hu|Jelző|Betűk|Zászló|Ikon
+el|Ένδειξη|Γράμματα|Σημαία|Εικονίδιο
+bg|Индикатор|Букви|Знаме|Икона
+he|מחוון|אותיות|דגל|סמל
+ar|المؤشر|حروف|علم|أيقونة
+hi|संकेतक|अक्षर|झंडा|आइकन
+ko|표시|글자|국기|아이콘
+be|Індыкатар|Літары|Сцяг|Значок
+kk|Көрсеткіш|Әріптер|Ту|Белгіше
+ky|Көрсөткүч|Тамгалар|Желек|Белгиче
+ka|ინდიკატორი|ასოები|დროშა|ხატულა
+hy|Ցուցիչ|Տառեր|Դրոշ|Պատկերակ
+az|Göstərici|Hərflər|Bayraq|İkona
+sr|Показивач|Слова|Застава|Икона
+mk|Индикатор|Букви|Знаме|Икона
+sk|Indikátor|Písmená|Vlajka|Ikona
+hr|Pokazatelj|Slova|Zastava|Ikona
+sl|Kazalnik|Črke|Zastava|Ikona
+lt|Indikatorius|Raidės|Vėliava|Piktograma
+lv|Indikators|Burti|Karogs|Ikona
+et|Näidik|Tähed|Lipp|Ikoon
+da|Indikator|Bogstaver|Flag|Symbol
+nb|Indikator|Bokstaver|Flagg|Symbol
+is|Vísir|Stafir|Fáni|Táknmynd
+sq|Treguesi|Shkronja|Flamur|Ikonë
+fa|نشانگر|حروف|پرچم|نماد
+vi|Chỉ báo|Chữ cái|Cờ|Biểu tượng
+tg|Нишондиҳанда|Ҳарфҳо|Парчам|Нишона
+mn|Заагч|Үсэг|Туг|Дүрс
+tt|Күрсәткеч|Хәрефләр|Флаг|Иконка
+uz|Ko‘rsatkich|Harflar|Bayroq|Belgi
+ga|Táscaire|Litreacha|Bratach|Deilbhín
+mt|Indikatur|Ittri|Bandiera|Ikona
+cy|Dangosydd|Llythrennau|Baner|Eicon
 """
+ind = {r.split("|")[0]: r.split("|")[1:] for r in IND.strip().split("\n")}
 
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 9, (code, len(lines))
+    assert len(lines) == len(KEYS) - 12, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
     lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG")]
-    lines += [NEW["dblKey"][code], NEW["trayFlags"][code], NEW["newWord"][code]]
+    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 
@@ -2536,9 +2486,6 @@ swift += SWIFT_REGIONS
 swift += "let uiStrings: [String: [String]] = [ // key: one string per uiLangs\n"
 for i, k in enumerate(KEYS):
     swift += f'    "{k}": [' + ", ".join(f'"{esc(l[i])}"' for _, _, l in langs) + "],\n"
-mac = {r.split("|")[0]: r.split("|")[1:] for r in MAC.strip().split("\n")}
-for i, k in enumerate(MAC_KEYS):
-    swift += f'    "{k}": [' + ", ".join(f'"{esc(mac[c][i])}"' for c, _, _ in langs) + "],\n"
 swift += "]\n"
 put("engine.swift", B, E, swift)
 
