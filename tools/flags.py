@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Tray flags for the Windows app: windows/flags/<language>.ico and windows/flags.rc from site/flags (Twemoji, CC-BY 4.0).
-Special cases: English is the US and British flags split diagonally, Russian is a plain white flag,
-Tatar is the flag of Tatarstan, drawn here (the site shows a globe).
+Special cases: English is the US and British flags split diagonally, Russian is a plain white flag.
 Needs Google Chrome (renders the SVGs). Run: python3 tools/flags.py [--preview out.png]"""
 import base64, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path
@@ -16,10 +15,6 @@ def svg(body):
 
 
 def flag(code):
-    if code == "tt":  # green, a thin white stripe, red
-        return svg('<clipPath id="f"><rect y="5" width="36" height="26" rx="3"/></clipPath><g clip-path="url(#f)">'
-                   '<rect y="5" width="36" height="12" fill="#009639"/><rect y="17" width="36" height="2" fill="#fff"/>'
-                   '<rect y="19" width="36" height="12" fill="#da291c"/></g>')
     src = (ROOT / "site/flags" / f"{code}.svg").read_text()
     inner = src[src.index(">") + 1:src.rindex("</svg>")]
     frame = '<clipPath id="f"><rect y="5" width="36" height="26" rx="3"/></clipPath>'
