@@ -61,7 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary
         AXIsProcessTrustedWithOptions(opts)
-        engine.onTapLost = { [weak self] in self?.item.button?.title = "⚠︎"; DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self?.startTap() } }
+        engine.onTapLost = { [weak self] in self?.showWarning(); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self?.startTap() } }
         startTap()
         // the selection-changed notification is sometimes missed — re-check the indicator twice a second
         Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSLog("AURA trusted=\(AXIsProcessTrusted()) listen=\(CGPreflightListenEventAccess()) layouts=\(engine.layouts.map(\.lang)) spell=\(NSSpellChecker.shared.availableLanguages) cur=\(currentLang() ?? "nil")")
         // listen-only taps are created even without access but then receive nothing
         if AXIsProcessTrusted(), engine.start() { retrying = false; NSLog("AURA tap ok"); updateTitle(); return }
-        item.button?.title = "⚠︎"
+        showWarning()
         if retrying { return }
         retrying = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.retrying = false; self.startTap() }
@@ -85,10 +85,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func updateTitle() {
         guard engine.tap != nil else { return }
-        let l = displayCode(currentLang())
-        let title = (engine.active ? l : l.lowercased()) + (updateDue() ? "•" : "")
+        let lang = currentLang(), off = !engine.active, style = s.indicator
+        var flag: String? = nil
+        if style == "flag" { let src = currentSourceInfo(); flag = layoutFlag(sourceID: src.id, lang: src.lang) }
+        let key = style == "icon" ? "icon \(off)" : flag.map { "\($0) \(off)" } ?? ""
+        if key != imageKey {   // redraw only on a change: this runs four times a second
+            imageKey = key
+            item.button?.image = style == "icon" ? markImage(off: off) : flag.map { flagImage($0, off: off) }
+        }
+        let l = displayCode(lang)
+        let letters = key.isEmpty ? (off ? l.lowercased() : l) : ""   // also when there is no flag for the layout
+        let title = letters + (updateDue() ? "•" : "")
+        item.button?.imagePosition = key.isEmpty ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
         if item.button?.title != title { item.button?.title = title }
     }
+
+    var imageKey = ""
+    func showWarning() { imageKey = ""; item.button?.image = nil; item.button?.imagePosition = .noImage; item.button?.title = "⚠︎" }
 
     func add(_ m: NSMenu, _ title: String, _ on: Bool? = nil, enabled: Bool = true, _ action: (() -> Void)? = nil) {
         let i = ClosureItem(title: title, action: action)
@@ -196,6 +209,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         toggle(setMenu, L("login"), login) {
             if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }
         }
+        let indMenu = NSMenu()
+        for (k, t) in [("letters", "indLetters"), ("flag", "indFlag"), ("icon", "indIcon")] {
+            add(indMenu, L(t), s.indicator == k) { self.s.indicator = k; self.updateTitle() }
+        }
+        let ii = NSMenuItem(title: L("indicator"), action: nil, keyEquivalent: ""); ii.submenu = indMenu; setMenu.addItem(ii)
         setMenu.addItem(.separator())
         let exMenu = NSMenu()
         if s.excluded.isEmpty { add(exMenu, emptyHint("exclude")) }

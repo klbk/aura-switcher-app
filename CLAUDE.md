@@ -3,7 +3,7 @@
 Menu-bar app for macOS + Windows + Linux: fixes text typed in the wrong keyboard layout. Public repo (GPL-3.0) — nothing private in commits.
 
 ## Layout
-- `engine.swift` — layout-detection logic (shared by app and tests); `main.swift` — mac app/UI; `updater.swift` — update check.
+- `engine.swift` — layout-detection logic (shared by app and tests); `main.swift` — mac app/UI; `updater.swift` — update check; `indicator.swift` — flag and icon styles of the menu-bar indicator.
 - `windows/` — Win32 C++ version (`aura.cpp`), cross-built on Mac with Zig; `windows/store` — Microsoft Store.
 - `linux/` — Linux C++ version (`aura.cpp`: the Windows engine with evdev/uinput, libxkbcommon and D-Bus around it; KDE Plasma 5/6 and X11 desktops, details and what was tested — `docs/linux.md`), built on Linux; `70-aura-switcher.rules` — udev rule for keyboard access.
 - `lang/` — language models, 49 languages (built by `tools/langmodel.py`; word lists from FrequencyWords, or Wikipedia via `tools/wikiwords.py`; the file name is the code the OS reports for the layout, e.g. `nb`). `tools/menu_i18n.py` generates the menu strings (48 languages) in `engine.swift`, `windows/aura.cpp` and `linux/aura.cpp` — edit it, don't edit the generated blocks. `translations/<code>.md` — proofreading templates for AI-written translations.

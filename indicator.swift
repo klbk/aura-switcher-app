@@ -1,0 +1,71 @@
+import Cocoa
+
+/// The menu-bar indicator styles besides the letters: a country flag or the AURA mark (main.swift picks one).
+
+/// country of a keyboard layout: by its macOS name when the language is spoken in several countries
+private let layoutCountries: [(String, String)] = [
+    ("canadian", "CA"), ("british", "GB"), ("australian", "AU"), ("irish", "IE"), ("swiss", "CH"), ("austrian", "AT"),
+    ("belgian", "BE"), ("brazilian", "BR"), ("usinternational", "US"), ("usextended", "US"), ("keylayout.us", "US"),
+    ("keylayout.abc", "US"), ("dvorak", "US"), ("colemak", "US")]
+/// languages with one obvious country; en, ar, ku and others are decided by the layout name or stay letters
+private let languageCountries = ["uk": "UA", "ru": "RU", "be": "BY", "pl": "PL", "de": "DE", "fr": "FR", "it": "IT", "es": "ES",
+    "pt": "PT", "nl": "NL", "cs": "CZ", "sk": "SK", "hu": "HU", "ro": "RO", "bg": "BG", "el": "GR", "tr": "TR", "sv": "SE",
+    "nb": "NO", "da": "DK", "fi": "FI", "is": "IS", "et": "EE", "lv": "LV", "lt": "LT", "sl": "SI", "hr": "HR", "sr": "RS",
+    "mk": "MK", "sq": "AL", "he": "IL", "fa": "IR", "ka": "GE", "hy": "AM", "az": "AZ", "kk": "KZ", "ky": "KG", "tg": "TJ",
+    "uz": "UZ", "mn": "MN", "vi": "VN", "th": "TH", "ko": "KR", "ja": "JP", "id": "ID"]
+
+/// flag emoji for a layout, nil when there is no unambiguous one (the letters are shown then)
+func layoutFlag(sourceID: String, lang: String) -> String? {
+    let lang = String(lang.prefix { $0 != "-" })
+    let id = sourceID.lowercased().replacingOccurrences(of: "-", with: "")
+    if id.contains("latinamerican") || id.contains("afghan") { return nil }
+    let byName = layoutCountries.first { id.hasSuffix($0.0) || (!$0.0.hasPrefix("keylayout") && id.contains($0.0)) }?.1
+    guard let country = byName ?? languageCountries[lang] else { return nil }
+    return String(String.UnicodeScalarView(country.unicodeScalars.compactMap { UnicodeScalar(127397 + $0.value) }))
+}
+
+private let offAlpha: CGFloat = 0.35
+
+/// the flag as a picture, so that «AURA is off» can fade it (a colour emoji in the title can't be faded)
+func flagImage(_ flag: String, off: Bool) -> NSImage {
+    let text = NSAttributedString(string: flag, attributes: [.font: NSFont.systemFont(ofSize: 14)])
+    let size = text.size()
+    return NSImage(size: size, flipped: false) { _ in
+        NSGraphicsContext.current?.cgContext.setAlpha(off ? offAlpha : 1)
+        text.draw(at: .zero)
+        return true
+    }
+}
+
+/// the AURA icon in one colour (Я R between two arrows), a template image: follows the light/dark menu bar
+func markImage(off: Bool) -> NSImage {
+    let img = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+        let c = NSGraphicsContext.current!.cgContext
+        c.setAlpha(off ? offAlpha : 1)
+        NSColor.black.setFill(); NSColor.black.setStroke()
+        let font = NSFont.systemFont(ofSize: 10, weight: .heavy)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
+        let y = 9 - font.capHeight / 2 + font.descender
+        ("R" as NSString).draw(at: NSPoint(x: 9.6, y: y), withAttributes: attrs)
+        c.saveGState()   // Я is the mirrored R, as in the app icon
+        c.translateBy(x: 8.4, y: 0); c.scaleBy(x: -1, y: 1)
+        ("R" as NSString).draw(at: NSPoint(x: 0, y: y), withAttributes: attrs)
+        c.restoreGState()
+        for (from, ctrl, to, head) in [
+            (NSPoint(x: 3, y: 14.6), NSPoint(x: 8.5, y: 18), NSPoint(x: 13.6, y: 15.2),
+             [NSPoint(x: 16.4, y: 13.6), NSPoint(x: 12.4, y: 13.4), NSPoint(x: 14.5, y: 17.1)]),
+            (NSPoint(x: 15, y: 3.4), NSPoint(x: 9.5, y: 0), NSPoint(x: 4.4, y: 2.8),
+             [NSPoint(x: 1.6, y: 4.4), NSPoint(x: 5.6, y: 4.6), NSPoint(x: 3.5, y: 0.9)])] {
+            let arc = NSBezierPath()
+            arc.move(to: from); arc.curve(to: to, controlPoint1: ctrl, controlPoint2: ctrl)
+            arc.lineWidth = 1.5; arc.lineCapStyle = .round
+            arc.stroke()
+            let tip = NSBezierPath()
+            tip.move(to: head[0]); tip.line(to: head[1]); tip.line(to: head[2]); tip.close()
+            tip.fill()
+        }
+        return true
+    }
+    img.isTemplate = true
+    return img
+}

@@ -2437,6 +2437,59 @@ NEW["newWord"] = {
     "cy": "Gair newydd",
 }
 
+# Mac-only strings (generated into engine.swift only): code|indicator|letters|flag|icon
+MAC_KEYS = ["indicator", "indLetters", "indFlag", "indIcon"]
+MAC = """
+en|Menu bar indicator|Letters|Flag|Icon
+uk|Індикатор у рядку меню|Літери|Прапор|Значок
+pl|Wskaźnik na pasku menu|Litery|Flaga|Ikona
+de|Anzeige in der Menüleiste|Buchstaben|Flagge|Symbol
+es|Indicador en la barra de menús|Letras|Bandera|Icono
+fr|Indicateur dans la barre des menus|Lettres|Drapeau|Icône
+it|Indicatore nella barra dei menu|Lettere|Bandiera|Icona
+pt|Indicador na barra de menus|Letras|Bandeira|Ícone
+tr|Menü çubuğu göstergesi|Harfler|Bayrak|Simge
+nl|Aanduiding in de menubalk|Letters|Vlag|Symbool
+cs|Indikátor v řádku nabídek|Písmena|Vlajka|Ikona
+sv|Indikator i menyraden|Bokstäver|Flagga|Symbol
+fi|Valikkorivin ilmaisin|Kirjaimet|Lippu|Kuvake
+ro|Indicator în bara de meniu|Litere|Steag|Pictogramă
+hu|Jelző a menüsorban|Betűk|Zászló|Ikon
+el|Ένδειξη στη γραμμή μενού|Γράμματα|Σημαία|Εικονίδιο
+bg|Индикатор в лентата с менюта|Букви|Знаме|Икона
+he|מחוון בשורת התפריטים|אותיות|דגל|סמל
+ar|المؤشر في شريط القوائم|حروف|علم|أيقونة
+hi|मेनू बार संकेतक|अक्षर|झंडा|आइकन
+ko|메뉴 막대 표시|글자|국기|아이콘
+be|Індыкатар у радку меню|Літары|Сцяг|Значок
+kk|Мәзір жолағындағы көрсеткіш|Әріптер|Ту|Белгіше
+ky|Меню тилкесиндеги көрсөткүч|Тамгалар|Желек|Белгиче
+ka|ინდიკატორი მენიუს ზოლში|ასოები|დროშა|ხატულა
+hy|Ցուցիչ ընտրացանկի տողում|Տառեր|Դրոշ|Պատկերակ
+az|Menyu zolağındakı göstərici|Hərflər|Bayraq|İkona
+sr|Показивач на траци менија|Слова|Застава|Икона
+mk|Индикатор во лентата со менија|Букви|Знаме|Икона
+sk|Indikátor v lište ponúk|Písmená|Vlajka|Ikona
+hr|Pokazatelj na traci izbornika|Slova|Zastava|Ikona
+sl|Kazalnik v menijski vrstici|Črke|Zastava|Ikona
+lt|Indikatorius meniu juostoje|Raidės|Vėliava|Piktograma
+lv|Indikators izvēlņu joslā|Burti|Karogs|Ikona
+et|Näidik menüüribal|Tähed|Lipp|Ikoon
+da|Indikator på menulinjen|Bogstaver|Flag|Symbol
+nb|Indikator på menylinjen|Bokstaver|Flagg|Symbol
+is|Vísir á valmyndastiku|Stafir|Fáni|Táknmynd
+sq|Treguesi në shiritin e menusë|Shkronja|Flamur|Ikonë
+fa|نشانگر نوار منو|حروف|پرچم|نماد
+vi|Chỉ báo trên thanh menu|Chữ cái|Cờ|Biểu tượng
+tg|Нишондиҳанда дар сатри меню|Ҳарфҳо|Парчам|Нишона
+mn|Цэсний мөрийн заагч|Үсэг|Туг|Дүрс
+tt|Меню юлындагы күрсәткеч|Хәрефләр|Флаг|Иконка
+uz|Menyu satridagi ko‘rsatkich|Harflar|Bayroq|Belgi
+ga|Táscaire sa bharra roghchláir|Litreacha|Bratach|Deilbhín
+mt|Indikatur fil-bar tal-menu|Ittri|Bandiera|Ikona
+cy|Dangosydd y bar dewislen|Llythrennau|Baner|Eicon
+"""
+
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
@@ -2483,6 +2536,9 @@ swift += SWIFT_REGIONS
 swift += "let uiStrings: [String: [String]] = [ // key: one string per uiLangs\n"
 for i, k in enumerate(KEYS):
     swift += f'    "{k}": [' + ", ".join(f'"{esc(l[i])}"' for _, _, l in langs) + "],\n"
+mac = {r.split("|")[0]: r.split("|")[1:] for r in MAC.strip().split("\n")}
+for i, k in enumerate(MAC_KEYS):
+    swift += f'    "{k}": [' + ", ".join(f'"{esc(mac[c][i])}"' for c, _, _ in langs) + "],\n"
 swift += "]\n"
 put("engine.swift", B, E, swift)
 
