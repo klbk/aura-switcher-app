@@ -806,6 +806,13 @@ static bool isCode(const wstring& t, const wstring& locale) {
 
 static void warmUpDictionaries() { reliable.clear(); for (auto& l : layouts) isWord(L"aura", l.locale); }
 
+// text converted to the Ukrainian layout, as the spelling options would write it (empty = no change; issue 15: «vzcj» → «мʼясо»)
+static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const wstring& locale);
+static wstring ukSpelled(const wstring& t, const wstring& locale) {
+    if ((!S.ukApostrophe && !S.ukG) || locale.compare(0, 2, L"uk")) return L"";
+    wstring out = ukSpelling(t, S.ukApostrophe, S.ukG, locale);
+    return out == t ? L"" : out;
+}
 static int autoFixTarget(const vector<Key>& keys) {
     lastWasWord = false;
     if (keys.size() < 2 || layouts.empty()) return -1;
@@ -848,6 +855,8 @@ static int autoFixTarget(const vector<Key>& keys) {
                 // close languages in one script (Belarusian ↔ Russian) need the stricter margin
                 double need = isCyrillic(typed) && isCyrillic(t) ? kMarginCyrillic : kMarginForDictWord;
                 if (isWord(t, layouts[j].locale) && (curDict || m >= need)) tier = 2;
+                // no word as it is, but the Ukrainian spelling options make it one (мясо → мʼясо)
+                else if (!ukSpelled(t, layouts[j].locale).empty() && (curDict || m >= need)) tier = 2;
                 // slang the dictionary doesn't know («гуглити»): long, another script, clearly typical of the language
                 else if (t.size() >= 5 && isLatin(typed) != isLatin(t) && m >= kMarginNeeded) tier = 1;
             }
@@ -1336,6 +1345,8 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     if (focusIsPassword()) return;
     const Layout& cur = layouts[layoutIndex(fgLayout())];
     wstring out = textKeepingEdges(s->keys, cur, layouts[j], lead, tail);
+    wstring uk = ukSpelled(out, layouts[j].locale);   // switched to Ukrainian: the spelling options too
+    if (!uk.empty()) out = uk;
     wstring b = layouts[j].text(s->before), bTyped = cur.text(s->before);
     bool fixBefore = s->before.size() == 1 && b != bTyped && isLetterWord(b, layouts[j].locale) && !isLetterWord(bTyped, cur.locale);
     // two letters: «ті» (uk) / «ты» (ru) are the same keys and both words — alone it stays, but when the next word

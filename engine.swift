@@ -677,6 +677,13 @@ final class Engine {
         return out
     }
 
+    /// text converted to the Ukrainian layout, as the spelling options would write it (nil = no change)
+    func ukSpelled(_ text: String, _ lang: String) -> String? {
+        let o = ukOverride ?? (settings.ukApostrophe, settings.ukG)
+        guard lang == "uk", o.0 || o.1, let out = ukSpelling(text, apostrophe: o.0, ge: o.1), out != text else { return nil }
+        return out
+    }
+
     /// logs when the text before the caret is not what the keys say (and which layout it does match)
     func checkScreen(_ keys: [Key], _ l: Layout) {
         let expected = l.text(keys).lowercased(), n = expected.utf16.count
@@ -707,7 +714,8 @@ final class Engine {
 
     func applyFix(_ fix: Layout, _ keys: [Key], before: [Key], trailing: Int, edges: (lead: Int, tail: Int) = (0, 0), replacement: String? = nil) {
         let src = typedLayout(keys), typed = src?.text(keys)
-        let out = replacement ?? src.map { textKeepingEdges(keys, fix, typed: $0, lead: edges.lead, tail: edges.tail) } ?? fix.text(keys)
+        var out = replacement ?? src.map { textKeepingEdges(keys, fix, typed: $0, lead: edges.lead, tail: edges.tail) } ?? fix.text(keys)
+        if replacement == nil, let uk = ukSpelled(out, fix.lang) { out = uk }   // switched to Ukrainian: the spelling options too
         let b = fix.text(before), bTyped = src?.text(before) ?? ""
         let fixBefore = replacement == nil && fixesBefore(fix, src, before, typed: typed)
         // UK/RU word spelled the same in both layouts: text is already right, only switch the layout
@@ -911,6 +919,8 @@ final class Engine {
                 // close languages in one script (Belarusian ↔ Russian) need the stricter margin
                 let need = isCyrillic(typed) && isCyrillic(t) ? Engine.marginCyrillic : Engine.marginForDictWord
                 if isWord(t, l.lang), curDict || m >= need { tier = 2 }
+                // «vzcj» → «мясо»: no word as it is, but the Ukrainian spelling options make it one (мʼясо, issue 15)
+                else if ukSpelled(t, l.lang) != nil, curDict || m >= need { tier = 2 }
                 // slang the dictionary doesn't know («гуглити»): long, another script, clearly typical of the language
                 else if t.count >= 5, isLatin(typed) != isLatin(t), m >= Engine.marginNeeded { tier = 1 }
             } else if let lm = model(l.lang) {

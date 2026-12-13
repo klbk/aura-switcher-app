@@ -1207,6 +1207,13 @@ static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const 
     return L"";
 }
 
+// text converted to the Ukrainian layout, as the spelling options would write it (empty = no change; issue 15: «vzcj» → «мʼясо»)
+static wstring ukSpelling(const wstring& typed, bool apostrophe, bool ge, const wstring& locale);
+static wstring ukSpelled(const wstring& t, const wstring& locale) {
+    if ((!S.ukApostrophe && !S.ukG) || locale.compare(0, 2, L"uk")) return L"";
+    wstring out = ukSpelling(t, S.ukApostrophe, S.ukG, locale);
+    return out == t ? L"" : out;
+}
 static int autoFixTarget(const vector<Key>& keys) {
     lastWasWord = false;
     if (keys.size() < 2 || layouts.empty()) return -1;
@@ -1249,6 +1256,8 @@ static int autoFixTarget(const vector<Key>& keys) {
                 // close languages in one script (Belarusian ↔ Russian) need the stricter margin
                 double need = isCyrillic(typed) && isCyrillic(t) ? kMarginCyrillic : kMarginForDictWord;
                 if (isWord(t, layouts[j].locale) && (curDict || m >= need)) tier = 2;
+                // no word as it is, but the Ukrainian spelling options make it one (мясо → мʼясо)
+                else if (!ukSpelled(t, layouts[j].locale).empty() && (curDict || m >= need)) tier = 2;
                 // slang the dictionary doesn't know («гуглити»): long, another script, clearly typical of the language
                 else if (t.size() >= 5 && isLatin(typed) != isLatin(t) && m >= kMarginNeeded) tier = 1;
             }
@@ -1714,7 +1723,14 @@ static void applyFix(int j, Snapshot* s, int trailing) {
     int shown = int(cur.text(s->keys).size());  // on screen: accented letters are one character
     vector<Key> keys;
     if (fixBefore) { keys = s->before; keys.push_back({KEY_SPACE, false}); }
-    keys.insert(keys.end(), s->keys.begin(), s->keys.end());
+    // switched to Ukrainian: the spelling options too, when the layout has keys for every character (ʼ)
+    vector<Key> ukKeys;
+    wstring uk = ukSpelled(out, layouts[j].locale);
+    bool ukOk = !uk.empty();
+    for (wchar_t c : uk) if (!layouts[j].keysFor(c, ukKeys)) { ukOk = false; break; }
+    if (ukOk) out = uk;
+    if (ukOk) keys.insert(keys.end(), ukKeys.begin(), ukKeys.end());
+    else keys.insert(keys.end(), s->keys.begin(), s->keys.end());
     for (int i = 0; i < trailing; i++) keys.push_back({KEY_SPACE, false});
     if (fixBefore) replaceIn(int(bTyped.size()) + shown + 1 + trailing, keys, layouts[j], s->seq);
     else if (out != cur.text(s->keys)) replaceIn(shown + trailing, keys, layouts[j], s->seq);

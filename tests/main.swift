@@ -313,7 +313,16 @@ uk: do {
         let got = engine.ukFix(k)
         if got != want { mustFail += 1; print("MUST FAIL: uk keys «\(t)» → \(got ?? "unchanged"), expected \(want ?? "unchanged")") }
     }
+    // typed in the English layout (issue 15): «vzcj» becomes Ukrainian, with the apostrophe
+    let saved = engine.layouts
+    engine.layouts = [layout(US), u]; forcedLang = "en"   // uk+en, as in the report
+    if let k = keys("мясо", in: u, typedIn: engine.layouts[0]) {
+        let l = engine.autoFix(k)
+        if l?.lang != "uk" || engine.ukSpelled(l!.text(k), "uk") != "м" + ap + "ясо" { mustFail += 1; print("MUST FAIL: «vzcj» → \(l?.lang ?? "unchanged"), expected uk мʼясо") }
+    }
     engine.ukOverride = (false, false)
+    if let k = keys("мясо", in: u, typedIn: engine.layouts[0]), engine.autoFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, «vzcj» changed") }
+    engine.layouts = saved; forcedLang = "uk"
     if let k = keys("мясо", in: u, typedIn: u), engine.ukFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, word changed") }
     engine.ukOverride = nil
 }

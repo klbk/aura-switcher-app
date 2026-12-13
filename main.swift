@@ -100,6 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let title = letters + (updateDue() ? "•" : "")
         item.button?.imagePosition = item.button?.image == nil ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
         if item.button?.title != title { item.button?.title = title }
+        // a flag or picture has no text: VoiceOver would read only "status menu" (issue 15)
+        let label = "AURA Switcher, " + l
+        if item.button?.accessibilityLabel() != label { item.button?.setAccessibilityLabel(label) }
     }
 
     var imageKey = ""
