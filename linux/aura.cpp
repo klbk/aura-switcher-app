@@ -1564,31 +1564,107 @@ static bool isCopiedLine(const wstring& s) {
 
 static void cycleLayout() { if (!layouts.empty()) selectLayout(layouts[size_t(curLayout() + 1) % layouts.size()]); }
 
+// A selection typed in several layouts — the layout was switched mid-text (as mixedSelection in windows/aura.cpp, without its
+// selectionText: this port has no edge rules for selections yet, so the signs at a word's edges stay when the word without
+// them is the one that gets fixed): every word goes on its own. A word that is a real word in a layout that types it stays;
+// any other is typed back into keys in its own layout and goes where those keys give a real word (autoFixTarget, then the
+// dictionaries). Words nobody knows (names, one letter) stay. False when the selection is in one layout or no word changes:
+// then it goes one way, as before. `dst`: where the last converted word went (the caret is after it).
+static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
+    int n = int(layouts.size());
+    if (n < 2) return false;
+    auto typing = [&](const wstring& w) {
+        vector<int> r; bool letters = false;
+        for (wchar_t c : w) if (isAlpha(c)) letters = true;
+        if (!letters) return r;
+        for (int i = 0; i < n; i++) {
+            bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (isAlpha(c) && !layouts[i].keysFor(c, k)) { ok = false; break; } }
+            if (ok) r.push_back(i);
+        }
+        return r;
+    };
+    vector<wstring> words; { wstring w; for (wchar_t c : text) { if (iswspace(c)) { if (!w.empty()) words.push_back(w); w.clear(); } else w += c; } if (!w.empty()) words.push_back(w); }
+    // one layout types the whole selection: not mixed
+    vector<int> common(n, 0); int withLetters = 0;
+    for (auto& w : words) { auto t = typing(w); if (t.empty()) continue; withLetters++; for (int i : t) common[i]++; }
+    if (withLetters < 2) return false;
+    for (int i = 0; i < n; i++) if (common[i] == withLetters) return false;
+    auto real = [&](const wstring& t, int i) { const wstring& loc = layouts[i].locale; const LangModel* lm = model(loc); return dictionaryWorks(loc) ? isWord(t, loc) : (lm && lm->has(t)); };
+    auto in = [](const vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); };
+    int last = -1;
+    auto convert = [&](const wstring& w) -> wstring {
+        vector<int> srcs = typing(w);
+        if (w.size() > 40 || srcs.empty()) return w;
+        size_t a = 0, b = w.size();
+        while (a < b && !isAlpha(w[a])) a++;
+        while (b > a && !isAlpha(w[b - 1])) b--;
+        for (int s : srcs) if (real(w.substr(a, b - a), s)) return w;
+        for (int s : srcs) {
+            vector<Key> keys; bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (!layouts[s].keysFor(c, k) || k.size() != 1) { ok = false; break; } keys.push_back(k[0]); }
+            if (!ok || keys.size() < 2) continue;
+            int saved = forcedLayout; forcedLayout = layouts[s].group;   // the word was typed in its own layout
+            size_t lead = 0, tail = 0;
+            int j = autoFixTarget(keys);
+            // the keys as typed spell nothing: without the signs at the edges («ghbdtn,» → «привет,»)
+            if (j < 0 && a + (w.size() - b) > 0 && b - a >= 2) { lead = a; tail = w.size() - b; j = autoFixTarget(vector<Key>(keys.begin() + lead, keys.end() - tail)); }
+            forcedLayout = saved;
+            if (j < 0) lead = tail = 0;
+            vector<Key> k(keys.begin() + lead, keys.end() - tail);
+            // the engine's own pick first (slang it accepts), then the layouts where the keys give a dictionary word, nearest in the cycle
+            int d = j >= 0 && !in(srcs, j) ? j : -1;
+            for (int i = 1; d < 0 && i < n; i++) { int x = (s + i) % n; if (!in(srcs, x) && layouts[x].maps(k) && real(layouts[x].text(k), x)) d = x; }
+            if (d < 0 || !layouts[d].maps(k)) continue;
+            last = d;
+            return w.substr(0, lead) + layouts[d].text(k) + w.substr(w.size() - tail);
+        }
+        return w;
+    };
+    out.clear(); wstring token;
+    for (wchar_t c : text) { if (iswspace(c)) { if (!token.empty()) out += convert(token); token.clear(); out += c; } else token += c; }
+    if (!token.empty()) out += convert(token);
+    if (last < 0 || out == text) return false;
+    dst = last;
+    return true;
+}
+
 static wstring lastSelOut; static int lastSelLang = 0;
+// the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
+static wstring lastSelFrom; static bool lastSelMixed = false; static int lastSelBefore = 0;
 
 // `want`: the reader's key counter at the double ⇧ — the user typing meanwhile cancels it
 static bool convertSelection(wstring text, unsigned want) {
     if (layouts.empty()) return false;
     for (size_t i; (i = text.find(L"\r\n")) != wstring::npos;) text.erase(i, 1);
-    int src;
-    if (text == lastSelOut && lastSelLang < int(layouts.size())) src = lastSelLang;
-    else {
-        int cur = curLayout(), best = cur, bestScore = -1;
-        for (size_t i = 0; i < layouts.size(); i++) {
-            int sc = 0; for (wchar_t c : text) { vector<Key> k; if (isAlpha(c) && layouts[i].keysFor(c, k)) sc++; }
-            if (sc > bestScore || (sc == bestScore && int(i) == cur)) { best = int(i); bestScore = sc; }
+    wstring out; int dst; bool restored = false, mixed = false;
+    if (text == lastSelOut && lastSelMixed && lastSelBefore < int(layouts.size())) {
+        // pressing again after a word-by-word conversion: the selection as it was, and the layout it was typed in
+        out = lastSelFrom; dst = lastSelBefore; restored = true;
+    } else if (text != lastSelOut && mixedSelection(text, out, dst)) {
+        mixed = true;
+    } else {
+        int src;
+        if (text == lastSelOut && lastSelLang < int(layouts.size())) src = lastSelLang;
+        else {
+            int cur = curLayout(), best = cur, bestScore = -1;
+            for (size_t i = 0; i < layouts.size(); i++) {
+                int sc = 0; for (wchar_t c : text) { vector<Key> k; if (isAlpha(c) && layouts[i].keysFor(c, k)) sc++; }
+                if (sc > bestScore || (sc == bestScore && int(i) == cur)) { best = int(i); bestScore = sc; }
+            }
+            src = best;
         }
-        src = best;
+        dst = int(size_t(src + 1) % layouts.size());
+        // runs of convertible characters go through the keys (so accents compose), the rest stays
+        vector<Key> run;
+        for (wchar_t c : text) {
+            vector<Key> k;
+            if (layouts[src].keysFor(c, k) && layouts[dst].maps(k)) { run.insert(run.end(), k.begin(), k.end()); continue; }
+            out += layouts[dst].text(run) + c; run.clear();
+        }
+        out += layouts[dst].text(run);
     }
-    int dst = int(size_t(src + 1) % layouts.size());
-    // runs of convertible characters go through the keys (so accents compose), the rest stays
-    wstring out; vector<Key> run;
-    for (wchar_t c : text) {
-        vector<Key> k;
-        if (layouts[src].keysFor(c, k) && layouts[dst].maps(k)) { run.insert(run.end(), k.begin(), k.end()); continue; }
-        out += layouts[dst].text(run) + c; run.clear();
-    }
-    out += layouts[dst].text(run);
+    int before = curLayout();
     // Typed with the new layout's own keys when it has them all: keys reach the application in order, so the
     // selection is replaced before the arrows select it again. A line break is not typed (Return sends the message
     // in a chat), nor anything with Caps Lock on.
@@ -1617,7 +1693,8 @@ static bool convertSelection(wstring text, unsigned want) {
         pauseMs(200);  // the application reads the clipboard before it gets the arrows
     }
     if (out.size() <= 400) { emitKey(KEY_LEFTSHIFT, 1); for (size_t i = 0; i < out.size(); i++) { emitKey(KEY_LEFT, 1); emitKey(KEY_LEFT, 0); } emitKey(KEY_LEFTSHIFT, 0); }  // reselect
-    lastSelOut = out; lastSelLang = dst;
+    lastSelOut = restored ? L"" : out; lastSelLang = dst;
+    lastSelMixed = mixed; if (mixed) { lastSelFrom = text; lastSelBefore = before; }
     return true;
 }
 

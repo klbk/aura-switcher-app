@@ -397,6 +397,20 @@ int wmain(int argc, wchar_t** argv) {
         }
         layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
     }
+    // a selection typed in several layouts: every word on its own (same cases as tests/main.swift); one layout, or no word
+    // changed — not mixed
+    {
+        layouts = {layout(US), layout(L"00000422"), layout(L"00000419")}; reliable.clear(); forcedLayout = layouts[0].hkl;
+        struct M { const wchar_t* text; const wchar_t* want; const wchar_t* lang; };
+        for (auto c : {M{L"ghbdsn рщц фку нщг", L"привіт how are you", L"en"}, M{L"Ghbdtn, Ощрт!", L"Привет, John!", L"en"},
+                       M{L"ghbdsn xfc", nullptr, L""}, M{L"Hello мир", nullptr, L""}, M{L"Ьууештп цшер", nullptr, L""}}) {
+            wstring out; int d = -1; bool m = mixedSelection(c.text, out, d);
+            if (m != (c.want != nullptr) || (m && (out != c.want || lang(layouts[d]) != c.lang))) {
+                mustFail++; printf("MUST FAIL: mixed selection %s -> %s\n", utf8(c.text).c_str(), m ? utf8(out + L" " + lang(layouts[d])).c_str() : "none");
+            }
+        }
+        layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
+    }
     // a Ukrainian name typed in the Russian layout, with no Ukrainian dictionary (Windows has none):
     // needs the Russian spell checker to say «вынницею» isn't Russian. Russian words stay.
     if (dictionaryWorks(layouts[0].locale)) {

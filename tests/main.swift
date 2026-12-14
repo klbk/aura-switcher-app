@@ -201,6 +201,24 @@ do {
     }
 }
 
+// a selection typed in several layouts: every word goes on its own, the layout after it is where the last converted word went.
+// Words no dictionary knows stay (made-up names; one letter never counts). A selection in one
+// layout, or one where no word changes, is not «mixed»: it goes one way as before (nil)
+do {
+    engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]
+    forcedLang = "en"
+    for (text, want, wantLang) in [("Dxjhf Лумшт ghb][fd phfyre", "Вчора Kevin приїхав зранку", "uk"), ("Pfdnhf Фттф ghbktnftn bp Hbub", "Завтра Anna прилетает из Риги", "ru"),
+                                   ("Ьууештп цшер Olga ещьщккщц", "Meeting with Olga tomorrow", "en"), ("Ghbdsn Йфкщтщм", "Привіт Йфкщтщм", "uk"), ("ghbdsn рщц фку нщг", "привіт how are you", "en"),
+                                   ("Ghbdtn, Ощрт!", "Привет, John!", "en"), ("Ьн туеищщл ghjgfd", "My netbook пропав", "uk"),
+                                   ("Привіт ыщккн, ghbdsn", "Привіт sorry? привіт", "uk"),
+                                   ("ghbdsn xfc", nil, ""), ("Hello мир", nil, ""), ("Ьууештп цшер", nil, "")] as [(String, String?, String)] {
+        let m = engine.mixedSelection(text)
+        if m?.out != want || (m != nil && engine.layouts[m!.dst].lang != wantLang) {
+            mustFail += 1; print("MUST FAIL: mixed selection «\(text)» → \(m.map { "«\($0.out)» \(engine.layouts[$0.dst].lang)" } ?? "nil"), expected \(want.map { "«\($0)» \(wantLang)" } ?? "nil")")
+        }
+    }
+}
+
 // an inline completion (a selected rest after the typed word) is dropped before the word is replaced; a plain caret is not
 for (len, letters, want) in [(Int?.some(27), 6, true), (Int?.some(0), 6, false), (nil, 6, false), (Int?.some(27), 0, false)] {
     if Engine.isInlineCompletion(selectedLength: len, typedLetters: letters) != want { mustFail += 1; print("MUST FAIL: isInlineCompletion(\(len.map(String.init) ?? "nil"), \(letters))") }
