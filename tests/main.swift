@@ -208,7 +208,13 @@ do {
     engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]
     forcedLang = "en"
     for (text, want, wantLang) in [("Dxjhf Лумшт ghb][fd phfyre", "Вчора Kevin приїхав зранку", "uk"), ("Pfdnhf Фттф ghbktnftn bp Hbub", "Завтра Anna прилетает из Риги", "ru"),
-                                   ("Ьууештп цшер Olga ещьщккщц", "Meeting with Olga tomorrow", "en"), ("Ghbdsn Йфкщтщм", "Привіт Йфкщтщм", "uk"), ("ghbdsn рщц фку нщг", "привіт how are you", "en"),
+                                   ("Ьууештп цшер Olga ещьщккщц", "Meeting with Olga tomorrow", "en"), ("Ghbdsn Йфкщтщм", "Привіт Йфкщтщм", "uk"),
+                                   // three languages; one letter goes with the next word («f pfdnhf» → «а завтра», «d gjytltkmybr» → «в понедельник»);
+                                   // Russian typed in the Ukrainian layout: «мі» → «мы», «єто» → «это»
+                                   ("Сьогодні ьууештпб f pfdnhf мі ecgttv", "Сьогодні meeting, а завтра мы успеем", "ru"),
+                                   ("Ifyjdyf Jktyf, мі ghbtltv d gjytltkmybr, ыщккн", "Шановна Олена, мы приедем в понедельник, sorry", "en"),
+                                   ("Єто vjz ctcnhf Оля, ырщззштп", "Это моя сестра Оля, shopping", "en"), ("Pfdnhf Тарас ghb]lt d Rb]d", "Завтра Тарас приїде в Київ", "uk"),
+                                   ("Pfdnhf ьууештп d jabct", "Завтра meeting в офисе", "ru"), ("ghbdsn рщц фку нщг", "привіт how are you", "en"),
                                    ("Ghbdtn, Ощрт!", "Привет, John!", "en"), ("Ьн туеищщл ghjgfd", "My netbook пропав", "uk"),
                                    ("Привіт ыщккн, ghbdsn", "Привіт sorry? привіт", "uk"),
                                    ("ghbdsn xfc", nil, ""), ("Hello мир", nil, ""), ("Ьууештп цшер", nil, "")] as [(String, String?, String)] {

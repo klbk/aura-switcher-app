@@ -403,7 +403,7 @@ int wmain(int argc, wchar_t** argv) {
         layouts = {layout(US), layout(L"00000422"), layout(L"00000419")}; reliable.clear(); forcedLayout = layouts[0].hkl;
         struct M { const wchar_t* text; const wchar_t* want; const wchar_t* lang; };
         for (auto c : {M{L"ghbdsn рщц фку нщг", L"привіт how are you", L"en"}, M{L"Ghbdtn, Ощрт!", L"Привет, John!", L"en"},
-                       M{L"ghbdsn xfc", nullptr, L""}, M{L"Hello мир", nullptr, L""}, M{L"Ьууештп цшер", nullptr, L""}}) {
+                       M{L"Pfdnhf ьууештп d jabct", L"Завтра meeting в офисе", L"ru"}, M{L"ghbdsn xfc", nullptr, L""}, M{L"Hello мир", nullptr, L""}, M{L"Ьууештп цшер", nullptr, L""}}) {
             wstring out; int d = -1; bool m = mixedSelection(c.text, out, d);
             if (m != (c.want != nullptr) || (m && (out != c.want || lang(layouts[d]) != c.lang))) {
                 mustFail++; printf("MUST FAIL: mixed selection %s -> %s\n", utf8(c.text).c_str(), m ? utf8(out + L" " + lang(layouts[d])).c_str() : "none");

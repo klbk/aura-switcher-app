@@ -1087,7 +1087,7 @@ final class Engine {
     /// A selection typed in several layouts — the layout was switched mid-text («Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»): every word
     /// goes on its own. A word that is a real word in a layout that types it stays; any other is typed back into keys in its own
     /// layout and goes where those keys give a real word (like a word typed without selection: autoFixEdges, the dictionaries,
-    /// the signs at its edges as in selectionText). Words nobody knows (names, one letter) stay as they are.
+    /// the signs at its edges as in selectionText). Words nobody knows (names) stay as they are; one letter goes with the next word.
     /// nil when the selection is in one layout, or when no word changes: then the whole selection goes one way, as before.
     /// `dst`: where the last converted word went — the caret is after it, and the text goes on in that language
     /// («Ьн туеищщл ghjgfd» → «My netbook пропав»: Ukrainian, though two words went to English).
@@ -1105,11 +1105,12 @@ final class Engine {
         guard sets.count > 1, sets.dropFirst().reduce(Set(sets[0]), { $0.intersection($1) }).isEmpty else { return nil }
         func real(_ t: String, _ l: Layout) -> Bool { dictionaryWorks(l.lang) ? isWord(t, l.lang) : model(l.lang)?.has(t) == true }
         var last = -1
-        func convert(_ w: Substring) -> String {
+        // a word's text, and the layout it ends up in (converted, or where it is a real word; nil when unknown)
+        func convert(_ w: Substring) -> (String, Int?) {
             let srcs = typing(w)
-            guard w.count <= 40, !srcs.isEmpty else { return String(w) }
+            guard w.count <= 40, !srcs.isEmpty else { return (String(w), nil) }
             let core = String(w).trimmingCharacters(in: CharacterSet.letters.inverted)
-            if srcs.contains(where: { real(core, layouts[$0]) }) { return String(w) }
+            if let s = srcs.first(where: { real(core, layouts[$0]) }) { return (String(w), s) }
             for s in srcs {
                 let srcL = layouts[s]
                 var keys: [Key] = []
@@ -1128,15 +1129,29 @@ final class Engine {
                 }
                 guard let d = dst else { continue }
                 last = d
-                return selectionText(String(w), src: srcL, dst: layouts[d])
+                return (selectionText(String(w), src: srcL, dst: layouts[d]), d)
             }
-            return String(w)
+            return (String(w), nil)
         }
-        var out = "", token = ""
+        var parts: [(text: String, word: Bool, lay: Int?)] = [], token = ""
         for c in text {
-            if c.isWhitespace { out += token.isEmpty ? "" : convert(Substring(token)); token = ""; out.append(c) } else { token.append(c) }
+            if c.isWhitespace {
+                if !token.isEmpty { let r = convert(Substring(token)); parts.append((r.0, true, r.1)); token = "" }
+                parts.append((String(c), false, nil))
+            } else { token.append(c) }
         }
-        if !token.isEmpty { out += convert(Substring(token)) }
+        if !token.isEmpty { let r = convert(Substring(token)); parts.append((r.0, true, r.1)) }
+        // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
+        // word's layout and not in its own (English «a» stays)
+        for i in parts.indices where parts[i].word && parts[i].text.count == 1 && parts[i].text.first!.isLetter {
+            let c = parts[i].text.first!, srcs = typing(Substring(parts[i].text))
+            guard let d = parts[(i + 1)...].first(where: \.word)?.lay, !srcs.contains(d),
+                  !srcs.contains(where: { Engine.letterWords[layouts[$0].lang]?.contains(c.lowercased()) == true }),
+                  let s = srcs.first, let ks = layouts[s].keys(for: c), ks.count == 1, layouts[d].toChar[ks[0]] != nil else { continue }
+            let t = layouts[d].text(ks)
+            if Engine.letterWords[layouts[d].lang]?.contains(t.lowercased()) == true { parts[i].text = t }
+        }
+        let out = parts.map(\.text).joined()
         guard last >= 0, out != text else { return nil }
         return (out, last)
     }

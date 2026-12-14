@@ -1570,6 +1570,7 @@ static void cycleLayout() { if (!layouts.empty()) selectLayout(layouts[size_t(cu
 // any other is typed back into keys in its own layout and goes where those keys give a real word (autoFixTarget, then the
 // dictionaries). Words nobody knows (names, one letter) stay. False when the selection is in one layout or no word changes:
 // then it goes one way, as before. `dst`: where the last converted word went (the caret is after it).
+static bool isLetterWord(const wstring& c, const wstring& locale);
 static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
     int n = int(layouts.size());
     if (n < 2) return false;
@@ -1593,13 +1594,15 @@ static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
     auto real = [&](const wstring& t, int i) { const wstring& loc = layouts[i].locale; const LangModel* lm = model(loc); return dictionaryWorks(loc) ? isWord(t, loc) : (lm && lm->has(t)); };
     auto in = [](const vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); };
     int last = -1;
-    auto convert = [&](const wstring& w) -> wstring {
+    // a word's text, and the layout it ends up in (converted, or where it is a real word; -1 when unknown)
+    auto convert = [&](const wstring& w, int& lay) -> wstring {
+        lay = -1;
         vector<int> srcs = typing(w);
         if (w.size() > 40 || srcs.empty()) return w;
         size_t a = 0, b = w.size();
         while (a < b && !isAlpha(w[a])) a++;
         while (b > a && !isAlpha(w[b - 1])) b--;
-        for (int s : srcs) if (real(w.substr(a, b - a), s)) return w;
+        for (int s : srcs) if (real(w.substr(a, b - a), s)) { lay = s; return w; }
         for (int s : srcs) {
             vector<Key> keys; bool ok = true;
             for (wchar_t c : w) { vector<Key> k; if (!layouts[s].keysFor(c, k) || k.size() != 1) { ok = false; break; } keys.push_back(k[0]); }
@@ -1616,14 +1619,30 @@ static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
             int d = j >= 0 && !in(srcs, j) ? j : -1;
             for (int i = 1; d < 0 && i < n; i++) { int x = (s + i) % n; if (!in(srcs, x) && layouts[x].maps(k) && real(layouts[x].text(k), x)) d = x; }
             if (d < 0 || !layouts[d].maps(k)) continue;
-            last = d;
+            last = lay = d;
             return w.substr(0, lead) + layouts[d].text(k) + w.substr(w.size() - tail);
         }
         return w;
     };
-    out.clear(); wstring token;
-    for (wchar_t c : text) { if (iswspace(c)) { if (!token.empty()) out += convert(token); token.clear(); out += c; } else token += c; }
-    if (!token.empty()) out += convert(token);
+    struct Part { wstring text; bool word; int lay; };
+    vector<Part> parts; wstring token;
+    auto add = [&]() { if (token.empty()) return; int lay; wstring t = convert(token, lay); parts.push_back({t, true, lay}); token.clear(); };
+    for (wchar_t c : text) { if (iswspace(c)) { add(); parts.push_back({wstring(1, c), false, -1}); } else token += c; }
+    add();
+    // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
+    // word's layout and not in its own (English «a» stays)
+    for (size_t i = 0; i < parts.size(); i++) {
+        if (!parts[i].word || parts[i].text.size() != 1 || !isAlpha(parts[i].text[0])) continue;
+        int d = -1; for (size_t j = i + 1; j < parts.size(); j++) if (parts[j].word) { d = parts[j].lay; break; }
+        vector<int> srcs = typing(parts[i].text);
+        if (d < 0 || srcs.empty() || in(srcs, d)) continue;
+        bool own = false; for (int s : srcs) if (isLetterWord(parts[i].text, layouts[s].locale)) own = true;
+        vector<Key> k;
+        if (own || !layouts[srcs[0]].keysFor(parts[i].text[0], k) || k.size() != 1 || !layouts[d].maps(k)) continue;
+        wstring t = layouts[d].text(k);
+        if (isLetterWord(t, layouts[d].locale)) parts[i].text = t;
+    }
+    out.clear(); for (auto& p : parts) out += p.text;
     if (last < 0 || out == text) return false;
     dst = last;
     return true;
