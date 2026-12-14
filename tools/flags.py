@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tray flags for the Windows app: windows/flags/<language>.ico and windows/flags.rc from site/flags (Twemoji, CC-BY 4.0).
-Special cases: English is the US and British flags split diagonally, Russian is a plain white flag.
+Special case: Russian is a plain white flag
+(site/flags/en.svg is itself the US and British flags split diagonally).
 Needs Google Chrome (renders the SVGs). Run: python3 tools/flags.py [--preview out.png]"""
 import base64, json, re, struct, subprocess, sys, tempfile
 from pathlib import Path
@@ -20,13 +21,6 @@ def flag(code):
     frame = '<clipPath id="f"><rect y="5" width="36" height="26" rx="3"/></clipPath>'
     if code == "ru":
         return svg(frame + '<g clip-path="url(#f)"><rect y="5" width="36" height="26" fill="#fff"/></g>')
-    if code == "en":  # top left: US, bottom right: British
-        us = '<rect y="5" width="36" height="26" fill="#fff"/>'
-        us += "".join(f'<rect y="{5 + i * 4}" width="36" height="2" fill="#b22334"/>' for i in range(7))
-        us += '<rect width="19" height="19" y="5" fill="#3c3b6e"/>'
-        us += "".join(f'<circle cx="{x}" cy="{y}" r="1.2" fill="#fff"/>' for y in (8.5, 13, 17.5) for x in (3, 8, 13))
-        return svg(frame + '<clipPath id="d"><path d="M0 5H36L0 31Z"/></clipPath>'
-                   f'<g clip-path="url(#f)">{inner}<g clip-path="url(#d)">{us}</g></g>')
     return svg(inner)
 
 

@@ -16,11 +16,14 @@ private let languageCountries = ["uk": "UA", "ru": "RU", "be": "BY", "pl": "PL",
 
 /// Tatarstan has no flag emoji: this mark instead, flagImage draws it
 let tatarstanFlag = "tt"
+/// English, whatever the country of the layout: the US and British flags split diagonally, flagImage draws it
+let englishFlag = "en"
 
-/// flag emoji (or tatarstanFlag) for a layout, nil when there is no unambiguous one (the letters are shown then)
+/// flag emoji (or tatarstanFlag, englishFlag) for a layout, nil when there is no unambiguous one (the letters are shown then)
 func layoutFlag(sourceID: String, lang: String) -> String? {
     let lang = String(lang.prefix { $0 != "-" })
     if lang == "tt" { return tatarstanFlag }
+    if lang == "en" { return englishFlag }
     let id = sourceID.lowercased().replacingOccurrences(of: "-", with: "")
     if id.contains("latinamerican") || id.contains("afghan") { return nil }
     let byName = layoutCountries.first { id.hasSuffix($0.0) || (!$0.0.hasPrefix("keylayout") && id.contains($0.0)) }?.1
@@ -52,12 +55,22 @@ func ownImage(_ url: URL) -> NSImage? {
 
 /// the flag as a picture, so that «AURA is off» can fade it (a colour emoji in the title can't be faded)
 func flagImage(_ flag: String, off: Bool) -> NSImage {
-    let tatar = flag == tatarstanFlag   // drawn to the size of the emoji flags
-    let text = NSAttributedString(string: tatar ? "🇺🇦" : flag, attributes: [.font: NSFont.systemFont(ofSize: 14)])
+    let tatar = flag == tatarstanFlag, english = flag == englishFlag   // drawn to the size of the emoji flags
+    let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 14)]
+    let text = NSAttributedString(string: tatar ? "🇺🇦" : english ? "🇬🇧" : flag, attributes: attributes)
     let size = text.size()
     return NSImage(size: size, flipped: false) { _ in
         NSGraphicsContext.current?.cgContext.setAlpha(off ? offAlpha : 1)
-        guard tatar else { text.draw(at: .zero); return true }
+        guard tatar else {
+            text.draw(at: .zero)
+            if english {   // top left: US, over the British flag
+                let half = NSBezierPath()
+                half.move(to: .zero); half.line(to: NSPoint(x: 0, y: size.height)); half.line(to: NSPoint(x: size.width, y: size.height)); half.close()
+                half.addClip()
+                NSAttributedString(string: "🇺🇸", attributes: attributes).draw(at: .zero)
+            }
+            return true
+        }
         let r = NSRect(x: 1.5, y: (size.height - 11) / 2, width: size.width - 3, height: 11)
         NSBezierPath(roundedRect: r, xRadius: 1.5, yRadius: 1.5).addClip()
         let stripe: CGFloat = 1, half = (r.height - stripe) / 2
