@@ -1084,24 +1084,114 @@ final class Engine {
         return out
     }
 
+    /// A selection typed in several layouts — the layout was switched mid-text («Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»): every word
+    /// goes on its own. A word that is a real word in a layout that types it stays; any other is typed back into keys in its own
+    /// layout and goes where those keys give a real word (like a word typed without selection: autoFixEdges, the dictionaries,
+    /// the signs at its edges as in selectionText). Words nobody knows (names) stay as they are; one letter goes with the next word.
+    /// nil when the selection is in one layout, or when no word changes: then the whole selection goes one way, as before.
+    /// `dst`: where the last converted word went — the caret is after it, and the text goes on in that language
+    /// («Ьн туеищщл ghjgfd» → «My netbook пропав»: Ukrainian, though two words went to English).
+    func mixedSelection(_ text: String) -> (out: String, dst: Int)? {
+        guard layouts.count > 1 else { return nil }
+        // the layouts that type every letter of a word
+        func typing(_ w: Substring) -> [Int] {
+            let letters = w.filter(\.isLetter)
+            guard !letters.isEmpty else { return [] }
+            return layouts.indices.filter { i in letters.allSatisfy { layouts[i].keys(for: $0) != nil } }
+        }
+        let words = text.split(whereSeparator: \.isWhitespace)
+        let sets = words.map(typing).filter { !$0.isEmpty }
+        // one layout types the whole selection: not mixed
+        guard sets.count > 1, sets.dropFirst().reduce(Set(sets[0]), { $0.intersection($1) }).isEmpty else { return nil }
+        func real(_ t: String, _ l: Layout) -> Bool { dictionaryWorks(l.lang) ? isWord(t, l.lang) : model(l.lang)?.has(t) == true }
+        var last = -1
+        // a word's text, and the layout it ends up in (converted, or where it is a real word; nil when unknown)
+        func convert(_ w: Substring) -> (String, Int?) {
+            let srcs = typing(w)
+            guard w.count <= 40, !srcs.isEmpty else { return (String(w), nil) }
+            let core = String(w).trimmingCharacters(in: CharacterSet.letters.inverted)
+            if let s = srcs.first(where: { real(core, layouts[$0]) }) { return (String(w), s) }
+            for s in srcs {
+                let srcL = layouts[s]
+                var keys: [Key] = []
+                for c in w {
+                    guard let ks = srcL.keys(for: c), ks.count == 1 else { keys = []; break }
+                    keys.append(Key(code: ks[0].code, shift: ks[0].shift, ch: c))
+                }
+                guard keys.count >= 2 else { continue }
+                let r = autoFixEdges(keys)
+                let k = r.map { Array(keys[$0.lead..<(keys.count - $0.tail)]) } ?? keys
+                // the engine's own pick first (slang it accepts), then the layouts where the keys give a dictionary word, nearest in the cycle
+                var dst: Int? = r.flatMap { f in layouts.firstIndex { $0 === f.layout } }.flatMap { srcs.contains($0) ? nil : $0 }
+                if dst == nil {
+                    dst = (1..<layouts.count).map { (s + $0) % layouts.count }.first { i in
+                        !srcs.contains(i) && layouts[i].maps(k) && real(layouts[i].text(k), layouts[i]) }
+                }
+                guard let d = dst else { continue }
+                last = d
+                return (selectionText(String(w), src: srcL, dst: layouts[d]), d)
+            }
+            return (String(w), nil)
+        }
+        var parts: [(text: String, word: Bool, lay: Int?)] = [], token = ""
+        for c in text {
+            if c.isWhitespace {
+                if !token.isEmpty { let r = convert(Substring(token)); parts.append((r.0, true, r.1)); token = "" }
+                parts.append((String(c), false, nil))
+            } else { token.append(c) }
+        }
+        if !token.isEmpty { let r = convert(Substring(token)); parts.append((r.0, true, r.1)) }
+        // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
+        // word's layout and not in its own (English «a» stays)
+        for i in parts.indices where parts[i].word && parts[i].text.count == 1 && parts[i].text.first!.isLetter {
+            let c = parts[i].text.first!, srcs = typing(Substring(parts[i].text))
+            guard let d = parts[(i + 1)...].first(where: \.word)?.lay, !srcs.contains(d),
+                  !srcs.contains(where: { Engine.letterWords[layouts[$0].lang]?.contains(c.lowercased()) == true }),
+                  let s = srcs.first, let ks = layouts[s].keys(for: c), ks.count == 1, layouts[d].toChar[ks[0]] != nil else { continue }
+            let t = layouts[d].text(ks)
+            if Engine.letterWords[layouts[d].lang]?.contains(t.lowercased()) == true { parts[i].text = t }
+        }
+        let out = parts.map(\.text).joined()
+        guard last >= 0, out != text else { return nil }
+        return (out, last)
+    }
+
+    /// the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
+    var lastSelFrom: String?, lastSelBefore = 0
+
     func convertSelection(_ text: String) {
         guard !layouts.isEmpty else { return }
-        var srcIdx: Int
-        if text == lastSelOut, lastSelLang < layouts.count { srcIdx = lastSelLang } else {
-            let cur = index(currentLang())
-            let scores = layouts.map { l in text.filter { $0.isLetter && l.keys(for: $0) != nil }.count }
-            srcIdx = scores.indices.max { a, b in
-                scores[a] != scores[b] ? scores[a] < scores[b] : (a != cur && b == cur)
-            } ?? cur
+        let out: String, dstIdx: Int
+        var restored = false
+        if text == lastSelOut, let from = lastSelFrom, lastSelBefore < layouts.count {
+            // pressing again after a word-by-word conversion: the selection as it was, and the layout it was typed in
+            out = from; dstIdx = lastSelBefore
+            lastSelFrom = nil; restored = true
+        } else if text != lastSelOut, let m = mixedSelection(text) {
+            out = m.out; dstIdx = m.dst
+            lastSelFrom = text; lastSelBefore = index(currentLang())
+            auraLog.notice("double ⇧: mixed selection, word by word → \(self.layouts[dstIdx].lang, privacy: .public)")
+        } else {
+            var srcIdx: Int
+            if text == lastSelOut, lastSelLang < layouts.count { srcIdx = lastSelLang } else {
+                let cur = index(currentLang())
+                let scores = layouts.map { l in text.filter { $0.isLetter && l.keys(for: $0) != nil }.count }
+                srcIdx = scores.indices.max { a, b in
+                    scores[a] != scores[b] ? scores[a] < scores[b] : (a != cur && b == cur)
+                } ?? cur
+            }
+            // target: the layout where the selection's keys give real words (like a word without selection); the next one in the
+            // cycle when no layout does, and always when this very text was just produced by us (pressing again keeps cycling)
+            let again = text == lastSelOut && lastSelLang < layouts.count
+            let pick = again ? (dst: (srcIdx + 1) % layouts.count, lead: 0, tail: 0) : selectionTarget(text, src: srcIdx)
+            dstIdx = pick.dst
+            out = selectionText(text, src: layouts[srcIdx], dst: layouts[dstIdx])
+            lastSelFrom = nil
         }
-        // target: the layout where the selection's keys give real words (like a word without selection); the next one in the
-        // cycle when no layout does, and always when this very text was just produced by us (pressing again keeps cycling)
-        let again = text == lastSelOut && lastSelLang < layouts.count
-        let pick = again ? (dst: (srcIdx + 1) % layouts.count, lead: 0, tail: 0) : selectionTarget(text, src: srcIdx)
-        let srcL = layouts[srcIdx], dstIdx = pick.dst, dst = layouts[dstIdx]
-        let out = selectionText(text, src: srcL, dst: dst)
+        let dst = layouts[dstIdx]
         typeText(out)
-        lastSelOut = out; lastSelLang = dstIdx
+        // after the original came back, the next press converts it anew
+        lastSelOut = restored ? nil : out; lastSelLang = dstIdx
         select(dst)
         // browsers (Google's search field, the address bar) add a suggestion after the typed text, selected after the caret:
         // ⇧← would then shrink that selection instead of reselecting the text. Give the page a moment, drop the completion, reselect.

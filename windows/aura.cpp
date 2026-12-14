@@ -1005,9 +1005,95 @@ static wstring selectionText(const wstring& text, int src, int dst) {
     return out;
 }
 
+// A selection typed in several layouts — the layout was switched mid-text (same as Engine.mixedSelection in engine.swift):
+// every word goes on its own. A word that is a real word in a layout that types it stays; any other is typed back into keys in
+// its own layout and goes where those keys give a real word (autoFixEdges, the dictionaries, the signs at its edges as in
+// selectionText). Words nobody knows (names, one letter) stay. False when the selection is in one layout or no word changes:
+// then it goes one way, as before. `dst`: where the last converted word went (the caret is after it).
+static bool isLetterWord(const wstring& c, const wstring& locale);
+static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
+    int n = int(layouts.size());
+    if (n < 2) return false;
+    auto typing = [&](const wstring& w) {
+        vector<int> r; bool letters = false;
+        for (wchar_t c : w) if (IsCharAlphaW(c)) letters = true;
+        if (!letters) return r;
+        for (int i = 0; i < n; i++) {
+            bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (IsCharAlphaW(c) && !layouts[i].keysFor(c, k)) { ok = false; break; } }
+            if (ok) r.push_back(i);
+        }
+        return r;
+    };
+    vector<wstring> words; { wstring w; for (wchar_t c : text) { if (iswspace(c)) { if (!w.empty()) words.push_back(w); w.clear(); } else w += c; } if (!w.empty()) words.push_back(w); }
+    // one layout types the whole selection: not mixed
+    vector<int> common(n, 0); int withLetters = 0;
+    for (auto& w : words) { auto t = typing(w); if (t.empty()) continue; withLetters++; for (int i : t) common[i]++; }
+    if (withLetters < 2) return false;
+    for (int i = 0; i < n; i++) if (common[i] == withLetters) return false;
+    auto real = [&](const wstring& t, int i) { const wstring& loc = layouts[i].locale; const LangModel* lm = model(loc); return dictionaryWorks(loc) ? isWord(t, loc) : (lm && lm->has(t)); };
+    auto in = [](const vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); };
+    int last = -1;
+    // a word's text, and the layout it ends up in (converted, or where it is a real word; -1 when unknown)
+    auto convert = [&](const wstring& w, int& lay) -> wstring {
+        lay = -1;
+        vector<int> srcs = typing(w);
+        if (w.size() > 40 || srcs.empty()) return w;
+        size_t a = 0, b = w.size();
+        while (a < b && !IsCharAlphaW(w[a])) a++;
+        while (b > a && !IsCharAlphaW(w[b - 1])) b--;
+        wstring core = w.substr(a, b - a);
+        for (int s : srcs) if (real(core, s)) { lay = s; return w; }
+        for (int s : srcs) {
+            vector<Key> keys; bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (!layouts[s].keysFor(c, k) || k.size() != 1) { ok = false; break; } keys.push_back(k[0]); }
+            if (!ok || keys.size() < 2) continue;
+            HKL saved = forcedLayout; forcedLayout = layouts[s].hkl;   // the word was typed in its own layout
+            int l, t; int j = autoFixEdges(keys, l, t);
+            forcedLayout = saved;
+            if (j < 0) l = t = 0;
+            vector<Key> k(keys.begin() + l, keys.end() - t);
+            // the engine's own pick first (slang it accepts), then the layouts where the keys give a dictionary word, nearest in the cycle
+            int d = j >= 0 && std::find(srcs.begin(), srcs.end(), j) == srcs.end() ? j : -1;
+            for (int i = 1; d < 0 && i < n; i++) {
+                int x = (s + i) % n;
+                if (std::find(srcs.begin(), srcs.end(), x) == srcs.end() && layouts[x].maps(k) && real(layouts[x].text(k), x)) d = x;
+            }
+            if (d < 0) continue;
+            last = lay = d;
+            return selectionText(w, s, d);
+        }
+        return w;
+    };
+    struct Part { wstring text; bool word; int lay; };
+    vector<Part> parts; wstring token;
+    auto add = [&]() { if (token.empty()) return; int lay; wstring t = convert(token, lay); parts.push_back({t, true, lay}); token.clear(); };
+    for (wchar_t c : text) { if (iswspace(c)) { add(); parts.push_back({wstring(1, c), false, -1}); } else token += c; }
+    add();
+    // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
+    // word's layout and not in its own (English «a» stays)
+    for (size_t i = 0; i < parts.size(); i++) {
+        if (!parts[i].word || parts[i].text.size() != 1 || !IsCharAlphaW(parts[i].text[0])) continue;
+        int d = -1; for (size_t j = i + 1; j < parts.size(); j++) if (parts[j].word) { d = parts[j].lay; break; }
+        vector<int> srcs = typing(parts[i].text);
+        if (d < 0 || srcs.empty() || in(srcs, d)) continue;
+        bool own = false; for (int s : srcs) if (isLetterWord(parts[i].text, layouts[s].locale)) own = true;
+        vector<Key> k;
+        if (own || !layouts[srcs[0]].keysFor(parts[i].text[0], k) || k.size() != 1 || !layouts[d].maps(k)) continue;
+        wstring t = layouts[d].text(k);
+        if (isLetterWord(t, layouts[d].locale)) parts[i].text = t;
+    }
+    out.clear(); for (auto& p : parts) out += p.text;
+    if (last < 0 || out == text) return false;
+    dst = last;
+    return true;
+}
+
 // MARK: - Actions (main thread)
 
 static wstring lastSelOut; static int lastSelLang = 0;
+// the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
+static wstring lastSelFrom; static bool lastSelMixed = false; static int lastSelBefore = 0;
 
 static bool openClipboard() { for (int i = 0; i < 10; i++) { if (OpenClipboard(hwndMain)) return true; Sleep(10); } return false; }
 static bool clipboardText(wstring& out) {
@@ -1123,22 +1209,31 @@ static void convertSelection(wstring text) {
     if (layouts.empty()) return;
     // clipboard line breaks are \r\n; typed as two characters they become two line breaks
     for (size_t i; (i = text.find(L"\r\n")) != wstring::npos;) text.erase(i, 1);
-    int src;
-    if (text == lastSelOut && lastSelLang < int(layouts.size())) src = lastSelLang;
-    else {
-        int cur = layoutIndex(fgLayout()), best = cur, bestScore = -1;
-        for (size_t i = 0; i < layouts.size(); i++) {
-            int sc = 0; for (wchar_t c : text) { vector<Key> k; if (IsCharAlphaW(c) && layouts[i].keysFor(c, k)) sc++; }
-            if (sc > bestScore || (sc == bestScore && int(i) == cur)) { best = int(i); bestScore = sc; }
+    wstring out; int dst; bool restored = false;
+    if (text == lastSelOut && lastSelMixed && lastSelBefore < int(layouts.size())) {
+        // pressing again after a word-by-word conversion: the selection as it was, and the layout it was typed in
+        out = lastSelFrom; dst = lastSelBefore; lastSelMixed = false; restored = true;
+    } else if (text != lastSelOut && mixedSelection(text, out, dst)) {
+        lastSelFrom = text; lastSelMixed = true; lastSelBefore = layoutIndex(fgLayout());
+    } else {
+        int src;
+        if (text == lastSelOut && lastSelLang < int(layouts.size())) src = lastSelLang;
+        else {
+            int cur = layoutIndex(fgLayout()), best = cur, bestScore = -1;
+            for (size_t i = 0; i < layouts.size(); i++) {
+                int sc = 0; for (wchar_t c : text) { vector<Key> k; if (IsCharAlphaW(c) && layouts[i].keysFor(c, k)) sc++; }
+                if (sc > bestScore || (sc == bestScore && int(i) == cur)) { best = int(i); bestScore = sc; }
+            }
+            src = best;
         }
-        src = best;
+        // target: the layout where the selection's keys give real words; the next one in the cycle as a fallback, and always
+        // when this very text was just produced by us (pressing again keeps cycling)
+        bool again = text == lastSelOut && lastSelLang < int(layouts.size());
+        int lead = 0, tail = 0;
+        dst = again ? int((src + 1) % layouts.size()) : selectionTarget(text, src, lead, tail);
+        out = selectionText(text, src, dst);
+        lastSelMixed = false;
     }
-    // target: the layout where the selection's keys give real words; the next one in the cycle as a fallback, and always
-    // when this very text was just produced by us (pressing again keeps cycling)
-    bool again = text == lastSelOut && lastSelLang < int(layouts.size());
-    int lead = 0, tail = 0;
-    int dst = again ? int((src + 1) % layouts.size()) : selectionTarget(text, src, lead, tail);
-    wstring out = selectionText(text, src, dst);
     holdKeys();   // the user's keys wait until the message is handled
     // Like a replaced word: switch to the target layout first and type its real keys at a person's pace. A solid run of
     // VK_PACKET characters after a comma lost the space and repeated letters in the Win11 Notepad
@@ -1149,7 +1244,7 @@ static void convertSelection(wstring text) {
     if (switched) typeKeysIn(out, layouts[dst].hkl); else typeText(out);
     pauseMs(25);
     for (wchar_t c : out) if (!IS_LOW_SURROGATE(c)) { sendKey(VK_LEFT, true); pauseMs(2); }  // reselect: ⇧← moves by character, not wchar_t
-    lastSelOut = out; lastSelLang = dst;
+    lastSelOut = restored ? L"" : out; lastSelLang = dst;
 }
 
 // MARK: - Sounds (synthesized, identical on Mac and Windows)
