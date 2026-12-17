@@ -1281,6 +1281,97 @@ static int autoFixTarget(const vector<Key>& keys) {
     return best;
 }
 
+// one-letter words: a single letter before a fixed word is fixed too («z буду» → «я буду»),
+// unless it is already a word where it was typed (English «a»)
+static bool isLetterWord(const wstring& c, const wstring& locale) {
+    static const std::map<wstring, wstring> w = {{L"uk", L"авзіїоуйя"}, {L"ru", L"авжикосуя"}, {L"en", L"ai"}};
+    auto it = w.find(locale.substr(0, 2));
+    return c.size() == 1 && it != w.end() && it->second.find(towlower(c[0])) != wstring::npos;
+}
+
+// A selection typed in several layouts — the layout was switched mid-text (as mixedSelection in windows/aura.cpp, without its
+// selectionText: this port has no edge rules for selections yet, so the signs at a word's edges stay when the word without
+// them is the one that gets fixed): every word goes on its own. A word that is a real word in a layout that types it stays;
+// any other is typed back into keys in its own layout and goes where those keys give a real word (autoFixTarget, then the
+// dictionaries). Words nobody knows (names, one letter) stay. False when the selection is in one layout or no word changes:
+// then it goes one way, as before. `dst`: where the last converted word went (the caret is after it).
+static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
+    int n = int(layouts.size());
+    if (n < 2) return false;
+    auto typing = [&](const wstring& w) {
+        vector<int> r; bool letters = false;
+        for (wchar_t c : w) if (isAlpha(c)) letters = true;
+        if (!letters) return r;
+        for (int i = 0; i < n; i++) {
+            bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (isAlpha(c) && !layouts[i].keysFor(c, k)) { ok = false; break; } }
+            if (ok) r.push_back(i);
+        }
+        return r;
+    };
+    vector<wstring> words; { wstring w; for (wchar_t c : text) { if (iswspace(c)) { if (!w.empty()) words.push_back(w); w.clear(); } else w += c; } if (!w.empty()) words.push_back(w); }
+    // one layout types the whole selection: not mixed
+    vector<int> common(n, 0); int withLetters = 0;
+    for (auto& w : words) { auto t = typing(w); if (t.empty()) continue; withLetters++; for (int i : t) common[i]++; }
+    if (withLetters < 2) return false;
+    for (int i = 0; i < n; i++) if (common[i] == withLetters) return false;
+    auto real = [&](const wstring& t, int i) { const wstring& loc = layouts[i].locale; const LangModel* lm = model(loc); return dictionaryWorks(loc) ? isWord(t, loc) : (lm && lm->has(t)); };
+    auto in = [](const vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); };
+    int last = -1;
+    // a word's text, and the layout it ends up in (converted, or where it is a real word; -1 when unknown)
+    auto convert = [&](const wstring& w, int& lay) -> wstring {
+        lay = -1;
+        vector<int> srcs = typing(w);
+        if (w.size() > 40 || srcs.empty()) return w;
+        size_t a = 0, b = w.size();
+        while (a < b && !isAlpha(w[a])) a++;
+        while (b > a && !isAlpha(w[b - 1])) b--;
+        for (int s : srcs) if (real(w.substr(a, b - a), s)) { lay = s; return w; }
+        for (int s : srcs) {
+            vector<Key> keys; bool ok = true;
+            for (wchar_t c : w) { vector<Key> k; if (!layouts[s].keysFor(c, k) || k.size() != 1) { ok = false; break; } keys.push_back(k[0]); }
+            if (!ok || keys.size() < 2) continue;
+            int saved = forcedLayout; forcedLayout = layouts[s].group;   // the word was typed in its own layout
+            size_t lead = 0, tail = 0;
+            int j = autoFixTarget(keys);
+            // the keys as typed spell nothing: without the signs at the edges («ghbdtn,» → «привет,»)
+            if (j < 0 && a + (w.size() - b) > 0 && b - a >= 2) { lead = a; tail = w.size() - b; j = autoFixTarget(vector<Key>(keys.begin() + lead, keys.end() - tail)); }
+            forcedLayout = saved;
+            if (j < 0) lead = tail = 0;
+            vector<Key> k(keys.begin() + lead, keys.end() - tail);
+            // the engine's own pick first (slang it accepts), then the layouts where the keys give a dictionary word, nearest in the cycle
+            int d = j >= 0 && !in(srcs, j) ? j : -1;
+            for (int i = 1; d < 0 && i < n; i++) { int x = (s + i) % n; if (!in(srcs, x) && layouts[x].maps(k) && real(layouts[x].text(k), x)) d = x; }
+            if (d < 0 || !layouts[d].maps(k)) continue;
+            last = lay = d;
+            return w.substr(0, lead) + layouts[d].text(k) + w.substr(w.size() - tail);
+        }
+        return w;
+    };
+    struct Part { wstring text; bool word; int lay; };
+    vector<Part> parts; wstring token;
+    auto add = [&]() { if (token.empty()) return; int lay; wstring t = convert(token, lay); parts.push_back({t, true, lay}); token.clear(); };
+    for (wchar_t c : text) { if (iswspace(c)) { add(); parts.push_back({wstring(1, c), false, -1}); } else token += c; }
+    add();
+    // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
+    // word's layout and not in its own (English «a» stays)
+    for (size_t i = 0; i < parts.size(); i++) {
+        if (!parts[i].word || parts[i].text.size() != 1 || !isAlpha(parts[i].text[0])) continue;
+        int d = -1; for (size_t j = i + 1; j < parts.size(); j++) if (parts[j].word) { d = parts[j].lay; break; }
+        vector<int> srcs = typing(parts[i].text);
+        if (d < 0 || srcs.empty() || in(srcs, d)) continue;
+        bool own = false; for (int s : srcs) if (isLetterWord(parts[i].text, layouts[s].locale)) own = true;
+        vector<Key> k;
+        if (own || !layouts[srcs[0]].keysFor(parts[i].text[0], k) || k.size() != 1 || !layouts[d].maps(k)) continue;
+        wstring t = layouts[d].text(k);
+        if (isLetterWord(t, layouts[d].locale)) parts[i].text = t;
+    }
+    out.clear(); for (auto& p : parts) out += p.text;
+    if (last < 0 || out == text) return false;
+    dst = last;
+    return true;
+}
+
 #ifndef AURA_TEST  // tests/linux.cpp includes this file for the engine above and brings its own main
 
 // MARK: - The app in front (exclusions, per-app language, games)
@@ -1564,90 +1655,6 @@ static bool isCopiedLine(const wstring& s) {
 
 static void cycleLayout() { if (!layouts.empty()) selectLayout(layouts[size_t(curLayout() + 1) % layouts.size()]); }
 
-// A selection typed in several layouts — the layout was switched mid-text (as mixedSelection in windows/aura.cpp, without its
-// selectionText: this port has no edge rules for selections yet, so the signs at a word's edges stay when the word without
-// them is the one that gets fixed): every word goes on its own. A word that is a real word in a layout that types it stays;
-// any other is typed back into keys in its own layout and goes where those keys give a real word (autoFixTarget, then the
-// dictionaries). Words nobody knows (names, one letter) stay. False when the selection is in one layout or no word changes:
-// then it goes one way, as before. `dst`: where the last converted word went (the caret is after it).
-static bool isLetterWord(const wstring& c, const wstring& locale);
-static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
-    int n = int(layouts.size());
-    if (n < 2) return false;
-    auto typing = [&](const wstring& w) {
-        vector<int> r; bool letters = false;
-        for (wchar_t c : w) if (isAlpha(c)) letters = true;
-        if (!letters) return r;
-        for (int i = 0; i < n; i++) {
-            bool ok = true;
-            for (wchar_t c : w) { vector<Key> k; if (isAlpha(c) && !layouts[i].keysFor(c, k)) { ok = false; break; } }
-            if (ok) r.push_back(i);
-        }
-        return r;
-    };
-    vector<wstring> words; { wstring w; for (wchar_t c : text) { if (iswspace(c)) { if (!w.empty()) words.push_back(w); w.clear(); } else w += c; } if (!w.empty()) words.push_back(w); }
-    // one layout types the whole selection: not mixed
-    vector<int> common(n, 0); int withLetters = 0;
-    for (auto& w : words) { auto t = typing(w); if (t.empty()) continue; withLetters++; for (int i : t) common[i]++; }
-    if (withLetters < 2) return false;
-    for (int i = 0; i < n; i++) if (common[i] == withLetters) return false;
-    auto real = [&](const wstring& t, int i) { const wstring& loc = layouts[i].locale; const LangModel* lm = model(loc); return dictionaryWorks(loc) ? isWord(t, loc) : (lm && lm->has(t)); };
-    auto in = [](const vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); };
-    int last = -1;
-    // a word's text, and the layout it ends up in (converted, or where it is a real word; -1 when unknown)
-    auto convert = [&](const wstring& w, int& lay) -> wstring {
-        lay = -1;
-        vector<int> srcs = typing(w);
-        if (w.size() > 40 || srcs.empty()) return w;
-        size_t a = 0, b = w.size();
-        while (a < b && !isAlpha(w[a])) a++;
-        while (b > a && !isAlpha(w[b - 1])) b--;
-        for (int s : srcs) if (real(w.substr(a, b - a), s)) { lay = s; return w; }
-        for (int s : srcs) {
-            vector<Key> keys; bool ok = true;
-            for (wchar_t c : w) { vector<Key> k; if (!layouts[s].keysFor(c, k) || k.size() != 1) { ok = false; break; } keys.push_back(k[0]); }
-            if (!ok || keys.size() < 2) continue;
-            int saved = forcedLayout; forcedLayout = layouts[s].group;   // the word was typed in its own layout
-            size_t lead = 0, tail = 0;
-            int j = autoFixTarget(keys);
-            // the keys as typed spell nothing: without the signs at the edges («ghbdtn,» → «привет,»)
-            if (j < 0 && a + (w.size() - b) > 0 && b - a >= 2) { lead = a; tail = w.size() - b; j = autoFixTarget(vector<Key>(keys.begin() + lead, keys.end() - tail)); }
-            forcedLayout = saved;
-            if (j < 0) lead = tail = 0;
-            vector<Key> k(keys.begin() + lead, keys.end() - tail);
-            // the engine's own pick first (slang it accepts), then the layouts where the keys give a dictionary word, nearest in the cycle
-            int d = j >= 0 && !in(srcs, j) ? j : -1;
-            for (int i = 1; d < 0 && i < n; i++) { int x = (s + i) % n; if (!in(srcs, x) && layouts[x].maps(k) && real(layouts[x].text(k), x)) d = x; }
-            if (d < 0 || !layouts[d].maps(k)) continue;
-            last = lay = d;
-            return w.substr(0, lead) + layouts[d].text(k) + w.substr(w.size() - tail);
-        }
-        return w;
-    };
-    struct Part { wstring text; bool word; int lay; };
-    vector<Part> parts; wstring token;
-    auto add = [&]() { if (token.empty()) return; int lay; wstring t = convert(token, lay); parts.push_back({t, true, lay}); token.clear(); };
-    for (wchar_t c : text) { if (iswspace(c)) { add(); parts.push_back({wstring(1, c), false, -1}); } else token += c; }
-    add();
-    // one letter goes with the next word, as when typing («d Kmdjdt» → «в Львові»): when it is a one-letter word in that
-    // word's layout and not in its own (English «a» stays)
-    for (size_t i = 0; i < parts.size(); i++) {
-        if (!parts[i].word || parts[i].text.size() != 1 || !isAlpha(parts[i].text[0])) continue;
-        int d = -1; for (size_t j = i + 1; j < parts.size(); j++) if (parts[j].word) { d = parts[j].lay; break; }
-        vector<int> srcs = typing(parts[i].text);
-        if (d < 0 || srcs.empty() || in(srcs, d)) continue;
-        bool own = false; for (int s : srcs) if (isLetterWord(parts[i].text, layouts[s].locale)) own = true;
-        vector<Key> k;
-        if (own || !layouts[srcs[0]].keysFor(parts[i].text[0], k) || k.size() != 1 || !layouts[d].maps(k)) continue;
-        wstring t = layouts[d].text(k);
-        if (isLetterWord(t, layouts[d].locale)) parts[i].text = t;
-    }
-    out.clear(); for (auto& p : parts) out += p.text;
-    if (last < 0 || out == text) return false;
-    dst = last;
-    return true;
-}
-
 static wstring lastSelOut; static int lastSelLang = 0;
 // the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
 static wstring lastSelFrom; static bool lastSelMixed = false; static int lastSelBefore = 0;
@@ -1779,14 +1786,6 @@ static void onDoubleShift(Snapshot* s) {
     else if (copySelection(sel, saved) && !isCopiedLine(sel)) { convertSelection(sel, s->seq); scheduleRestore(saved, viaKlipper() ? 2500 : 400, false); }
     else { cycleLayout(); scheduleRestore(saved, 600, !savedFromPending); }
     updateTray();
-}
-
-// one-letter words: a single letter before a fixed word is fixed too («z буду» → «я буду»),
-// unless it is already a word where it was typed (English «a»)
-static bool isLetterWord(const wstring& c, const wstring& locale) {
-    static const std::map<wstring, wstring> w = {{L"uk", L"авзіїоуйя"}, {L"ru", L"авжикосуя"}, {L"en", L"ai"}};
-    auto it = w.find(locale.substr(0, 2));
-    return c.size() == 1 && it != w.end() && it->second.find(towlower(c[0])) != wstring::npos;
 }
 
 // «b tot» = «и еще»: «tot» is an English word, so alone it stays; but «b» isn't a word in English and

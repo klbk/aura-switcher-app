@@ -218,6 +218,10 @@ do {
                                    ("Ghbdtn, Ощрт!", "Привет, John!", "en"), ("Ьн туеищщл ghjgfd", "My netbook пропав", "uk"),
                                    ("Привіт ыщккн, ghbdsn", "Привіт sorry? привіт", "uk"),
                                    ("ghbdsn xfc", nil, ""), ("Hello мир", nil, ""), ("Ьууештп цшер", nil, "")] as [(String, String?, String)] {
+        // these need Ukrainian words (зранку, Київ, пропав) from the system spell checker; the language model alone doesn't have them
+        if !engine.dictionaryWorks("uk"), ["Dxjhf Лумшт ghb][fd phfyre", "Pfdnhf Тарас ghb]lt d Rb]d", "Ьн туеищщл ghjgfd"].contains(text) {
+            print("skipped (no Ukrainian spell checker): mixed selection «\(text)»"); continue
+        }
         let m = engine.mixedSelection(text)
         if m?.out != want || (m != nil && engine.layouts[m!.dst].lang != wantLang) {
             mustFail += 1; print("MUST FAIL: mixed selection «\(text)» → \(m.map { "«\($0.out)» \(engine.layouts[$0.dst].lang)" } ?? "nil"), expected \(want.map { "«\($0)» \(wantLang)" } ?? "nil")")
