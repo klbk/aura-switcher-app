@@ -486,7 +486,9 @@ function detectLang() {
 
 const ALT_PAGES = {  // competitor -> language -> [slug, link text]; pages are built by alt.py (uk and en only)
   punto: { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] },
-  caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] } };
+  caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] },
+  everylang: { uk: ["analog-everylang", "Детальне порівняння з EveryLang →"], en: ["everylang-alternative", "Detailed comparison with EveryLang →"] },
+  mahou: { uk: ["analog-mahou", "Детальне порівняння з Mahou →"], en: ["mahou-alternative", "Detailed comparison with Mahou →"] } };
 let lang = detectLang();
 function setLang(l) {
   lang = l; localStorage.setItem("lang", l);

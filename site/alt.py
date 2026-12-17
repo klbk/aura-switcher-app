@@ -93,8 +93,9 @@ _PUNTO = {
 }
 
 from alt_caramba import CARAMBA
-PAGES = {"punto": _PUNTO, "caramba": CARAMBA}   # competitor -> language -> texts
-NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher"}
+from alt_more import EVERYLANG, MAHOU
+PAGES = {"punto": _PUNTO, "caramba": CARAMBA, "everylang": EVERYLANG, "mahou": MAHOU}   # competitor -> language -> texts
+NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher", "everylang": "EveryLang", "mahou": "Mahou"}
 OTHER = {"uk": "Порівняйте також:", "en": "Also compare:"}
 
 def url(comp, lang): return f"{BASE}{lang}/{PAGES[comp][lang]['slug']}/"
