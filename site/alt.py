@@ -11,7 +11,7 @@ DONATE = "https://donatello.to/aura-switcher"
 # ✓ / ✕ / — markers in the table cells
 Y, N, D = '<span class="yes">✓</span>', '<span class="no">✕</span>', '<span class="no">—</span>'
 
-PAGES = {
+_PUNTO = {
   "uk": {
     "slug": "analog-punto-switcher", "name": "Українська", "home": "Головна",
     "title": "Аналог Punto Switcher для Mac і Windows — безкоштовно, з відкритим кодом | AURA Switcher",
@@ -92,15 +92,20 @@ PAGES = {
   },
 }
 
-def url(lang): return f"{BASE}{lang}/{PAGES[lang]['slug']}/"
+from alt_caramba import CARAMBA
+PAGES = {"punto": _PUNTO, "caramba": CARAMBA}   # competitor -> language -> texts
+NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher"}
+OTHER = {"uk": "Порівняйте також:", "en": "Also compare:"}
+
+def url(comp, lang): return f"{BASE}{lang}/{PAGES[comp][lang]['slug']}/"
 
 def cells(a, b): return f"<td>{a}</td><td>{b}</td>"
 
-def render(lang, css):
-    p, e = PAGES[lang], html.escape
-    canonical = url(lang)
+def render(comp, lang, css):
+    p, e = PAGES[comp][lang], html.escape
+    canonical = url(comp, lang)
     home = f"{BASE}{lang}/"
-    hreflang = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(l)}">' for l in PAGES) + f'<link rel="alternate" hreflang="x-default" href="{url("en")}">'
+    hreflang = "".join(f'<link rel="alternate" hreflang="{l}" href="{url(comp, l)}">' for l in PAGES[comp]) + f'<link rel="alternate" hreflang="x-default" href="{url(comp, "en")}">'
     cards = lambda items: "".join(f'<div class="card"><h3>{e(h)}</h3><p>{t}</p></div>' for h, t in items)
     rows = "".join(f"<tr><th>{e(r[0])}</th>{cells(r[1], r[2])}</tr>" for r in p["cmpRows"])
     steps = "".join(f'<div class="card"><h3>{i}. {e(h)}</h3><p>{e(t)}</p></div>' for i, (h, t) in enumerate(p["steps"], 1))
@@ -111,6 +116,7 @@ def render(lang, css):
            "description": p["desc"], "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 13+, Windows 10/11",
            "downloadUrl": "https://github.com/klbk/aura-switcher/releases/latest", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]
+    others = " · ".join(f'<a href="{url(c, lang)}">{NAMES[c]}</a>' for c in PAGES if c != comp)
     ldjs = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
     extra = ("body{overflow-x:hidden} .page{padding:72px 0 0} .page h1{font-size:clamp(34px,5.5vw,60px);max-width:860px;margin:20px auto 0;text-align:center}"
              " .lead{max-width:720px;margin:20px auto 28px;text-align:center;color:var(--muted);font-size:18px} .center{text-align:center}"
@@ -146,6 +152,7 @@ def render(lang, css):
   <p class="cmpnote">{p["cmpNote"].format(home=home)}</p>
   <h2 class="h2">{e(p["stepsH"])}</h2><div class="cards3">{steps}</div>
   <h2 class="h2">{e(p["faqH"])}</h2><div class="safe">{faq}</div>
+  <p class="cmpnote">{OTHER[lang]} {others}</p>
   <div class="final"><h2>{e(p["ctaH"])}</h2><p>{e(p["ctaP"])}</p>
     <div class="cta"><a class="btn light" href="{DL_MAC}">{e(p["dlMac"])}</a><a class="btn ghost" href="{STORE}" target="_blank" rel="noopener">⊞ {e(p["dlWin"])}</a><a class="btn coffee" href="{DONATE}" target="_blank" rel="noopener">☕ {e(p["donate"])}</a></div>
     <p class="arm">{e(p["exe"])} <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-x64.exe">x64</a> · <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-arm64.exe">ARM64</a></p>
@@ -161,9 +168,10 @@ def render(lang, css):
 COUNTER = '<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
 
 def build(out, src_dir):
-    """Write /<lang>/<slug>/index.html for every language in PAGES; return the list of their URLs (for the sitemap)."""
+    """Write /<lang>/<slug>/index.html for every competitor and language; return {competitor: {lang: url}} (for the sitemap)."""
     css = re.search(r"<style>(.*?)</style>", (src_dir / "index.html").read_text(), re.S).group(1)
-    for lang, p in PAGES.items():
-        d = out / lang / p["slug"]; d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(render(lang, css))
-    return [url(l) for l in PAGES]
+    for comp, langs in PAGES.items():
+        for lang, p in langs.items():
+            d = out / lang / p["slug"]; d.mkdir(parents=True, exist_ok=True)
+            (d / "index.html").write_text(render(comp, lang, css))
+    return {c: {l: url(c, l) for l in PAGES[c]} for c in PAGES}

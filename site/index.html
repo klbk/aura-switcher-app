@@ -170,6 +170,7 @@ footer strong { color:var(--text); }
 .cmp td { color:var(--muted); }
 .cmp tr > :nth-child(2) { background:rgba(59,140,255,.1); color:var(--text); }
 .cmp th, .cmp td { line-height:1.35; }
+.cmp thead a[href] { text-decoration:underline dotted; text-underline-offset:4px; }
 .cmp .yes { color:var(--yellow); font-weight:700; } .cmp .no { opacity:.45; }
 @media (max-width:600px) { .cmp table { min-width:660px; font-size:12px; } .cmp th, .cmp td { padding:10px 6px; } .cmp tbody th { width:104px; max-width:104px; hyphens:auto; padding-inline-start:10px; } .cmp tr > :nth-child(2) { width:100px; max-width:100px; } }
 .cmpnote { color:var(--muted); font-size:13px; text-align:center; margin:12px 0 0; }
@@ -237,7 +238,7 @@ footer strong { color:var(--text); }
   </div>
   <h2 class="h2 safeh" data-t="cmpH"></h2>
   <div class="cmp"><table>
-    <thead><tr><th></th><th>AURA Switcher</th><th>Punto Switcher</th><th>Caramba</th><th>EveryLang</th><th>Lang Switcher</th><th>Boomkey</th></tr></thead>
+    <thead><tr><th></th><th>AURA Switcher</th><th><a data-alt="punto">Punto Switcher</a></th><th><a data-alt="caramba">Caramba</a></th><th>EveryLang</th><th>Lang Switcher</th><th>Boomkey</th></tr></thead>
     <tbody>
         <tr><th>macOS</th><td><bdi dir="ltr">13+</bdi></td><td><span class="yes">✓</span></td><td><bdi dir="ltr">12+</bdi></td><td><span class="no">✕</span></td><td><bdi dir="ltr">10.15+</bdi></td><td><bdi dir="ltr">14+</bdi></td></tr>
         <tr><th>Windows</th><td><bdi dir="ltr">10, 11</bdi><br>Microsoft Store</td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><bdi dir="ltr">7+</bdi></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td></tr>
@@ -270,7 +271,7 @@ footer strong { color:var(--text); }
   </div>
 </div></section>
 
-<div class="wrap alt"><h2 data-t="altH"></h2><p data-t="altP"></p><p><a id="altLink" hidden style="color:var(--blue)"></a></p></div>
+<div class="wrap alt"><h2 data-t="altH"></h2><p data-t="altP"></p><p><a class="altlink" data-alt="punto" hidden style="color:var(--blue)"></a><br><a class="altlink" data-alt="caramba" hidden style="color:var(--blue)"></a></p></div>
 
 <footer><div class="wrap">
   <div><span class="uaflag"></span><strong data-t="made"></strong></div>

@@ -484,15 +484,20 @@ function detectLang() {
   return "en";
 }
 
-const ALT_PAGES = { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] };
+const ALT_PAGES = {  // competitor -> language -> [slug, link text]; pages are built by alt.py (uk and en only)
+  punto: { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] },
+  caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] } };
 let lang = detectLang();
 function setLang(l) {
   lang = l; localStorage.setItem("lang", l);
   document.documentElement.lang = l; document.documentElement.dir = T[l].dir || "ltr"; document.title = T[l].title;
   const desc = document.querySelector('meta[name="description"]'); if (desc && T[l].desc) desc.content = T[l].desc;
   document.querySelectorAll("[data-t]").forEach(e => { const v = T[l][e.dataset.t]; if (v !== undefined) e.innerHTML = v; });  // an old cached shared.js next to a newer page leaves the page text as it is
-  const al = document.getElementById("altLink");  // link to the "Punto Switcher alternative" page (uk and en only)
-  if (al) { const a = ALT_PAGES[l]; al.hidden = !a; if (a) { al.textContent = a[1]; al.href = (document.documentElement.dataset.page ? "../" : "") + l + "/" + a[0] + "/"; } }
+  document.querySelectorAll("[data-alt]").forEach(a => {  // competitor names in the table and the links under the search text lead to their comparison pages
+    const x = (ALT_PAGES[a.dataset.alt] || {})[l], up = document.documentElement.dataset.page ? "../" : "";
+    if (a.classList.contains("altlink")) a.hidden = !x;
+    if (x) { a.href = up + l + "/" + x[0] + "/"; if (a.classList.contains("altlink")) a.textContent = x[1]; } else a.removeAttribute("href");
+  });
   const name = document.getElementById("langName"); if (name) name.textContent = T[l].name;
   const fl = document.getElementById("langFlag"); if (fl) fl.src = FLAGS + l + ".svg";
   if (langModal) {

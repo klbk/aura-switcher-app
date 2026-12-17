@@ -79,5 +79,5 @@ today = __import__("datetime").date.today().isoformat()
 alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{l}/"/>' for l in langs) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     + "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for p in [""] + [f"{l}/" for l in langs])
-    + "".join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod>' + "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{x}"/>' for l, x in zip(alt.PAGES, alt_urls)) + "</url>\n" for u in alt_urls) + "</urlset>\n")
+    + "".join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod>' + "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{x}"/>' for l, x in urls.items()) + "</url>\n" for urls in alt_urls.values() for u in urls.values()) + "</urlset>\n")
 print(f"built {len(langs)} languages → {out}")
