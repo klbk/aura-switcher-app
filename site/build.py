@@ -4,6 +4,7 @@ title, description, canonical and hreflang, plus sitemap.xml (robots.txt only wo
 see every language. Rendering uses headless Chrome (texts live in JS).
 Usage: python3 build.py <out-dir>   (out-dir = clone of klbk/aura-switcher)"""
 import html, json, re, shutil, subprocess, sys, tempfile
+import alt   # «Punto Switcher alternative» pages (alt.py)
 from pathlib import Path
 
 BASE = "https://klbk.github.io/aura-switcher/"
@@ -73,8 +74,10 @@ for l in langs:
     (out / l).mkdir(exist_ok=True)
     (out / l / "index.html").write_text(finish(render(page), f"{BASE}{l}/", True))
 (out / "index.html").write_text(finish(render(src), BASE, False))
+alt_urls = alt.build(out, SRC)   # static landing pages for "Punto Switcher alternative" searches
 today = __import__("datetime").date.today().isoformat()
 alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{l}/"/>' for l in langs) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-    + "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for p in [""] + [f"{l}/" for l in langs]) + "</urlset>\n")
+    + "".join(f"  <url><loc>{BASE}{p}</loc><lastmod>{today}</lastmod>{alts}</url>\n" for p in [""] + [f"{l}/" for l in langs])
+    + "".join(f'  <url><loc>{u}</loc><lastmod>{today}</lastmod>' + "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{x}"/>' for l, x in zip(alt.PAGES, alt_urls)) + "</url>\n" for u in alt_urls) + "</urlset>\n")
 print(f"built {len(langs)} languages → {out}")

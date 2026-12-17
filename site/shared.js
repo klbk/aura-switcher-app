@@ -484,12 +484,15 @@ function detectLang() {
   return "en";
 }
 
+const ALT_PAGES = { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] };
 let lang = detectLang();
 function setLang(l) {
   lang = l; localStorage.setItem("lang", l);
   document.documentElement.lang = l; document.documentElement.dir = T[l].dir || "ltr"; document.title = T[l].title;
   const desc = document.querySelector('meta[name="description"]'); if (desc && T[l].desc) desc.content = T[l].desc;
   document.querySelectorAll("[data-t]").forEach(e => { const v = T[l][e.dataset.t]; if (v !== undefined) e.innerHTML = v; });  // an old cached shared.js next to a newer page leaves the page text as it is
+  const al = document.getElementById("altLink");  // link to the "Punto Switcher alternative" page (uk and en only)
+  if (al) { const a = ALT_PAGES[l]; al.hidden = !a; if (a) { al.textContent = a[1]; al.href = (document.documentElement.dataset.page ? "../" : "") + l + "/" + a[0] + "/"; } }
   const name = document.getElementById("langName"); if (name) name.textContent = T[l].name;
   const fl = document.getElementById("langFlag"); if (fl) fl.src = FLAGS + l + ".svg";
   if (langModal) {
