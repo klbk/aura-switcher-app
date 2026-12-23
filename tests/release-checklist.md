@@ -23,11 +23,11 @@ Layouts en + uk + ru. Windows: Notepad (Win11), Chrome, Edge, Word, VS Code. Mac
 | 7 | select 3 lines + ⇧⇧ in a field where Enter sends (a chat, a test page) | all lines converted, nothing sent |
 | 8 | select ~500 characters + ⇧⇧ | done in about a second, no letter lost, still selected |
 | 9 | 7 and 8 with text, then an image on the clipboard | the clipboard is the same after; Win+V has no converted text |
-| 10 | type on at once after ⇧⇧ | the letters come after the converted text, in order |
+| 10 | type on after ⇧⇧ on a selection: at once, after 0.6 s, after 2 s | the letters come after the converted text, in order (Windows; on the Mac AURA only listens to the keyboard, there a letter replaces the selection) |
 | 11 | nothing selected + ⇧⇧ | only the layout changes |
 | 12 | password field: a word + ⇧⇧ | the word is untouched |
 | 13 | terminal with a running command + ⇧⇧ | the command goes on, only the layout changes |
-| 14 | NumLock on, then Caps Lock on, then off again: 4 and 1 | the same result, the case as expected |
+| 14 | NumLock on, then Caps Lock on (`GHBDSN` → `ПРИВІТ`), then off again: 4 and 1 | the same result, the case as expected |
 | 15 | sleep/wake, lock/unlock, then 1 | works |
 
 ## The release files

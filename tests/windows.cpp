@@ -513,19 +513,46 @@ int wmain(int argc, wchar_t** argv) {
         resetState(); held.clear(); holdKeys(); App::text = t; App::calls = 100; App::selected = 0; testSink = App::sink;
         if (early) App::userTypes(L'n');
         if (heldTyping() != early) { mustFail++; printf("MUST FAIL: heldTyping, early %d\n", early); }
-        reselect(t);   // (convertSelection skips it when early; here also the case «pressed while reselecting»)
+        reselect(t); ourSelection = GetForegroundWindow() ? GetForegroundWindow() : (HWND)1;   // (convertSelection skips it when early; here also the case «pressed while reselecting»)
         if (App::selected != len) { mustFail++; printf("MUST FAIL: reselected %d of %d\n", int(App::selected), int(len)); }
         if (!early) App::userTypes(L'n');
         App::userTypes(L's');
         releaseKeys();
-        if (App::text != t + L"ns" || reselected) { mustFail++; printf("MUST FAIL: typing after a converted selection of %d -> %d characters left\n", int(len), int(App::text.size())); }
-        holdKeys(); App::text = t; App::selected = 0; reselect(t);
+        if (App::text != t + L"ns" || ourSelection.load()) { mustFail++; printf("MUST FAIL: typing after a converted selection of %d -> %d characters left\n", int(len), int(App::text.size())); }
+        holdKeys(); App::text = t; App::selected = 0; reselect(t); ourSelection = (HWND)1;
         App::hookPasses(VK_LCONTROL, false, 0); App::hookPasses('C', false, 0);
         if (heldTyping()) { mustFail++; printf("MUST FAIL: Ctrl+C counts as typing\n"); }
         testSink = [](const INPUT* in, UINT n) { for (UINT i = 0; i < n; i++) if (in[i].ki.wVk == VK_RIGHT) App::selected = 0; };
         releaseKeys(); testSink = nullptr;
         if (App::selected != len) { mustFail++; printf("MUST FAIL: Ctrl+C right after double shift lost the selection\n"); }
-        resetState(); App::selected = 0;
+        resetState(); App::selected = 0; ourSelection = nullptr;
+    }
+    // the same a second later: nothing is held any more, the hook keeps the letter back and asks the main thread to drop the selection.
+    // Backspace and other keys work on the selection as usual; the window is another one: nothing is dropped there
+    if (HWND fg = GetForegroundWindow()) {
+        MSG m; while (PeekMessageW(&m, nullptr, WM_DROPSEL, WM_DROPSEL, PM_REMOVE)) {}
+        resetState(); held.clear(); holdingKeys = false; App::text = L"aaa"; App::calls = 100; App::selected = 3; ourSelection = fg; testSink = App::sink;
+        App::userTypes(L'n');
+        bool asked = PeekMessageW(&m, nullptr, WM_DROPSEL, WM_DROPSEL, PM_REMOVE);
+        releaseKeys();
+        App::userTypes(L's');
+        testSink = nullptr;
+        if (!asked || App::text != L"aaans" || word.size() != 2 || ourSelection.load()) { mustFail++; printf("MUST FAIL: typing a while after a converted selection -> «%s», expected «aaans»\n", utf8(App::text).c_str()); }
+        ourSelection = fg;
+        if (!App::hookPasses(VK_BACK, false, 0) || ourSelection.load()) { mustFail++; printf("MUST FAIL: Backspace on a converted selection\n"); }
+        ourSelection = (HWND)1;
+        if (!App::hookPasses('N', false, 0) || ourSelection.load()) { mustFail++; printf("MUST FAIL: a converted selection of another window\n"); }
+        resetState(); App::selected = 0; holdingKeys = false; held.clear();
+    } else printf("skipped (no foreground window): typing a while after a converted selection\n");
+    // a word typed with Caps Lock on stays in capitals
+    for (bool on : {true, false}) {
+        capsOn = on;
+        KBDLLHOOKSTRUCT h{}; h.vkCode = 'G'; h.scanCode = 0x22;
+        if (readKey(&h).caps != on) { mustFail++; printf("MUST FAIL: Caps Lock is not noticed\n"); }
+        vector<Key> k; keysFor(L"привіт", layouts[1], k); for (auto& x : k) x.caps = on;
+        forcedLayout = layouts[2].hkl; int lead, tail, j = autoFixEdges(k, lead, tail);
+        if (j < 0 || layouts[j].text(k) != (on ? L"ПРИВІТ" : L"привіт")) { mustFail++; printf("MUST FAIL: привіт with Caps Lock %d\n", on); }
+        capsOn = false;
     }
     // Caps Lock on: real keys, with Shift the other way round for letters and as usual for digits and signs
     for (auto& l : layouts) for (auto& kv : l.toChar) {
