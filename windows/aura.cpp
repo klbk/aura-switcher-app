@@ -236,6 +236,8 @@ static const wchar_t* L_(const wchar_t* en, const wchar_t* uk) {
 
 // MARK: - Layouts
 
+// (towupper knows only a–z here: a Cyrillic word typed with Caps Lock on came out in small letters)
+static wchar_t otherCase(wchar_t c, bool upper) { if (upper) CharUpperBuffW(&c, 1); else CharLowerBuffW(&c, 1); return c; }
 // caps (Caps Lock) only flips the case of letters, not digits or symbols; not part of comparison
 // sc: scan code — the physical key. Virtual-key codes differ between layouts for the same key
 // (the key right of L is VK_OEM_1 in US but VK_OEM_3 in German), so they can't be compared across layouts.
@@ -261,12 +263,12 @@ struct Layout {
             const Key& k = keys[i];
             auto it = toChar.find(k); if (it == toChar.end()) continue;
             wchar_t c = it->second;
-            if (k.caps && IsCharAlphaW(c)) c = k.shift ? towlower(c) : towupper(c);  // Windows: Caps+Shift → lowercase
+            if (k.caps && IsCharAlphaW(c)) c = otherCase(c, !k.shift);  // Windows: Caps+Shift → lowercase
             auto d = dead.find(k);
             if (d != dead.end() && i + 1 < keys.size()) {
                 auto n = toChar.find(keys[i + 1]);
                 if (n != toChar.end() && IsCharAlphaW(n->second)) {
-                    wchar_t l = n->second; if (keys[i + 1].caps) l = keys[i + 1].shift ? towlower(l) : towupper(l);
+                    wchar_t l = n->second; if (keys[i + 1].caps) l = otherCase(l, !keys[i + 1].shift);
                     s += normalize(wstring(1, l) + d->second, NormalizationC); i++; continue;
                 }
             }
@@ -432,8 +434,7 @@ static std::atomic<HWND> ourSelection{nullptr};
 // does this key put something into the text (and so over a selection)? Ctrl+C, arrows, Shift itself don't
 static bool typesOver(WORD vk) { return isLetterVk(BYTE(vk)) || vk == VK_SPACE || vk == VK_RETURN || vk == VK_TAB || (vk >= VK_NUMPAD0 && vk <= VK_DIVIDE); }
 static bool isCommandKey(WORD vk) { return vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL || vk == VK_MENU || vk == VK_LMENU || vk == VK_RMENU || vk == VK_LWIN || vk == VK_RWIN; }
-// Caps Lock as the main thread sees it (WM_CAPS): in the hook's thread GetKeyState lags behind, and a word typed with Caps Lock
-// on came out in small letters
+// Caps Lock as the main thread sees it (WM_CAPS), the same for the word's keys and for typing it back (typeKeysIn)
 static std::atomic<bool> capsOn{false};
 
 static Key readKey(const KBDLLHOOKSTRUCT* k) {
