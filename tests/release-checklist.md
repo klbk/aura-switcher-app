@@ -27,7 +27,7 @@ Layouts en + uk + ru. Windows: Notepad (Win11), Chrome, Edge, Word, VS Code. Mac
 | 11 | nothing selected + ⇧⇧ | only the layout changes |
 | 12 | password field: a word + ⇧⇧ | the word is untouched |
 | 13 | terminal with a running command + ⇧⇧ | the command goes on, only the layout changes |
-| 14 | NumLock on, then Caps Lock on: 4 | the same result |
+| 14 | NumLock on, then Caps Lock on, then off again: 4 and 1 | the same result, the case as expected |
 | 15 | sleep/wake, lock/unlock, then 1 | works |
 
 ## The release files

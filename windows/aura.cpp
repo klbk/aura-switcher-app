@@ -552,7 +552,7 @@ static DWORD WINAPI hookThread(LPVOID) {
 // so the converted text was not selected again
 static void sendKey(WORD vk, bool shift = false) {
     vector<INPUT> in;
-    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = (up ? KEYEVENTF_KEYUP : 0) | (v == VK_LEFT ? KEYEVENTF_EXTENDEDKEY : 0); i.ki.dwExtraInfo = kMagic; in.push_back(i); };
+    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = (up ? KEYEVENTF_KEYUP : 0) | (v == VK_LEFT || v == VK_RIGHT ? KEYEVENTF_EXTENDEDKEY : 0); i.ki.dwExtraInfo = kMagic; in.push_back(i); };
     if (shift) add(VK_SHIFT, false);
     add(vk, false); add(vk, true);
     if (shift) add(VK_SHIFT, true);
@@ -571,8 +571,32 @@ static void pauseMs(int ms) {
 }
 // the keys the hook kept back during a replacement go to the app now, in the order pressed (and the ones pressed
 // meanwhile queue up behind them), at a person's pace; the hook sees them as the user's own keys (kReplay)
+// AURA left its converted text selected (convertSelection): a letter held back meanwhile would replace it («аня» instead of the
+// whole phrase), so the selection is dropped, the caret at its end, before the first key that types
+static bool reselected = false;   // main thread
+// does this key put something into the text (and so over a selection)? Ctrl+C, arrows, Shift itself don't
+static bool typesOver(WORD vk) { return isLetterVk(BYTE(vk)) || vk == VK_SPACE || vk == VK_RETURN || vk == VK_TAB || (vk >= VK_NUMPAD0 && vk <= VK_DIVIDE); }
+static bool isCommandKey(WORD vk) { return vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL || vk == VK_MENU || vk == VK_LMENU || vk == VK_RMENU || vk == VK_LWIN || vk == VK_RWIN; }
+static bool heldTyping() {   // is there such a key among the ones held back so far?
+    std::lock_guard<std::mutex> g(heldMx);
+    std::set<WORD> cmd;
+    for (auto& h : held) {
+        if (isCommandKey(h.vk)) { if (h.up) cmd.erase(h.vk); else cmd.insert(h.vk); }
+        else if (!h.up && cmd.empty() && typesOver(h.vk)) return true;
+    }
+    return false;
+}
+static void dropSelection() {   // → without Shift: with it down the arrow would only shrink the selection
+    vector<WORD> down;
+    for (WORD v : {VK_LSHIFT, VK_RSHIFT}) if (GetAsyncKeyState(v) & 0x8000) down.push_back(v);
+    auto shift = [&](bool up) { for (WORD v : down) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = up ? KEYEVENTF_KEYUP : 0; i.ki.dwExtraInfo = kMagic; injectInput(&i, 1); } };
+    shift(true); sendKey(VK_RIGHT); shift(false);
+    pauseMs(10);
+}
 static void releaseKeys() {
+    bool drop = reselected; reselected = false;
     if (!holdingKeys.load()) return;
+    std::set<WORD> cmd;   // Ctrl, Alt, Win down among the keys sent on
     for (;;) {
         HeldKey h;
         {
@@ -580,6 +604,8 @@ static void releaseKeys() {
             if (held.empty()) { holdingKeys = false; return; }
             h = held.front(); held.pop_front();
         }
+        if (isCommandKey(h.vk)) { if (h.up) cmd.erase(h.vk); else cmd.insert(h.vk); }
+        else if (drop && !h.up && cmd.empty() && typesOver(h.vk)) { dropSelection(); drop = false; }
         INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = h.vk; i.ki.wScan = h.scan; i.ki.dwExtraInfo = kReplay;
         i.ki.dwFlags = (h.up ? KEYEVENTF_KEYUP : 0) | ((h.flags & LLKHF_EXTENDED) ? KEYEVENTF_EXTENDEDKEY : 0);
         injectInput(&i, 1);
@@ -604,15 +630,28 @@ static void typeText(const wstring& s) {
     }
 }
 
+static SHORT capsKey(wchar_t c, HKL hkl) {   // like VkKeyScanEx, but for Caps Lock on; -1 = no such key
+    SHORT v = VkKeyScanExW(c, hkl);
+    if (v == -1 || (HIBYTE(v) & ~1)) return -1;
+    BYTE vk = LOBYTE(v);
+    UINT sc = MapVirtualKeyExW(vk, MAPVK_VK_TO_VSC, hkl);
+    for (int sh : {HIBYTE(v) & 1, (HIBYTE(v) & 1) ^ 1}) {
+        BYTE state[256] = {}; state[VK_CAPITAL] = 1; if (sh) state[VK_SHIFT] = 0x80;
+        wchar_t buf[4] = {};
+        if (ToUnicodeEx(vk, sc, state, buf, 4, 4 /* don't change kbd state */, hkl) == 1 && buf[0] == c) return SHORT(vk | (sh << 8));
+    }
+    return -1;
+}
+
 // Replace the word with `s` in layout `l`: switch the window to `l` first and wait until it has it, then type `s`
 // with that layout's real keys, like a person. Win11 Notepad (TSF) sometimes blanks or drops VK_PACKET characters
-// right after Backspaces whatever the pause; real keys it takes in order. Characters the layout lacks (or with
-// Caps Lock on) still go as VK_PACKET.
+// right after Backspaces whatever the pause; real keys it takes in order. Characters the layout lacks still go
+// as VK_PACKET. With Caps Lock on: the key that types the character then, usually with Shift the other way round.
 static void typeKeysIn(const wstring& s, HKL hkl) {
     bool caps = GetKeyState(VK_CAPITAL) & 1;
     for (size_t at = 0; at < s.size(); at++) {
         wchar_t c = s[at];
-        SHORT v = caps ? -1 : VkKeyScanExW(c, hkl);
+        SHORT v = caps ? capsKey(c, hkl) : VkKeyScanExW(c, hkl);
         if (v == -1 || (HIBYTE(v) & ~1)) { typeText(wstring(1, c)); continue; }  // not there, or needs Ctrl/Alt
         WORD vk = LOBYTE(v); bool shift = HIBYTE(v) & 1;
         INPUT in[4] = {}; int n = 0;
@@ -1276,7 +1315,21 @@ static void typeWordsIn(const wstring& s, int dst) {
     }
     if (cur != dst) go(dst);
 }
-static void convertSelection(wstring text) {
+// Selects the text just put in again, so that double ⇧ can go on with it: ⇧← moves by character, not wchar_t. A long text in
+// portions under one Shift: one by one 545 characters took 3–5 s
+static void reselect(const wstring& s) {
+    size_t n = 0; for (wchar_t c : s) if (!IS_LOW_SURROGATE(c)) n++;
+    if (n > 2000) return;
+    if (n <= kTypeLimit) { for (size_t i = 0; i < n; i++) { sendKey(VK_LEFT, true); pauseMs(2); } }
+    else {
+        auto shift = [](bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = VK_SHIFT; i.ki.dwFlags = up ? KEYEVENTF_KEYUP : 0; i.ki.dwExtraInfo = kMagic; injectInput(&i, 1); };
+        shift(false); pauseMs(12);
+        for (size_t i = 0; i < n; i++) { sendKey(VK_LEFT); if (i % 10 == 9) pauseMs(8); }
+        pauseMs(12); shift(true);
+    }
+    reselected = true;
+}
+static void convertSelection(wstring text, bool paste = false) {
     if (layouts.empty()) return;
     // clipboard line breaks are \r\n; typed as two characters they become two line breaks
     for (size_t i; (i = text.find(L"\r\n")) != wstring::npos;) text.erase(i, 1);
@@ -1312,10 +1365,10 @@ static void convertSelection(wstring text) {
     selectLayout(layouts[dst]);
     bool switched = false;
     for (int i = 0; i < 40 && !(switched = GetKeyboardLayout(GetWindowThreadProcessId(focusWindow(), nullptr)) == layouts[dst].hkl); i++) pauseMs(5);
-    if (needsPaste(out) && pasteText(out)) {}
+    if ((paste || needsPaste(out)) && pasteText(out)) {}
     else if (switched) typeWordsIn(out, dst); else typeText(out);
     pauseMs(25);
-    if (out.size() <= 2000) for (wchar_t c : out) if (!IS_LOW_SURROGATE(c)) { sendKey(VK_LEFT, true); pauseMs(2); }  // reselect: ⇧← moves by character, not wchar_t
+    if (!heldTyping()) reselect(out);   // the user already types on: the caret stays after the text
     lastSelOut = restored ? L"" : out; lastSelLang = dst;
 }
 
@@ -1349,6 +1402,13 @@ static void playSound(const vector<BYTE>& s) {
 }
 
 static bool focusIsPassword();
+// VS Code and the editors made from it: the field that has the focus there is a small hidden one that doesn't know what is
+// selected in the text, so UI Automation says «nothing»; and a typed bracket or quote gets a pair by itself
+static bool isCodeEditor(wstring exe) {
+    for (auto& c : exe) c = towlower(c);
+    for (auto e : {L"code.exe", L"code - insiders.exe", L"vscodium.exe", L"cursor.exe", L"windsurf.exe"}) if (exe == e) return true;
+    return false;
+}
 // Is anything selected in the focused field? UI Automation answers in a few ms where Ctrl+C waits up to 0.4 s for
 // nothing. 0 = nothing selected (a caret only), 1 = a selection, -1 = the field can't tell (copy and see)
 static int uiaSelectionState() {
@@ -1425,9 +1485,10 @@ static void onDoubleShift(Snapshot* s) {
     // so what they type right after the double tap lands in the new layout, not scattered over the old and the new
     holdKeys();
     if (fgIsConsole()) { cycleLayout(); return; }  // Ctrl+C there would interrupt the running command
-    if (uiaSelectionState() == 0) { cycleLayout(); return; }  // nothing selected: no need to wait for a copy that won't come
+    bool editor = isCodeEditor(fgExe());   // there: copy and see (with nothing selected it copies the line: isCopiedLine)
+    if (!editor && uiaSelectionState() == 0) { cycleLayout(); return; }  // nothing selected: no need to wait for a copy that won't come
     wstring sel;
-    if (copySelection(sel) && !isCopiedLine(sel)) convertSelection(sel); else cycleLayout();
+    if (copySelection(sel) && !isCopiedLine(sel)) convertSelection(sel, editor); else cycleLayout();
 }
 
 // one-letter words: a single letter before a fixed word is fixed too («z буду» → «я буду»),

@@ -95,8 +95,10 @@ struct App {
     static void key(WORD vk, WORD scan, DWORD flags) {
         if (flags & KEYEVENTF_KEYUP) return;
         if (flags & KEYEVENTF_UNICODE) text += wchar_t(scan);
+        else if (vk == VK_RIGHT) selected = 0;
+        else if (vk == VK_LEFT) selected++;   // (only ⇧← is ever sent)
         else if (vk == VK_BACK) { if (!text.empty()) text.pop_back(); }
-        else if (vk >= 'A' && vk <= 'Z') text += wchar_t(vk - 'A' + 'a');
+        else if (vk >= 'A' && vk <= 'Z') { text.resize(text.size() - std::min(selected, text.size())); selected = 0; text += wchar_t(vk - 'A' + 'a'); }
     }
     static bool hookPasses(WORD vk, bool up, ULONG_PTR extra) {
         KBDLLHOOKSTRUCT k{}; k.vkCode = vk; k.scanCode = MapVirtualKeyW(vk, MAPVK_VK_TO_VSC); k.dwExtraInfo = extra;
@@ -116,7 +118,7 @@ struct App {
         if (calls == 3) userTypes(L'n');    // during the Backspaces
         if (calls == 10) userTypes(L's');   // during the new text
     }
-    static inline wstring text; static inline int calls = 0;
+    static inline wstring text; static inline int calls = 0; static inline size_t selected = 0;   // characters selected at the end
 };
 
 // Tray icon: draws the tile at the sizes Windows asks for (16 px at 100% … 48 px at 300%), writes contact sheets
@@ -503,6 +505,40 @@ int wmain(int argc, wchar_t** argv) {
         resetState(); forcedLayout = savedForced;
         layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
     }
+
+    // typing on right after double ⇧ on a selection: the converted text, selected again, must not be replaced by the letters held
+    // back meanwhile. A shortcut (Ctrl+C) keeps the selection. Both lengths: one by one and in portions
+    for (size_t len : {size_t(12), size_t(300)}) for (bool early : {true, false}) {
+        const wstring t(len, L'a');
+        resetState(); held.clear(); holdKeys(); App::text = t; App::calls = 100; App::selected = 0; testSink = App::sink;
+        if (early) App::userTypes(L'n');
+        if (heldTyping() != early) { mustFail++; printf("MUST FAIL: heldTyping, early %d\n", early); }
+        reselect(t);   // (convertSelection skips it when early; here also the case «pressed while reselecting»)
+        if (App::selected != len) { mustFail++; printf("MUST FAIL: reselected %d of %d\n", int(App::selected), int(len)); }
+        if (!early) App::userTypes(L'n');
+        App::userTypes(L's');
+        releaseKeys();
+        if (App::text != t + L"ns" || reselected) { mustFail++; printf("MUST FAIL: typing after a converted selection of %d -> %d characters left\n", int(len), int(App::text.size())); }
+        holdKeys(); App::text = t; App::selected = 0; reselect(t);
+        App::hookPasses(VK_LCONTROL, false, 0); App::hookPasses('C', false, 0);
+        if (heldTyping()) { mustFail++; printf("MUST FAIL: Ctrl+C counts as typing\n"); }
+        testSink = [](const INPUT* in, UINT n) { for (UINT i = 0; i < n; i++) if (in[i].ki.wVk == VK_RIGHT) App::selected = 0; };
+        releaseKeys(); testSink = nullptr;
+        if (App::selected != len) { mustFail++; printf("MUST FAIL: Ctrl+C right after double shift lost the selection\n"); }
+        resetState(); App::selected = 0;
+    }
+    // Caps Lock on: real keys, with Shift the other way round for letters and as usual for digits and signs
+    for (auto& l : layouts) for (auto& kv : l.toChar) {
+        SHORT v = capsKey(kv.second, l.hkl); if (v == -1) continue;
+        BYTE state[256] = {}; state[VK_CAPITAL] = 1; if (HIBYTE(v)) state[VK_SHIFT] = 0x80;
+        wchar_t b[4] = {}; ToUnicodeEx(LOBYTE(v), MapVirtualKeyExW(LOBYTE(v), MAPVK_VK_TO_VSC, l.hkl), state, b, 4, 4, l.hkl);
+        if (b[0] != kv.second) { mustFail++; printf("MUST FAIL: Caps Lock key for %s\n", utf8(wstring(1, kv.second)).c_str()); }
+    }
+    for (auto& l : layouts) for (wchar_t c : wstring(PRIMARYLANGID(LOWORD((UINT_PTR)l.hkl)) == LANG_ENGLISH ? L"aZ1!" : L"аЯ1!")) {
+        SHORT v = capsKey(c, l.hkl), plain = VkKeyScanExW(c, l.hkl);
+        if (v == -1 || (IsCharAlphaW(c) ? HIBYTE(v) == HIBYTE(plain) : v != plain)) { mustFail++; printf("MUST FAIL: Caps Lock, %s\n", utf8(wstring(1, c)).c_str()); }
+    }
+    if (!isCodeEditor(L"Code.exe") || isCodeEditor(L"chrome.exe")) { mustFail++; printf("MUST FAIL: isCodeEditor\n"); }
 
     // the first word after a manual layout change stays as typed, only with the option on (off by default). Tests the
     // decision kbHook makes at the word's space (the hook itself needs the live keyboard: not run here)
