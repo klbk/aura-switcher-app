@@ -1097,7 +1097,16 @@ static wstring lastSelOut; static int lastSelLang = 0;
 // the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
 static wstring lastSelFrom; static bool lastSelMixed = false; static int lastSelBefore = 0;
 
-static bool openClipboard() { for (int i = 0; i < 10; i++) { if (OpenClipboard(hwndMain)) return true; Sleep(10); } return false; }
+// Waits like Sleep, but answers messages other windows send meanwhile. After restoreClipboard AURA owns the clipboard, and the
+// next app that copies stops inside EmptyClipboard until AURA handles WM_DESTROYCLIPBOARD: with a plain Sleep the copy came
+// only after AURA gave up, so double ⇧ on a selection worked once and then only switched the layout
+static void sleepAnswering(DWORD ms) {
+    for (ULONGLONG end = GetTickCount64() + ms, now; (now = GetTickCount64()) < end;) {
+        MsgWaitForMultipleObjectsEx(0, nullptr, DWORD(end - now), QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
+        MSG m; PeekMessageW(&m, nullptr, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+    }
+}
+static bool openClipboard() { for (int i = 0; i < 10; i++) { if (OpenClipboard(hwndMain)) return true; sleepAnswering(10); } return false; }
 static bool clipboardText(wstring& out) {
     if (!openClipboard()) return false;
     HANDLE h = GetClipboardData(CF_UNICODETEXT);
@@ -1144,12 +1153,12 @@ static bool copySelection(wstring& sel) {
     for (int i = 0; i < 4; i++) { in[i].type = INPUT_KEYBOARD; in[i].ki.dwExtraInfo = kMagic; }
     in[0].ki.wVk = VK_CONTROL; in[1].ki.wVk = 'C'; in[2].ki.wVk = 'C'; in[2].ki.dwFlags = KEYEVENTF_KEYUP; in[3].ki.wVk = VK_CONTROL; in[3].ki.dwFlags = KEYEVENTF_KEYUP;
     SendInput(4, in, sizeof(INPUT));
-    for (int i = 0; i < 40 && GetClipboardSequenceNumber() == before; i++) Sleep(10);
+    for (int i = 0; i < 40 && GetClipboardSequenceNumber() == before; i++) sleepAnswering(10);
     if (GetClipboardSequenceNumber() == before) {  // slow app: if the copy lands later, still put the clipboard back
         lateClip = std::move(saved); lateClipSeq = before; SetTimer(hwndMain, TIMER_LATE_CLIP, 600, nullptr);
         return false;
     }
-    Sleep(20);
+    sleepAnswering(20);
     bool ok = clipboardText(sel);
     restoreClipboard(saved);
     return ok && !sel.empty();
