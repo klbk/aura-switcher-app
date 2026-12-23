@@ -13,7 +13,7 @@
 - Correction key: menu → "Correction key" (default double ⇧, or Ctrl / Alt / off). Double Ctrl is taken in JetBrains IDEs; with Alt, AURA sends an unassigned key while Alt is held so a lone Alt tap doesn't open the program's menu bar (and Alt alone can no longer be used to reach it). Shift is the safest.
 - No permissions needed. Autostart via registry (`HKCU\…\Run`), settings in `HKCU\Software\AURA`.
 - Word checking uses the built-in Windows spell checker; works for languages installed in Windows (Settings → Time & language → Language).
-- Selected text is read only via Ctrl+C (clipboard is restored).
+- Selected text is read only via Ctrl+C (clipboard is restored). A short converted selection is typed back; one longer than 100 characters or with line breaks is pasted with Ctrl+V, so that Enter never sends a chat message (clipboard restored, nothing left in Win+V history).
 - Can't see keystrokes in apps running as administrator (a Windows restriction).
 - Windows SmartScreen warns about an unknown publisher: "More info" → "Run anyway". Only code signing removes it.
 - How it works: `windows/aura.cpp`, a single C++/Win32 file. The keyboard hook runs on its own thread and only records keystrokes; checking and replacement happen on the main thread, so typing never lags.

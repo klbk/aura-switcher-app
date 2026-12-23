@@ -328,6 +328,19 @@ int wmain(int argc, wchar_t** argv) {
             auto same = [&](UINT f, const void* d, size_t n) { auto* c = find(back, f); return c && c->data.size() >= n && !memcmp(c->data.data(), d, n); };
             if (!same(CF_UNICODETEXT, txt, sizeof txt) || !same(html, rich, sizeof rich) || !find(back, CF_DIB)) { mustFail++; printf("MUST FAIL: clipboard not put back (text/rich/image)\n"); }
         }
+        // a long or many-line converted selection is pasted, not typed (Enter would send a chat message): the app reads our text
+        // on Ctrl+V, line breaks are \r\n, and afterwards the user's clipboard is back
+        if (needsPaste(L"привіт, як справи?") || !needsPaste(L"привіт\nяк") || !needsPaste(wstring(kTypeLimit + 1, L'а'))) { mustFail++; printf("MUST FAIL: needsPaste\n"); }
+        if (!OpenClipboard(hwndMain)) printf("skipped (no clipboard in this session): paste\n");
+        else {
+            EmptyClipboard(); put(CF_UNICODETEXT, txt, sizeof txt); CloseClipboard();
+            static wstring pasted; pasted.clear();
+            testSink = [](const INPUT* in, UINT n) { for (UINT i = 0; i < n; i++) if (in[i].ki.wVk == 'V' && !(in[i].ki.dwFlags & KEYEVENTF_KEYUP)) clipboardText(pasted); };
+            bool ok = pasteText(L"привіт\nдруже");
+            testSink = nullptr;
+            wstring after; clipboardText(after);
+            if (!ok || pasted != L"привіт\r\nдруже" || after != txt) { mustFail++; printf("MUST FAIL: paste gave «%s», clipboard after it «%s»\n", utf8(pasted).c_str(), utf8(after).c_str()); }
+        }
         DestroyWindow(hwndMain); hwndMain = nullptr;
     }
     // update manifest: the published one is signed by us, a changed byte or a short/empty signature is refused; versions compare by number
@@ -469,6 +482,24 @@ int wmain(int argc, wchar_t** argv) {
         if (word.size() != 2) { mustFail++; printf("MUST FAIL: the keys held back didn't reach the hook again (word has %d keys, expected 2)\n", int(word.size())); }
         if (holdingKeys.load() || !held.empty()) { mustFail++; printf("MUST FAIL: the hold is not released after the replacement\n"); }
         if (!App::hookPasses('X', false, 0) || !App::hookPasses('X', true, 0)) { mustFail++; printf("MUST FAIL: a key typed after the replacement is still held back\n"); }
+        resetState(); forcedLayout = savedForced;
+        layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
+    }
+
+    // double ⇧ right after a fix that added a letter («vzcj » → «мʼясо »): all of it is erased, nothing of it stays before the word
+    {
+        HKL savedForced = forcedLayout;
+        layouts = {layout(US), layout(L"00000422")}; reliable.clear(); forcedLayout = layouts[1].hkl;
+        vector<Key> k; keysFor(L"мясо", layouts[1], k);
+        for (bool added : {true, false}) {
+            resetState(); holdingKeys = false; held.clear();
+            App::text = added ? L"a м\u02bcясо " : L"a мясо "; App::calls = 100;   // 100: no user keys in between
+            onScreenSeq = added ? seq.load() : ~0u; onScreenLen = 5;
+            testSink = App::sink;
+            Snapshot s{k, 1, seq.load(), {}}; onDoubleShift(&s); releaseKeys();
+            testSink = nullptr;
+            if (App::text != L"a vzcj ") { mustFail++; printf("MUST FAIL: double shift after %s -> «%s», expected «a vzcj »\n", added ? "an added apostrophe" : "a plain word", utf8(App::text).c_str()); }
+        }
         resetState(); forcedLayout = savedForced;
         layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
     }

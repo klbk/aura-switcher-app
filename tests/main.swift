@@ -217,6 +217,12 @@ do {
                                    ("Pfdnhf ьууештп d jabct", "Завтра meeting в офисе", "ru"), ("ghbdsn рщц фку нщг", "привіт how are you", "en"),
                                    ("Ghbdtn, Ощрт!", "Привет, John!", "en"), ("Ьн туеищщл ghjgfd", "My netbook пропав", "uk"),
                                    ("Привіт ыщккн, ghbdsn", "Привіт sorry? привіт", "uk"),
+                                   // addresses, file names, versions, code and signs stay; several lines and tabs stay where they are
+                                   ("Надішли мені ашду README.md на anna@example.com", "Надішли мені file README.md на anna@example.com", "en"),
+                                   ("Привіт, дивись https://example.com/docs і ghbdsn", "Привіт, дивись https://example.com/docs і привіт", "uk"),
+                                   ("Kevin сказав: \"ghbdsn\"", "Kevin сказав: \"привіт\"", "uk"), ("2+2=4 ghbdsn привіт…", "2+2=4 привіт привіт…", "uk"),
+                                   ("привіт\nghbdsn\thello", "привіт\nпривіт\thello", "uk"), ("ПРИВІТ GHBDSN HELLO", "ПРИВІТ ПРИВІТ HELLO", "uk"),
+                                   ("😀 ghbdsn привіт 😀", "😀 привіт привіт 😀", "uk"), ("a b c а б в", nil, ""),
                                    ("ghbdsn xfc", nil, ""), ("Hello мир", nil, ""), ("Ьууештп цшер", nil, "")] as [(String, String?, String)] {
         // these need Ukrainian words (зранку, Київ, пропав) from the system spell checker; the language model alone doesn't have them
         if !engine.dictionaryWorks("uk"), ["Dxjhf Лумшт ghb][fd phfyre", "Pfdnhf Тарас ghb]lt d Rb]d", "Ьн туеищщл ghjgfd"].contains(text) {
@@ -348,7 +354,21 @@ uk: do {
         let l = engine.autoFix(k)
         if l?.lang != "uk" || engine.ukSpelled(l!.text(k), "uk") != "м" + ap + "ясо" { mustFail += 1; print("MUST FAIL: «vzcj» → \(l?.lang ?? "unchanged"), expected uk мʼясо") }
     }
-    engine.ukOverride = (false, false)
+    // double ⇧ right after such a fix: all the letters on screen are erased, the added ʼ too («мʼясо » → «vzcj »); pressing again
+    // comes back. A text field that takes AURA's replacements instead of the real one; the system's layout is not touched
+    for (typedIn, want) in [("en", ["мʼясо ", "vzcj ", "мясо "]), ("uk", ["мʼясо ", "vzcj ", "мясо "])] {
+        guard let src = engine.layout(typedIn), let k = keys("мясо", in: u, typedIn: src) else { continue }
+        var field = "a " + src.text(k) + " ", steps: [String] = []
+        engine.testSink = { n, t in field = String(field.dropLast(n)) + t }
+        forcedLang = typedIn; engine.reset(); engine.lastWord = k; engine.trailing = 1
+        if let t = engine.ukFix(k) { engine.applyFix(src, k, before: [], trailing: 1, replacement: t) }
+        else if let l = engine.autoFix(k) { engine.applyFix(l, k, before: [], trailing: 1) }
+        steps.append(field)
+        for _ in 0..<2 { engine.cycleWord(k, trailing: 1); steps.append(field) }
+        engine.testSink = nil; engine.reset(); engine.ownLang = nil
+        if steps != want.map({ "a " + $0 }) { mustFail += 1; print("MUST FAIL: double ⇧ after the added apostrophe (typed in \(typedIn)): \(steps)") }
+    }
+    engine.ukOverride = (false, false); forcedLang = "en"
     if let k = keys("мясо", in: u, typedIn: engine.layouts[0]), engine.autoFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, «vzcj» changed") }
     engine.layouts = saved; forcedLang = "uk"
     if let k = keys("мясо", in: u, typedIn: u), engine.ukFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, word changed") }

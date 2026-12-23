@@ -395,6 +395,9 @@ static bool takeSkipNextWord() { if (!skipNextWord) return false; skipNextWord =
 static ULONGLONG shiftDownAt = 0, lastShiftTap = 0; static bool sawOther = false, shiftHeld = false;
 
 struct Snapshot { vector<Key> keys; int trailing; unsigned seq; vector<Key> before; };
+// How many characters AURA itself left on screen for the word finished at this key counter (Snapshot::seq). Not always what the
+// keys type: the Ukrainian spelling options add a letter («мясо» → «мʼясо») — double ⇧ must erase exactly that many
+static unsigned onScreenSeq = ~0u; static int onScreenLen = 0;
 static wstring offerWord;  // the last double-⇧ result, the menu offers it for «My words»; memory only
 
 // the user went back into the text (Backspace over a space, arrows, a Ctrl/Alt/Win combo in the middle of a word):
@@ -1134,15 +1137,17 @@ static vector<ClipFormat> saveClipboard() {
     CloseClipboard();
     return r;
 }
-static void restoreClipboard(const vector<ClipFormat>& saved) {
-    if (!openClipboard()) return;
+static bool restoreClipboard(const vector<ClipFormat>& saved) {
+    if (!openClipboard()) return false;
     EmptyClipboard();
+    bool all = true;
     for (auto& c : saved) {
-        HGLOBAL g = GlobalAlloc(GMEM_MOVEABLE, c.data.size()); if (!g) continue;
+        HGLOBAL g = GlobalAlloc(GMEM_MOVEABLE, c.data.size()); if (!g) { all = false; continue; }
         memcpy(GlobalLock(g), c.data.data(), c.data.size()); GlobalUnlock(g);
-        if (!SetClipboardData(c.fmt, g)) GlobalFree(g);
+        if (!SetClipboardData(c.fmt, g)) { GlobalFree(g); all = false; }
     }
     CloseClipboard();
+    return all;
 }
 enum { TIMER_TRAY = 1, TIMER_LATE_CLIP = 2 };
 static vector<ClipFormat> lateClip; static DWORD lateClipSeq = 0;  // copy that may still land after we gave up
@@ -1163,6 +1168,30 @@ static bool copySelection(wstring& sel) {
     bool ok = clipboardText(sel);
     restoreClipboard(saved);
     return ok && !sel.empty();
+}
+
+// A converted selection goes in with Ctrl+V when typing it is a bad idea: a typed line break is Enter, which sends the message
+// in a chat, and a long text would take many seconds with the user's keys held back (holdKeys). The user's clipboard is put
+// back after the app has read ours; the three formats keep our text out of the clipboard history (Win+V) and the cloud.
+// False = the clipboard didn't take the text, nothing was pasted
+static const size_t kTypeLimit = 100;
+static bool needsPaste(const wstring& s) { return s.size() > kTypeLimit || s.find(L'\n') != wstring::npos; }
+static bool pasteText(const wstring& s) {
+    wstring t; for (wchar_t c : s) { if (c == L'\n') t += L'\r'; t += c; }
+    auto bytes = [](const void* p, size_t n) { return vector<BYTE>((const BYTE*)p, (const BYTE*)p + n); };
+    const DWORD no = 0;
+    vector<ClipFormat> ours = {{CF_UNICODETEXT, bytes(t.c_str(), (t.size() + 1) * sizeof(wchar_t))}};
+    for (auto name : {L"ExcludeClipboardContentFromMonitorProcessing", L"CanIncludeInClipboardHistory", L"CanUploadToCloudClipboard"})
+        if (UINT f = RegisterClipboardFormatW(name)) ours.push_back({f, bytes(&no, sizeof no)});
+    vector<ClipFormat> saved = saveClipboard();
+    if (!restoreClipboard(ours)) { restoreClipboard(saved); return false; }
+    INPUT in[4] = {};
+    for (auto& i : in) { i.type = INPUT_KEYBOARD; i.ki.dwExtraInfo = kMagic; }
+    in[0].ki.wVk = in[3].ki.wVk = VK_CONTROL; in[1].ki.wVk = in[2].ki.wVk = 'V'; in[2].ki.dwFlags = in[3].ki.dwFlags = KEYEVENTF_KEYUP;
+    injectInput(in, 4);
+    sleepAnswering(400);   // a slow app must not find the user's old clipboard there
+    restoreClipboard(saved);
+    return true;
 }
 
 // VS Code, JetBrains IDEs and others copy the whole current line when nothing is selected —
@@ -1232,6 +1261,13 @@ static void typeWordsIn(const wstring& s, int dst) {
         wstring w = s.substr(at, end - at);
         int need = types(cur, w) ? cur : types(dst, w) ? dst : -1;
         for (int i = 0; need < 0 && i < int(layouts.size()); i++) if (types(i, w)) need = i;
+        // a sign no layout has («привіт…», “sorry”): the layout with the most of the word's characters, only the sign goes as VK_PACKET
+        if (need < 0) {
+            int best = 0;
+            auto count = [&](int i) { int n = 0; for (wchar_t c : w) if (types(i, wstring(1, c))) n++; return n; };
+            for (int i : {cur, dst}) if (count(i) > best) { best = count(i); need = i; }
+            for (int i = 0; i < int(layouts.size()); i++) if (count(i) > best) { best = count(i); need = i; }
+        }
         if (need >= 0 && need != cur) { go(need); cur = need; }
         while (end < s.size() && iswspace(s[end])) end++;
         typeKeysIn(s.substr(at, end - at), layouts[cur].hkl);
@@ -1276,9 +1312,10 @@ static void convertSelection(wstring text) {
     selectLayout(layouts[dst]);
     bool switched = false;
     for (int i = 0; i < 40 && !(switched = GetKeyboardLayout(GetWindowThreadProcessId(focusWindow(), nullptr)) == layouts[dst].hkl); i++) pauseMs(5);
-    if (switched) typeWordsIn(out, dst); else typeText(out);
+    if (needsPaste(out) && pasteText(out)) {}
+    else if (switched) typeWordsIn(out, dst); else typeText(out);
     pauseMs(25);
-    for (wchar_t c : out) if (!IS_LOW_SURROGATE(c)) { sendKey(VK_LEFT, true); pauseMs(2); }  // reselect: ⇧← moves by character, not wchar_t
+    if (out.size() <= 2000) for (wchar_t c : out) if (!IS_LOW_SURROGATE(c)) { sendKey(VK_LEFT, true); pauseMs(2); }  // reselect: ⇧← moves by character, not wchar_t
     lastSelOut = restored ? L"" : out; lastSelLang = dst;
 }
 
@@ -1379,7 +1416,9 @@ static void onDoubleShift(Snapshot* s) {
         while (!core.empty() && !IsCharAlphaW(core.back())) core.pop_back();
         while (!core.empty() && !IsCharAlphaW(core.front())) core.erase(0, 1);
         offerWord = core.size() >= 2 && core.find(L' ') == wstring::npos ? lower(core) : L"";
-        replaceIn(int(cur.text(s->keys).size()) + s->trailing, textKeepingEdges(s->keys, orig, n, lead, tail) + wstring(s->trailing, L' '), n);
+        int shown = s->seq == onScreenSeq ? onScreenLen : int(cur.text(s->keys).size());
+        onScreenSeq = ~0u;
+        replaceIn(shown + s->trailing, textKeepingEdges(s->keys, orig, n, lead, tail) + wstring(s->trailing, L' '), n);
         return;
     }
     // no word: from here to the end the user's keys wait (the copy below takes up to 0.4 s, the layout change a bit more),
@@ -1489,6 +1528,7 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     if (fixBefore) replaceIn(int(bTyped.size()) + shown + 1 + trailing, b + L" " + out + sp, layouts[j]);
     else if (out != cur.text(s->keys)) replaceIn(shown + trailing, out + sp, layouts[j]);
     else selectLayout(layouts[j]);
+    onScreenSeq = s->seq; onScreenLen = int(out.size());
     playSound(sndAuto);
 }
 
@@ -1549,6 +1589,7 @@ static bool ukApply(Snapshot* s, int trailing, bool hold) {
     if (focusIsPassword()) return true;
     recentLang = cur.locale; recentAt = GetTickCount64();
     replaceIn(int(typed.size()) + trailing, out + wstring(trailing, L' '), cur, true);
+    onScreenSeq = s->seq; onScreenLen = int(out.size());
     playSound(sndAuto);
     return true;
 }

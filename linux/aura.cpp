@@ -1760,6 +1760,10 @@ static void playSound(int which) {
 
 // MARK: - Actions (main thread)
 
+// How many characters AURA itself left on screen for the word finished at this key counter (as onScreenSeq in windows/aura.cpp):
+// the Ukrainian spelling options add a letter («мясо» → «мʼясо»), and double ⇧ must erase exactly that many
+static unsigned onScreenSeq = ~0u; static int onScreenLen = 0;
+
 static void onDoubleShift(Snapshot* s) {
     if (layouts.empty()) return;
     playSound(SND_SHIFT);
@@ -1775,7 +1779,9 @@ static void onDoubleShift(Snapshot* s) {
         lastSeq = s->seq; lastIdx = nIdx;
         vector<Key> keys = s->keys; for (int i = 0; i < s->trailing; i++) keys.push_back({KEY_SPACE, false});
         // not replaced: the word on screen is still in its old layout, the next double ⇧ starts afresh
-        if (!replaceIn(int(layouts[curIdx].text(s->keys).size()) + s->trailing, keys, layouts[nIdx], s->seq)) { lastSeq = ~0u; lastIdx = -1; }
+        int shown = s->seq == onScreenSeq ? onScreenLen : int(layouts[curIdx].text(s->keys).size());
+        if (replaceIn(shown + s->trailing, keys, layouts[nIdx], s->seq)) onScreenSeq = ~0u;
+        else { lastSeq = ~0u; lastIdx = -1; }
         updateTray();
         return;
     }
@@ -1827,9 +1833,11 @@ static void applyFix(int j, Snapshot* s, int trailing) {
     if (ukOk) keys.insert(keys.end(), ukKeys.begin(), ukKeys.end());
     else keys.insert(keys.end(), s->keys.begin(), s->keys.end());
     for (int i = 0; i < trailing; i++) keys.push_back({KEY_SPACE, false});
-    if (fixBefore) replaceIn(int(bTyped.size()) + shown + 1 + trailing, keys, layouts[j], s->seq);
-    else if (out != cur.text(s->keys)) replaceIn(shown + trailing, keys, layouts[j], s->seq);
+    bool done = true;
+    if (fixBefore) done = replaceIn(int(bTyped.size()) + shown + 1 + trailing, keys, layouts[j], s->seq);
+    else if (out != cur.text(s->keys)) done = replaceIn(shown + trailing, keys, layouts[j], s->seq);
     else selectLayout(layouts[j]);
+    if (done) { onScreenSeq = s->seq; onScreenLen = int(out.size()); }
     playSound(SND_AUTO);
     updateTray();
 }
@@ -1849,7 +1857,7 @@ static bool ukApply(Snapshot* s, int trailing) {
     if (seq.load() != s->seq || modsHeld) return true;   // user kept typing meanwhile — skip
     recentLang = cur.locale; recentAt = nowMs();
     logf("uk spelling: %d keys", int(s->keys.size()));
-    replaceIn(int(typed.size()) + trailing, keys, cur, s->seq);
+    if (replaceIn(int(typed.size()) + trailing, keys, cur, s->seq)) { onScreenSeq = s->seq; onScreenLen = int(out.size()); }
     playSound(SND_AUTO);
     updateTray();
     return true;

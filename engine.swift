@@ -358,7 +358,7 @@ final class Engine {
 
     var active: Bool { settings.enabled && !frontIsGame && !settings.excluded.contains(frontBundle) }
 
-    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; handsOff = false }
+    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; onScreen = nil; handsOff = false }
     /// the user went back into the text (Backspace over a space, arrows) or switched the layout in the middle of a
     /// word: until the next space AURA neither checks nor converts what is typed — it's the user's own word
     var handsOff = false
@@ -395,7 +395,13 @@ final class Engine {
     func index(_ lang: String?) -> Int { layouts.firstIndex { $0.lang == lang } ?? 0 }
     /// the layout AURA selected itself, until the user switches to another one (see handleKey)
     var ownLang: String?
-    func select(_ l: Layout) { ownLang = l.lang; TISSelectInputSource(l.source) }
+    func select(_ l: Layout) {
+        ownLang = l.lang
+        if testSink != nil { forcedLang = l.lang; return }
+        TISSelectInputSource(l.source)
+    }
+    /// tests: takes the replacements (characters to erase, new text) instead of the system; the layout is not switched either
+    var testSink: ((Int, String) -> Void)?
 
     /// the first word finished after a manual layout change (double ⇧, or the user's own layout switch) is not checked
     /// when the option is on. noteManualSwitch sets it; the space that ends the next word uses it up (handleKey)
@@ -544,7 +550,7 @@ final class Engine {
             if codes.contains(code) { typedCount += 1 } else { typedCount = 0; typedUnknown = false }  // Return, Tab…: the field starts over
             if handsOff { if codes.contains(code) { word.append(key(e, code)) } else { reset() }; return }  // Return, Tab…: over
             if codes.contains(code) {
-                if word.isEmpty { before = (1...2).contains(lastWord.count) && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil
+                if word.isEmpty { before = (1...2).contains(lastWord.count) && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil; onScreen = nil
                                   wordStartLang = ownLang ?? currentLang() }
                 if trailing > 0 || !lastWord.isEmpty { lastWord = []; trailing = 0 }
                 word.append(key(e, code))
@@ -727,7 +733,7 @@ final class Engine {
         // shown when its start is there; a prompt that doesn't echo shows none of it. In any layout: the letters the
         // key events carry may be another layout's than the app typed (in Terminal 24 of 300 fixes were skipped).
         // Case-insensitive: editors capitalize the first word
-        if let seen = textBeforeCaret((typed ?? out).utf16.count + sp.utf16.count + 8)?.lowercased(),
+        if testSink == nil, let seen = textBeforeCaret((typed ?? out).utf16.count + sp.utf16.count + 8)?.lowercased(),
            !layouts.contains(where: { seen.contains(String($0.text(keys).prefix(2)).lowercased()) }) {
             auraLog.notice("skip: not on screen (password?) (\(keys.count) letters)"); return
         }
@@ -735,6 +741,7 @@ final class Engine {
         if replacement == nil { select(fix) }
         if fixBefore { replace(count: bTyped.count + shown + 1 + trailing, with: b + " " + out + sp) }
         else if out != typed { replace(count: shown + trailing, with: out + sp) }
+        onScreen = (keys, out.count)
         auraLog.notice("fixed: \(src?.lang ?? "?", privacy: .public) → \(fix.lang, privacy: .public) (\(keys.count) letters\(trailing == 0 ? ", before Return" : "", privacy: .public))")
         Sounds.play(Sounds.auto)
     }
@@ -976,6 +983,13 @@ final class Engine {
     /// the word the last double ⇧ converted and where it went: pressing again keeps cycling from there
     /// (right after a switch the system may still report the old layout)
     var lastCycled: [Key] = [], lastCycledLang: String? = nil
+    /// how many characters AURA itself left on screen for these keys. Not always what the keys typed: the spelling options add
+    /// a letter («мясо» → «мʼясо»), an accent key and its letter become one character — double ⇧ must erase exactly that many
+    var onScreen: (keys: [Key], count: Int)?
+    func shownCount(_ keys: [Key]) -> Int {
+        if let s = onScreen, s.keys == keys { return s.count }
+        return typedLayout(keys)?.text(keys).count ?? keys.count
+    }
 
     func cycleWord(_ keys: [Key], trailing: Int) {
         // first press: the most likely layout (as auto-correction would pick it), then the next ones in turn
@@ -987,7 +1001,7 @@ final class Engine {
         lastCycled = keys; lastCycledLang = n.lang
         auraLog.notice("double ⇧: word → \(n.lang, privacy: .public)")
         let src = typedLayout(keys)
-        let shown = src?.text(keys).count ?? keys.count
+        let shown = shownCount(keys)
         var edges = (lead: found?.lead ?? 0, tail: found?.tail ?? 0)
         // cycling blindly: a sign that is still a sign in the next layout stays as typed (a quote doesn't become another sign)
         if found == nil, let src {
@@ -1000,6 +1014,7 @@ final class Engine {
         let core = n.text(Array(keys[edges.lead..<(keys.count - edges.tail)])).trimmingCharacters(in: CharacterSet.letters.inverted)
         offerWord = core.count >= 2 && !core.contains(" ") ? core.lowercased() : nil
         replace(count: shown + trailing, with: out + String(repeating: " ", count: trailing))
+        onScreen = (keys, out.count)
     }
 
     /// Where a selection goes: every word of it is typed back into keys in the source layout and asked like a word typed
@@ -1324,6 +1339,7 @@ final class Engine {
     }
 
     func replace(count: Int, with s: String) {
+        if let testSink { testSink(count, s); return }
         if Engine.isInlineCompletion(selectedLength: selectedRangeLength(), typedLetters: count) { postKey(117) }  // Forward Delete drops the completion
         for _ in 0..<count { postKey(51) }
         typeText(s)
