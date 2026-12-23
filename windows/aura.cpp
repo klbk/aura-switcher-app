@@ -545,9 +545,11 @@ static DWORD WINAPI hookThread(LPVOID) {
 
 // MARK: - Synthetic input
 
+// the arrow needs the extended flag: without it it's the numpad's one, and with NumLock on Windows lifts Shift around it,
+// so the converted text was not selected again
 static void sendKey(WORD vk, bool shift = false) {
     vector<INPUT> in;
-    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = up ? KEYEVENTF_KEYUP : 0; i.ki.dwExtraInfo = kMagic; in.push_back(i); };
+    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = (up ? KEYEVENTF_KEYUP : 0) | (v == VK_LEFT ? KEYEVENTF_EXTENDEDKEY : 0); i.ki.dwExtraInfo = kMagic; in.push_back(i); };
     if (shift) add(VK_SHIFT, false);
     add(vk, false); add(vk, true);
     if (shift) add(VK_SHIFT, true);
