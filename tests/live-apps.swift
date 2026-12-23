@@ -2,7 +2,8 @@
 // (retried up to 3 times, a second apart; then it gives up). Usage: live-apps <bundle id> <phase> [pid]
 // With a pid the front app must be exactly that process (a test copy of Chrome or VS Code has the same bundle id as the user's).
 //   phases: empty (double ⇧ on an empty field) · word (type «ghbdsn», double ⇧) · space (type «ghbdsn »)
-//           select (type «ghbdsn», select all, double ⇧) · clear (⌘A, Delete) · tab (Tab) · addr (⌘L, type «ghbdsn», double ⇧, Esc)
+//           select (type «ghbdsn», select all, double ⇧) · clear (⌘A, Delete) · tab (Tab) · again (double ⇧ on what is there) · all (select all, double ⇧)
+//           apos (Ukrainian layout, the keys of «мясо» and a space) · aposds (the same, then double ⇧) · addr (⌘L, type «ghbdsn», double ⇧, Esc)
 // Prints the layout reached; the text is read by the shell script (AppleScript / the test page's title).
 import Cocoa
 import Carbon
@@ -32,6 +33,9 @@ case "space": ghbdsn.forEach { key($0) }; key(49); spin(1.0)
 case "select": ghbdsn.forEach { key($0) }; spin(0.2); mustBeFront(); key(0, .maskCommand); spin(0.2); dbl()
 case "clear": key(0, .maskCommand); spin(0.1); key(51); spin(0.3)
 case "tab": key(48); spin(0.4)
+case "again": dbl(); spin(0.5)
+case "all": select("ABC"); spin(0.6); mustBeFront(); key(0, .maskCommand); spin(0.3); dbl(); spin(0.7)
+case "apos", "aposds": select("Ukrainian-PC"); spin(0.6); mustBeFront(); [9, 6, 8, 38, 49].forEach { key($0) }; spin(1.0); if phase == "aposds" { mustBeFront(); dbl() }
 case "addr": key(37, .maskCommand); spin(0.4); mustBeFront(); ghbdsn.forEach { key($0) }; spin(0.2); dbl(); key(53)
 default: break
 }

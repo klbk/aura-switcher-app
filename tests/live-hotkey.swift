@@ -80,6 +80,7 @@ func ownWindowFront() -> Bool {
 }
 func stop(_ why: String) -> Never {
     print("STOP: \(why) — front app: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "?")")
+    defaults.removeObject(forKey: "enabled")   // the last part switches AURA off for a moment: a stop there left it off
     defaults.set("shift", forKey: "hotkey"); select(startID); host("quit"); exit(3)
 }
 func reset(hotkey: String = "shift", layout: Int = 0) {
