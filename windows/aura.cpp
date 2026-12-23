@@ -615,13 +615,14 @@ static void typeKeysIn(const wstring& s, HKL hkl) {
         INPUT in[4] = {}; int n = 0;
         auto add = [&](WORD k, bool up) { INPUT& i = in[n++]; i.type = INPUT_KEYBOARD; i.ki.wVk = k;
             i.ki.wScan = WORD(MapVirtualKeyExW(k, MAPVK_VK_TO_VSC, hkl)); i.ki.dwFlags = up ? KEYEVENTF_KEYUP : 0; i.ki.dwExtraInfo = kMagic; };
-        if (shift) add(VK_SHIFT, false);
+        // Shift on its own, a moment before and after the letter: in one burst the Win11 Notepad lost the capital or its Shift
+        if (shift) { add(VK_SHIFT, false); injectInput(in, n); n = 0; pauseMs(12); }
         add(vk, false); add(vk, true);
-        if (shift) add(VK_SHIFT, true);
         injectInput(in, n);
+        if (shift) { n = 0; pauseMs(12); add(VK_SHIFT, true); injectInput(in, n); }
         // a person's pace, not a burst: Win11 Notepad loses real keys 5 ms apart in a longer replacement
         // («я удалил» → «я удил»), and after a word's space it's busy for a moment (its spell check)
-        pauseMs(c == L' ' && at + 1 < s.size() ? 40 : 12);
+        pauseMs(c == L' ' && at + 1 < s.size() ? 80 : 12);
     }
 }
 static void replaceIn(int count, const wstring& s, const Layout& l, bool literal = false) {
@@ -1216,6 +1217,29 @@ static void cycleLayout() {
     selectLayout(n); waitForLayout(n);
 }
 
+// Text in several layouts («Вчора Kevin приїхав»): every word is typed with the keys of a layout that has it, and the window
+// is switched on the way. As VK_PACKET characters the other layouts' words were lost or repeated in the Win11 Notepad.
+// Starts and ends in `dst`.
+static void typeWordsIn(const wstring& s, int dst) {
+    auto types = [&](int i, const wstring& w) {
+        for (wchar_t c : w) { SHORT v = VkKeyScanExW(c, layouts[i].hkl); if (v == -1 || (HIBYTE(v) & ~1)) return false; }
+        return true;
+    };
+    auto go = [&](int i) { pauseMs(80); selectLayout(layouts[i]); waitForLayout(layouts[i]); pauseMs(25); };
+    int cur = dst;
+    for (size_t at = 0; at < s.size();) {
+        size_t end = at; while (end < s.size() && !iswspace(s[end])) end++;
+        wstring w = s.substr(at, end - at);
+        int need = types(cur, w) ? cur : types(dst, w) ? dst : -1;
+        for (int i = 0; need < 0 && i < int(layouts.size()); i++) if (types(i, w)) need = i;
+        if (need >= 0 && need != cur) { go(need); cur = need; }
+        while (end < s.size() && iswspace(s[end])) end++;
+        typeKeysIn(s.substr(at, end - at), layouts[cur].hkl);
+        if (end < s.size() && s[end - 1] == L' ') pauseMs(68);   // a word's space: as long as inside typeKeysIn
+        at = end;
+    }
+    if (cur != dst) go(dst);
+}
 static void convertSelection(wstring text) {
     if (layouts.empty()) return;
     // clipboard line breaks are \r\n; typed as two characters they become two line breaks
@@ -1252,7 +1276,7 @@ static void convertSelection(wstring text) {
     selectLayout(layouts[dst]);
     bool switched = false;
     for (int i = 0; i < 40 && !(switched = GetKeyboardLayout(GetWindowThreadProcessId(focusWindow(), nullptr)) == layouts[dst].hkl); i++) pauseMs(5);
-    if (switched) typeKeysIn(out, layouts[dst].hkl); else typeText(out);
+    if (switched) typeWordsIn(out, dst); else typeText(out);
     pauseMs(25);
     for (wchar_t c : out) if (!IS_LOW_SURROGATE(c)) { sendKey(VK_LEFT, true); pauseMs(2); }  // reselect: ⇧← moves by character, not wchar_t
     lastSelOut = restored ? L"" : out; lastSelLang = dst;
