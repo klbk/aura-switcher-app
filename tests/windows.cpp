@@ -492,7 +492,7 @@ int wmain(int argc, wchar_t** argv) {
         layouts = {layout(US), layout(L"00000422")}; reliable.clear(); forcedLayout = layouts[1].hkl;
         vector<Key> k; keysFor(L"мясо", layouts[1], k);
         for (bool added : {true, false}) {
-            resetState(); holdingKeys = false; held.clear();
+            resetState(); holdingKeys = false; held.clear(); seq++;   // a new word: not «pressed again»
             App::text = added ? L"a м\u02bcясо " : L"a мясо "; App::calls = 100;   // 100: no user keys in between
             onScreenSeq = added ? seq.load() : ~0u; onScreenLen = 5;
             testSink = App::sink;
