@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8">
+<link rel="stylesheet" href="kit.css">
+<style>
+html,body{width:1080px;height:1920px}
+.cap{position:absolute;left:60px;width:880px;top:180px;height:240px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:80px;font-weight:800;letter-spacing:-.025em;line-height:1.14;text-wrap:balance}
+.win{position:absolute;left:60px;top:460px;width:960px;height:970px;border-radius:52px;background:#12141f;border:2px solid rgba(255,255,255,.14);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.head{height:150px;flex:none;display:flex;align-items:center;gap:28px;padding:0 40px;background:#1a1d2b;border-bottom:2px solid rgba(255,255,255,.08)}
+.ava{width:98px;height:98px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:56px}
+.name{font-size:56px;font-weight:800;line-height:1.1}
+.st{font-size:40px;font-weight:600;color:#4dffa0;line-height:1.15}
+.msgs{flex:1;display:flex;flex-direction:column;gap:30px;padding:44px 90px 0 34px}
+.m{max-width:790px;font-size:60px;font-weight:600;line-height:1.22;padding:24px 36px;border-radius:40px;width:fit-content}
+.in{align-self:flex-start;background:#272b3d;border-bottom-left-radius:10px}
+.out{align-self:flex-end;background:#2f6fe8;border-bottom-right-radius:10px}
+.dots{display:flex;gap:16px;padding:40px 40px}
+.dots i{width:24px;height:24px;border-radius:50%;background:#9aa0b8}
+.bar{height:210px;flex:none;display:flex;align-items:center;gap:22px;padding:0 90px 0 30px;background:#1a1d2b;border-top:2px solid rgba(255,255,255,.08)}
+.field{flex:1;height:128px;border-radius:64px;background:#0b0d16;border:3px solid rgba(255,255,255,.16);display:flex;align-items:center;padding:0 36px;font-size:62px;font-weight:600;white-space:pre;overflow:hidden}
+.field .ph{color:#676d85;font-size:46px;margin-left:6px}
+.field .fix{color:#4dffa0}
+.lay{flex:none;width:170px;text-align:center;font-size:62px;padding:22px 0;border-radius:28px}
+.badge{position:absolute;right:90px;bottom:228px;font-size:54px;font-weight:800;padding:18px 36px;border-radius:30px;background:#fff;color:#0b0d18;box-shadow:0 20px 50px rgba(0,0,0,.5);white-space:nowrap}
+.badge.sp{background:#3a3f57;color:#fff}
+.react{position:absolute;font-size:150px;line-height:1}
+.final .pill{font-size:42px}
+</style></head>
+<body>
+<div class="au"><i></i><i></i><i></i></div><div id="root"></div>
+<script src="kit.js"></script>
+<script>
+window.DUR = 16.3;
+const S2 = 3.5, S3 = 7.8, END = 12.8;
+const W1 = uaAsEn("люблю тебе"), W2 = uaAsEn("люблю"), W3 = enAsUa("meeting"), W4 = uaAsEn("завтра");
+const REST = [..."тебе ", "❤️"];
+// scene 1
+const A = { send: .9, dots: 1.35, reply: 1.95 };
+// scene 2
+const B = { t0: 3.8, cps: .17, space: 4.75, fix: 4.83, t1: 5.4, cps1: .13, send: 6.4, reply: 6.95 };
+// scene 3
+const C = { t0: 8.15, cps: .11, space: 9.02, fix: 9.1, t1: 9.65, cps1: .12, space2: 10.45, fix2: 10.53, send: 11.1, reply: 11.75 };
+window.EVENTS = [
+  [A.send, "pop"], [A.reply, "wrong"],
+  [S2 - .1, "whoosh"], ...typeEv(W2, B.t0, B.cps), [B.space, "space"], [B.fix, "ding"], ...typeEv(REST, B.t1, B.cps1), [B.send, "pop"], [B.reply, "pop"],
+  [S3 - .1, "whoosh"], [S3 + .05, "pop"], ...typeEv(W3, C.t0, C.cps), [C.space, "space"], [C.fix, "ding"], ...typeEv(W4, C.t1, C.cps1), [C.space2, "space"], [C.fix2, "ding"], [C.send, "pop"], [C.reply, "pop"],
+  [END - .1, "whoosh"], [END + .1, "chord"]
+];
+const pop = (t, a) => { const k = ease((t - a) / .22); return `transform:translateY(${(1 - k) * 46}px) scale(${.9 + .1 * k});opacity:${k}`; };
+const msg = (t, a, side, text, extra = "") => t < a ? "" : `<div class="m ${side}" style="${pop(t, a)};transform-origin:${side === "in" ? "left" : "right"} bottom;${extra}">${text}</div>`;
+const dots = (t, a, b) => t >= a && t < b ? `<div class="m in dots">${[0, 1, 2].map(i => `<i style="transform:translateY(${-14 * Math.max(0, Math.sin((t - a) * 11 - i * 1.1))}px)"></i>`).join("")}</div>` : "";
+const badge = (t, a, b, html, cls = "") => t >= a && t < b ? `<div class="badge ${cls}" style="${pop(t, a)}">${html}</div>` : "";
+// input bar; flips = times of the automatic layout switches
+function bar(t, text, lang, flips) {
+  const last = flips.filter(f => t >= f).pop(), k = last === undefined ? 1 : ease((t - last) / .45);
+  const glow = last !== undefined && t - last < .8 ? `box-shadow:0 0 ${70 * (1 - (t - last) / .8)}px ${24 * (1 - (t - last) / .8)}px ${lang === "en" ? "#3b8cff" : "#ffd500"};` : "";
+  return `<div class="bar"><div class="field">${text ? text + caret(t) : caret(t) + '<span class="ph">Повідомлення</span>'}</div><div class="chip lay ${lang}" style="${glow}transform:scale(${1 + .28 * (1 - k)})">${lang === "en" ? "EN" : "УК"}</div></div>`;
+}
+const win = (t, t0, av, color, name, msgs, barHtml, over = "") => {
+  const k = t0 ? ease((t - t0) / .3) : 1;
+  return `<div class="win" style="transform:translateX(${(1 - k) * 220}px);opacity:${.35 + .65 * k}"><div class="head"><div class="ava" style="background:${color}">${av}</div><div><div class="name">${name}</div><div class="st">у мережі</div></div></div><div class="msgs">${msgs}</div>${barHtml}${over}</div>`;
+};
+const cap = (t, t0, text) => { const k = t0 ? ease((t - t0) / .28) : 1; return `<div class="cap" style="transform:scale(${1.12 - .12 * k});opacity:${.3 + .7 * k}"><div>${text}</div></div>`; };
+
+window.draw = t => {
+  if (t >= END) {
+    const k = ease((t - END) / .4), z = 1 + .025 * clamp((t - END) / 3.5);
+    return `<div style="position:absolute;inset:0;transform:translateY(${(1 - k) * 90}px) scale(${z});opacity:${.3 + .7 * k}">${finalCard("Найкращий аналог Punto Switcher<br>для української та англійської", '<div class="pill">без реклами · відкритий код</div>')}</div>`;
+  }
+  const hello = `<div class="m in">Що ти хотів сказати? 👀</div>`;
+  if (t < S2) {
+    const shake = t >= A.reply && t < A.reply + .45 ? Math.sin((t - A.reply) * 60) * 16 * (1 - (t - A.reply) / .45) : 0;
+    const heart = t >= 2.75 ? (() => { const k = ease((t - 2.75) / .3); return `<div class="react" style="left:610px;top:515px;transform:scale(${.3 + .7 * k}) rotate(${-10 * k}deg);opacity:${k}">💔</div>`; })() : "";
+    const sent = t >= A.send;
+    return cap(t, 0, `Освідчився не в тій<br>розкладці 💔`) + win(t, 0, "☀️", "#7a5b12", "Сонечко ☀️",
+      hello + msg(t, A.send, "out", W1) + dots(t, A.dots, A.reply) + msg(t, A.reply, "in", "Це пароль<br>від вайфаю? 🤨", `margin-left:${shake}px;margin-right:${-shake}px`),
+      bar(t, sent ? "" : W1, "en", []), heart);
+  }
+  if (t < S3) {
+    const fixed = t >= B.fix, sent = t >= B.send;
+    let text = typed(W2, t, B.t0, B.cps);
+    if (t < B.t0) text = "";
+    if (t >= B.space) text += " ";
+    if (fixed) text = `<span class="${t < B.fix + .9 ? "fix" : ""}">люблю</span> ` + (t >= B.t1 ? REST.slice(0, Math.floor((t - B.t1) / B.cps1) + 1).join("") : "");
+    return cap(t, S2, `Те саме,<br>але з <span class="ok">AURA</span>`) + win(t, S2, "☀️", "#7a5b12", "Сонечко ☀️",
+      hello + msg(t, B.send, "out", "люблю тебе ❤️") + dots(t, B.send + .2, B.reply) + msg(t, B.reply, "in", "І я тебе 🥰"),
+      bar(t, sent ? "" : text, fixed ? "uk" : "en", [B.fix]),
+      badge(t, B.space, B.fix + .15, "␣ пробіл", "sp") + badge(t, B.fix + .15, B.fix + 1.3, "⌨️ EN → УК"));
+  }
+  const f1 = t >= C.fix, f2 = t >= C.fix2, sent = t >= C.send;
+  let text = t >= C.t0 ? typed(W3, t, C.t0, C.cps) : "";
+  if (t >= C.space) text += " ";
+  if (f1) text = `<span class="${t < C.fix + .7 ? "fix" : ""}">meeting</span> ` + (t >= C.t1 ? typed(W4, t, C.t1, C.cps1) : "");
+  if (t >= C.space2) text += " ";
+  if (f2) text = `meeting <span class="${t < C.fix2 + .6 ? "fix" : ""}">завтра</span> `;
+  const second = t >= C.fix + .1;
+  return cap(t, second ? C.fix + .1 : S3, second ? `Українська ↔<br>англійська — <span class="ok">сама</span>` : `А потім<br>пише шеф 💼`) + win(t, S3, "💼", "#2b3a66", "Шеф",
+    msg(t, S3 + .05, "in", "Коли зустріч?") + msg(t, C.send, "out", "meeting завтра") + dots(t, C.send + .2, C.reply) + msg(t, C.reply, "in", "👍"),
+    bar(t, sent ? "" : text, f2 || !f1 ? "uk" : "en", [C.fix, C.fix2]),
+    badge(t, C.space, C.fix + .1, "␣ пробіл", "sp") + badge(t, C.fix + .1, C.t1 + .45, "⌨️ УК → EN") + badge(t, C.space2, C.fix2 + .1, "␣ пробіл", "sp") + badge(t, C.fix2 + .1, C.reply, "⌨️ EN → УК"));
+};
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8">
+<link rel="stylesheet" href="kit.css">
+<style>
+html,body{width:1080px;height:1920px}
+.ab{position:absolute;left:60px;width:880px;text-align:center}
+.hook{top:185px;height:220px;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.row{top:445px;display:flex;justify-content:center;align-items:center;gap:24px}
+.row .pill{font-size:52px}.row .chip{font-size:52px;min-width:150px;text-align:center}
+.box{top:575px;height:330px;display:flex;align-items:center;justify-content:center}
+.w{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-weight:800;line-height:1.1;white-space:nowrap}
+.mid{top:925px;height:240px;display:flex;align-items:center;justify-content:center}
+.ring{position:relative;width:220px;height:220px}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800}
+.em{font-size:190px;line-height:1}
+.key{position:absolute;left:180px;top:1205px;width:640px;height:150px;border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:700;border:3px solid rgba(255,255,255,.28)}
+.dots{top:1415px;display:flex;justify-content:center;gap:34px}
+.dots i{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots i.done{background:#ffd500}
+.dots i.cur{background:#fff;box-shadow:0 0 0 10px rgba(255,255,255,.22)}
+.list{display:flex;flex-direction:column;gap:18px;align-items:center}
+.list div{width:700px;padding:14px 40px;font-size:62px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+</style>
+<div class="au"><i></i><i></i><i></i></div><div id="root"></div>
+<script src="kit.js"></script>
+<script>
+// start, space press, end
+const R = [
+  {s: 0,    p: 2.2,  e: 3.3,  q: uaAsEn("борщ"),     a: "борщ",     em: "🍲"},
+  {s: 3.3,  p: 5.5,  e: 6.5,  q: uaAsEn("вареники"), a: "вареники", em: "🥟"},
+  {s: 6.5,  p: 8.4,  e: 9.4,  q: uaAsEn("паляниця"), a: "паляниця", em: "🍞"},
+  {s: 9.4,  p: 11.5, e: 12.9, q: enAsUa("deadline"), a: "deadline", em: "😱", rev: true},
+];
+const CTA = 12.9, FINAL = 15.3, FIX = .08;
+window.DUR = 18.4;
+window.EVENTS = [
+  ...R.flatMap((r, i) => {
+    const step = (r.p - r.s) / 3;
+    return [...(i ? [[r.s, "whoosh"]] : []), [r.s + .02, "tick"], [r.s + step, "tick"], [r.s + 2 * step, "tick"], [r.p, "space"], [r.p + FIX, "ding"]];
+  }),
+  [CTA, "pop"], [CTA + .7, "pop"], [CTA + 1.3, "pop"], [FINAL, "chord"],
+];
+const size = s => Math.min(250, Math.floor(850 / ([...s].length * .61)));
+const pop = (t, a, d = .3) => ease((t - a) / d);
+
+function round(t, i) {
+  const r = R[i], done = t >= r.p + FIX, k = t - r.s;
+  const inn = i ? pop(t, r.s, .2) : 1;
+  const hook = r.rev ? `<span style="transform:scale(${1 + .15 * (1 - pop(t, r.s, .35))})">А тепер навпаки 😈</span>` : "Прочитаєш<br>за 3 секунди? 👀";
+  const uk = r.rev ? !done : done;
+  const word = done ? r.a : r.q, fs = size(r.q);
+  const sc = done ? 1 + .14 * (1 - pop(t, r.p + FIX, .35)) : 1;
+  const col = done ? (r.rev ? "#4dffa0" : "#ffd500") : "#f4f5fb";
+  const glow = done ? `text-shadow:0 0 50px ${col}88;` : "";
+  const left = clamp((r.p - t) / (r.p - r.s)), n = Math.max(1, Math.ceil(left * 3));
+  const C = 2 * Math.PI * 95, hot = n === 1 ? "#ff6b6b" : "#3b8cff";
+  const beat = 1 - pop((r.p - r.s) * (n / 3 - left), 0, .25);
+  const mid = t < r.p
+    ? `<div class="ring"><svg width="220" height="220"><circle cx="110" cy="110" r="95" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="18"/><circle cx="110" cy="110" r="95" fill="none" stroke="${hot}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - left)}" transform="rotate(-90 110 110)"/></svg><b style="transform:scale(${1 + .2 * beat})">${n}</b></div>`
+    : `<div class="em" style="transform:scale(${.6 + .4 * pop(t, r.p, .3)})">${r.em}</div>`;
+  const press = t >= r.p && t < r.p + .3;
+  const key = `<div class="key" style="transform:translateY(${press ? 14 : 0}px);background:${press ? "#3b8cff" : "#2a2d3d"};box-shadow:0 ${press ? 3 : 17}px 0 #14161f">Пробіл</div>`;
+  const dots = R.map((_, j) => `<i class="${j < i || (j === i && done) ? "done" : j === i ? "cur" : ""}"></i>`).join("");
+  return `<div class="ab hook">${hook}</div>
+  <div class="ab row" style="opacity:${.4 + .6 * inn}"><div class="pill">Рівень ${i + 1}</div><span class="chip ${uk ? "uk" : "en"}">${uk ? "УК" : "EN"}</span></div>
+  <div class="ab box" style="transform:translateX(${70 * (1 - inn)}px) scale(${sc})"><div class="w" style="font-size:${fs}px;color:${col};${glow}">${word}${done ? "" : caret(k)}</div></div>
+  <div class="ab mid">${mid}</div>${key}
+  <div class="ab dots">${dots}</div>`;
+}
+
+function cta(t) {
+  const k = t - CTA;
+  const rows = R.map((r, i) => `<div class="card" style="opacity:${.25 + .75 * pop(k, i * .1, .2)};transform:translateX(${50 * (1 - pop(k, i * .1, .25))}px)"><span>${r.em}</span><span class="${r.rev ? "g" : "ok"}">${r.a}</span><span class="mut">${i + 1}</span></div>`).join("");
+  return `<div class="ab" style="top:200px;font-size:100px;font-weight:800;line-height:1.1;transform:scale(${1 + .08 * (1 - pop(k, 0, .35))})">Скільки з 4?</div>
+  <div class="ab list" style="top:370px">${rows}</div>
+  <div class="ab" style="top:940px;font-size:80px;font-weight:800;line-height:1.2"><span class="ok">Пиши в коментарі</span><br><span style="display:inline-block;font-size:120px;transform:translateY(${18 * Math.abs(Math.sin(k * 5))}px)">👇</span></div>
+  <div class="ab" style="top:1270px;opacity:${pop(k, .7, .3)};transform:translateY(${30 * (1 - pop(k, .7, .3))}px)"><div class="card" style="padding:30px;font-size:54px;font-weight:800;line-height:1.3">AURA виправляє таке<br>після пробілу</div></div>`;
+}
+
+window.draw = t => {
+  if (t >= FINAL) return `<div style="position:absolute;inset:0;transform:scale(${.94 + .06 * pop(t, FINAL, .35) + .015 * clamp((t - FINAL) / 3.1)})">${finalCard("Найкращий аналог Punto Switcher<br>для української та англійської")}</div>`;
+  if (t >= CTA) return cta(t);
+  return round(t, R.findIndex(r => t < r.e));
+};
+</script>
+</html>

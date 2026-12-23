@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="kit.css">
+<style>
+html,body{width:1080px;height:1350px}
+.hook{position:absolute;left:60px;right:60px;top:66px;text-align:center;font-size:76px;font-weight:800;letter-spacing:-.02em;line-height:1.16}
+.panel{position:absolute;left:60px;width:960px;height:486px;padding:30px 36px}
+.top{top:280px}.bot{top:788px}
+.panel.live{border-color:rgba(255,213,0,.6)}
+.head{display:flex;justify-content:space-between;align-items:center;height:72px}
+.head b{font-size:56px;font-weight:800}
+.head .chip{font-size:44px;width:130px;text-align:center}
+.box{margin-top:20px;height:120px;border-radius:26px;background:#10121d;border:2px solid #343850;padding:0 26px;display:flex;align-items:center;font-size:50px;font-weight:600;white-space:pre}
+.box.sent{background:#1e3a8a;border-color:#3b82f6}
+.hl{background:rgba(255,213,0,.28);border-radius:8px}
+.row{display:flex;justify-content:space-between;align-items:center;height:80px;margin-top:20px;font-size:42px;font-weight:700;white-space:nowrap}
+.row .n{display:inline-block;min-width:44px;font-size:56px;font-weight:800;vertical-align:-4px}
+.sentmark{font-size:44px;font-weight:800;color:#4dffa0}
+.note{height:80px;margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;white-space:nowrap}
+.key{padding:14px 30px;border-radius:18px;border:3px solid #4a4f6b;background:#1b1e2e;color:#9aa0b8}
+.key.on{background:#ff6b6b;border-color:#ffb3b3;color:#0b0d18}
+.ask{position:absolute;left:60px;right:60px;top:110px;text-align:center}
+.ask h2{font-size:82px;font-weight:800;line-height:1.14;letter-spacing:-.02em}
+.li{position:absolute;left:60px;width:960px;height:160px;display:flex;align-items:center;gap:32px;padding:0 40px;font-size:44px;font-weight:700;white-space:nowrap}
+.li i{font-style:normal;flex:none;width:76px;height:76px;border-radius:50%;background:#4dffa0;color:#07080f;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900}
+/* finalCard is made for 1920: smaller for 1350 */
+.final{gap:26px;padding:60px}
+.final img{width:200px}.final h1{font-size:96px}.final .p{font-size:48px;max-width:940px}
+.final .pill{font-size:40px}.final .u{font-size:44px}
+</style>
+<div class="au"><i></i><i></i><i></i></div>
+<div id="root"></div>
+<script src="kit.js"></script>
+<script>
+const CPS = .085, T0 = .2, MSG = [["Скинь","uk"],["report","en"],["на","uk"],["email","en"],["за","uk"],["годину","uk"]];
+const wrongOf = (w, lang) => lang === "uk" ? uaAsEn(w) : enAsUa(w);
+const EVENTS = [];
+
+// bottom panel: AURA fixes the word after the space and switches the layout itself
+const B = [{ t: 0, text: "", lang: "en", note: "", hl: null }];
+let bDone;
+{
+  let t = T0, s = { ...B[0] };
+  const put = p => B.push(s = { ...s, ...p, t });
+  MSG.forEach(([w, lang], i) => {
+    const raw = s.lang === lang ? w : wrongOf(w, lang), base = s.text;
+    [...raw].forEach((c, k) => { put({ text: base + raw.slice(0, k + 1) }); EVENTS.push([t, "key"]); t += CPS; });
+    if (i === MSG.length - 1) return;
+    put({ text: base + raw + " " }); EVENTS.push([t, "space"]);
+    if (raw !== w) { t += .08; put({ text: base + w + " ", lang, note: `${raw} → ${w}`, hl: [base.length, w.length, t] }); EVENTS.push([t, "ding"]); t += CPS - .08; }
+    else t += CPS;
+  });
+  t += .15; bDone = t; put({ sent: true }); EVENTS.push([t, "pop"]);
+}
+
+// top panel: the same typing speed, everything else by hand
+const A = [{ t: 0, text: "", lang: "en", n: 0, flash: -9 }];
+let aDone;
+{
+  let t = T0, s = { ...A[0] };
+  const put = p => A.push(s = { ...s, ...p, t });
+  const snd = x => { if (t > bDone + .1) EVENTS.push([t, x]); };   // silent while the bottom one types
+  MSG.forEach(([w, lang], i) => {
+    const base = s.text;
+    const type = str => [...str].forEach((c, k) => { put({ text: base + str.slice(0, k + 1) }); snd("key"); t += CPS; });
+    if (s.lang !== lang) {
+      const raw = wrongOf(w, lang);
+      type(raw);
+      put({ bad: [base.length] }); snd("wrong"); t += .35;
+      for (let k = raw.length - 1; k >= 0; k--) { put({ text: base + raw.slice(0, k), bad: k ? [base.length] : null }); snd("back"); t += .05; }
+      put({ lang, n: s.n + 1, flash: t }); snd("shift"); t += .4;
+    }
+    type(w);
+    if (i < MSG.length - 1) { put({ text: base + w + " " }); snd("space"); t += CPS; }
+  });
+  t += .2; aDone = t; put({ sent: true }); snd("pop");
+}
+
+const CARD = aDone + 1.2, FINAL = CARD + 3.4, DUR = Math.ceil((FINAL + 3.2) * 10) / 10;
+const ITEMS = ["Українська з автовиправленням", "Відкритий код (GPL-3.0)", "Набране нікуди не надсилається", "Mac і Windows, 49 мов"];
+const itemAt = i => CARD + .15 + i * .5;
+EVENTS.push([CARD, "whoosh"], ...ITEMS.map((_, i) => [itemAt(i), "tick"]), [FINAL, "whoosh"], [FINAL + .05, "chord"]);
+EVENTS.sort((a, b) => a[0] - b[0]);
+Object.assign(window, { DUR, EVENTS });
+
+const at = (list, t) => list.reduce((r, x) => x.t <= t + 1e-6 ? x : r, list[0]);
+const chip = l => `<span class="chip ${l}">${l === "uk" ? "УК" : "EN"}</span>`;
+
+function topPanel(t) {
+  const s = at(A, t), flash = t >= s.flash && t < s.flash + .4;
+  const text = s.bad ? s.text.slice(0, s.bad[0]) + `<span class="bad">${s.text.slice(s.bad[0])}</span>` : s.text;
+  const box = s.sent ? `<div class="box sent">${text}</div>` : `<div class="box">${text}${caret(t)}</div>`;
+  return `<div class="card panel top ${s.sent ? "" : "live"}">
+    <div class="head"><b class="bad">Без AURA</b>${chip(s.lang)}</div>${box}
+    <div class="row"><span>Перемикань вручну: <span class="n bad">${s.n}</span></span>${s.sent ? `<span class="sentmark">✓ Надіслано</span>` : ""}</div>
+    <div class="note">${s.sent ? `<span class="mut">Ну нарешті.</span>` : `<span class="key ${flash ? "on" : ""}">🌐 ${flash ? "Перемикаю мову…" : "Змінити мову"}</span>`}</div>
+  </div>`;
+}
+
+function botPanel(t) {
+  const s = at(B, t);
+  let text = s.text;
+  if (!s.sent && s.hl && t < s.hl[2] + .4) { const [a, n] = s.hl; text = text.slice(0, a) + `<span class="hl">${text.slice(a, a + n)}</span>` + text.slice(a + n); }
+  const box = s.sent ? `<div class="box sent">${text}</div>` : `<div class="box">${text}${caret(t)}</div>`;
+  let note = s.note ? `<span class="ok">✨ ${s.note}</span>` : `<span class="mut">Просто пишу…</span>`;
+  if (t > bDone + .35) {
+    const k = ease((t - bDone - .35) / .35);
+    note = `<span style="display:inline-block;transform:scale(${.8 + .2 * k});opacity:${k}">${t < aDone ? "AURA вже все. А ти ще стираєш 🙂" : "AURA впоралась давно 🙂"}</span>`;
+  }
+  return `<div class="card panel bot live">
+    <div class="head"><b class="g">З AURA</b>${chip(s.lang)}</div>${box}
+    <div class="row"><span>Перемикань вручну: <span class="n g">0</span></span>${s.sent ? `<span class="sentmark">✓ Надіслано</span>` : ""}</div>
+    <div class="note">${note}</div>
+  </div>`;
+}
+
+window.draw = t => {
+  if (t >= FINAL) return `<div style="position:absolute;inset:0;transform:scale(${.94 + .06 * ease((t - FINAL) / .4) + .012 * clamp((t - FINAL - .4) / 2.8)})">${finalCard("Найкращий аналог Punto&nbsp;Switcher<br>для української та англійської")}</div>`;
+  if (t >= CARD) return `<div class="ask" style="transform:translateY(${30 * (1 - ease((t - CARD) / .35))}px)"><h2>Шукаєш заміну<br><span class="ok">Punto Switcher?</span></h2></div>` +
+    ITEMS.map((x, i) => {
+      if (t < itemAt(i)) return "";
+      const k = ease((t - itemAt(i)) / .3);
+      return `<div class="card li" style="top:${430 + i * 196}px;opacity:${.3 + .7 * k};transform:translateX(${90 * (1 - k)}px)"><i>✓</i><span>${x}</span></div>`;
+    }).join("");
+  return `<div class="hook">Одне повідомлення.<br><span class="ok">5 перемикань мови.</span></div>${topPanel(t)}${botPanel(t)}`;
+};
+</script>

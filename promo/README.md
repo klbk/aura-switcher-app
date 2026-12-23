@@ -15,3 +15,11 @@ The MP4 needs an audio track (even silent): without one Telegram turns it into a
 
 ## TikTok clips (10–11 s, 1080×1920, uk)
 `tiktok.html?v=<1|2|3>&t=<seconds>` — same pipeline as above (v1 `ghbdsn`→«привіт», v2 double ⇧ on a paragraph, v3 word-by-word). The wrong-layout text is generated from the Ukrainian text by the key map in the file. Lengths: v1 10 s, v2 10 s, v3 11 s.
+
+## Clips kit (`clips/`)
+A page (`chat.html`, `quiz.html` — 1080×1920; `race.html` — 1080×1350) defines `DUR`, `EVENTS` (sounds by time) and `draw(t)`; the shared look and the key maps are in `kit.css` / `kit.js`. One command renders it with sound (macOS, Node 22+, Chrome, no ffmpeg):
+```sh
+cd clips && node render.mjs chat.html out.mp4            # node render.mjs race.html out.mp4 1080 1350
+node render.mjs chat.html frame.png 1080 1920 3.5        # one frame, 3.5 s
+```
+`pictures.html?p=<name>` — still pictures, shot with headless Chrome. Show only words the engine really fixes.

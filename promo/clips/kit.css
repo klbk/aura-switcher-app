@@ -1,0 +1,22 @@
+/* Shared look of the clips and pictures (canvas size is set by each page: html{width;height}) */
+*{box-sizing:border-box;margin:0}
+html,body{overflow:hidden;background:#07080f;color:#f4f5fb;font-family:-apple-system,"SF Pro Display",sans-serif}
+.au{position:absolute;inset:0;filter:blur(120px);opacity:.6}
+.au i{position:absolute;border-radius:50%}
+.au i:nth-child(1){width:65%;height:32%;left:-14%;top:8%;background:#1d4ed8}
+.au i:nth-child(2){width:55%;height:27%;right:-14%;top:20%;background:#7c3aed}
+.au i:nth-child(3){width:46%;height:20%;left:28%;bottom:6%;background:#eab308;opacity:.45}
+.bad{color:#ff6b6b}.ok{color:#ffd500}.g{color:#4dffa0}.b{color:#4d9bff}.mut{color:#9aa0b8}
+.pill{font-size:38px;font-weight:800;padding:14px 34px;border-radius:60px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);white-space:nowrap}
+.card{border-radius:40px;border:2px solid rgba(255,255,255,.13);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
+.chip{display:inline-block;font-weight:800;padding:8px 22px;border-radius:14px;background:#2a2d3d;color:#cfd3e6}
+.chip.uk{background:#ffd500;color:#0b0d18}.chip.en{background:#3b8cff;color:#fff}
+.caret{display:inline-block;width:.08em;height:.95em;background:#3b8cff;vertical-align:-.12em;margin-left:.05em}
+.store{display:inline-flex;align-items:center;gap:22px;background:#fff;color:#111;border-radius:22px;padding:20px 34px;text-align:left}
+.store svg{width:62px;height:62px;flex:none}
+.store small{display:block;font-size:24px;font-weight:600;color:#555;line-height:1.1}
+.store b{display:block;font-size:42px;font-weight:700;line-height:1.1;white-space:nowrap}
+.final{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:34px}
+.final img{width:260px}.final h1{font-size:108px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.final .p{font-size:52px;font-weight:600;color:#cfd3e6;line-height:1.25;max-width:900px}
+.final .u{font-size:46px;font-weight:800;padding:24px 44px;border-radius:24px;background:#ffd500;color:#07080f}
