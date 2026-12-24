@@ -35,6 +35,23 @@ PAGES = {
             ("Can anyone see the text I paste here?", "No. It is converted in your browser and is not sent anywhere.")],
     "dlMac": "Download for Mac", "dlWin": "For Windows · Microsoft Store", "made": "Made in Ukraine",
   },
+  "ru": {
+    "slug": "ne-ta-raskladka", "home": "Главная",
+    "title": "Набрали текст не в той раскладке? Как исправить на Mac и Windows | AURA Switcher",
+    "desc": "ghbdtn вместо «привет»: переведите текст прямо здесь, без перепечатки, и узнайте, как исправлять раскладку на Mac и Windows автоматически.",
+    "h1": "Набрали текст не в той раскладке?",
+    "lead": "Вставьте «ghbdtn» — получите «привет». Работает в обе стороны, прямо в браузере: текст никуда не отправляется.",
+    "example": ("ghbdtn", "привет"),
+    "in": "Ваш текст", "out": "Результат", "copy": "Копировать", "copied": "Скопировано", "langs": [("ru", "Русская ⇄ English"), ("uk", "Украинская ⇄ English")],
+    "sec": [("Как исправить уже набранный текст", "Скопируйте его в поле выше и заберите результат. Или установите AURA: выделите текст и дважды нажмите Shift — он преобразуется на месте, в любой программе."),
+            ("Чтобы не исправлять каждый раз", "AURA Switcher — бесплатный переключатель раскладки с открытым кодом: замечает слово не в той раскладке, исправляет его после пробела и переключает язык. Работает на macOS 13+ и Windows 10/11."),
+            ("Как переключить раскладку вручную", "Windows: Win + Пробел или Alt + Shift. Mac: Control + Пробел или клавиша 🌐 (зависит от настроек клавиатуры).")],
+    "faqH": "Частые вопросы",
+    "faq": [("Почему вместо слов получаются непонятные буквы?", "Включена другая раскладка: клавиши те же, а буквы разные. Поэтому «привет» в английской раскладке превращается в «ghbdtn»."),
+            ("Можно ли исправить это без перепечатки?", "Да: конвертером на этой странице или двойным Shift в AURA Switcher."),
+            ("Видит ли кто-то мой текст в конвертере?", "Нет, преобразование происходит в вашем браузере, текст никуда не отправляется.")],
+    "dlMac": "Скачать для Mac", "dlWin": "Для Windows · Microsoft Store", "made": "Сделано в Украине",
+  },
 }
 
 # the standard Windows layouts, key by key: unshifted keys, then shifted ones
@@ -55,6 +72,7 @@ def render(lang, css):
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": lang,
           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}
     ldjs = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    ex_in, ex_out = p.get("example", ("ghbdsn", "привіт"))
     opts = "".join(f'<option value="{k}">{e(v)}</option>' for k, v in p["langs"])
     cards = "".join(f'<div class="card"><h3>{e(h)}</h3><p>{e(t)}</p></div>' for h, t in p["sec"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in p["faq"])
@@ -85,8 +103,8 @@ def render(lang, css):
   <p class="lead">{e(p["lead"])}</p>
   <div class="conv">
     <select id="lang" aria-label="{e(p["in"])}"{' hidden' if len(p["langs"]) < 2 else ''}>{opts}</select>
-    <textarea id="src" placeholder="{e(p["in"])}" aria-label="{e(p["in"])}" autocomplete="off" spellcheck="false">ghbdsn</textarea>
-    <textarea id="res" aria-label="{e(p["out"])}" readonly>привіт</textarea>
+    <textarea id="src" placeholder="{e(p["in"])}" aria-label="{e(p["in"])}" autocomplete="off" spellcheck="false">{ex_in}</textarea>
+    <textarea id="res" aria-label="{e(p["out"])}" readonly>{ex_out}</textarea>
     <button class="btn ghost sm" id="copy" data-done="{e(p["copied"])}">{e(p["copy"])}</button>
   </div>
   <div class="cards3">{cards}</div>
