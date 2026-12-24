@@ -489,7 +489,9 @@ const ALT_PAGES = {  // competitor or help page -> language -> [slug, link text]
   punto: { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] },
   caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] },
   everylang: { uk: ["analog-everylang", "Детальне порівняння з EveryLang →"], en: ["everylang-alternative", "Detailed comparison with EveryLang →"] },
-  mahou: { uk: ["analog-mahou", "Детальне порівняння з Mahou →"], en: ["mahou-alternative", "Detailed comparison with Mahou →"] } };
+  mahou: { uk: ["analog-mahou", "Детальне порівняння з Mahou →"], en: ["mahou-alternative", "Detailed comparison with Mahou →"] },
+  langswitcher: { uk: ["analog-lang-switcher", "Детальне порівняння з Lang Switcher →"], en: ["lang-switcher-alternative", "Detailed comparison with Lang Switcher →"] },
+  boomkey: { uk: ["analog-boomkey", "Детальне порівняння з Boomkey →"], en: ["boomkey-alternative", "Detailed comparison with Boomkey →"] } };
 let lang = detectLang();
 function setLang(l) {
   lang = l; localStorage.setItem("lang", l);

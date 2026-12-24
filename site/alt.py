@@ -131,9 +131,9 @@ _PUNTO = {
 }
 
 from alt_caramba import CARAMBA
-from alt_more import EVERYLANG, MAHOU
-PAGES = {"punto": _PUNTO, "caramba": CARAMBA, "everylang": EVERYLANG, "mahou": MAHOU}   # competitor -> language -> texts
-NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher", "everylang": "EveryLang", "mahou": "Mahou"}
+from alt_more import EVERYLANG, MAHOU, LANGSWITCHER, BOOMKEY
+PAGES = {"punto": _PUNTO, "caramba": CARAMBA, "everylang": EVERYLANG, "mahou": MAHOU, "langswitcher": LANGSWITCHER, "boomkey": BOOMKEY}   # competitor -> language -> texts
+NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher", "everylang": "EveryLang", "mahou": "Mahou", "langswitcher": "Lang Switcher", "boomkey": "Boomkey"}
 OTHER = {"uk": "Порівняйте також:", "en": "Also compare:"}
 
 def url(comp, lang):
