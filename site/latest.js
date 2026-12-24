@@ -1,9 +1,12 @@
 // The latest release, for the update page (/update/). Edit on every release: version + what's new.
 // Notes: Ukrainian and English; other languages show the English notes.
 const LATEST = {
-  version: "0.12",
+  version: "0.13",
   notes: {
-    uk: ["0.12 — значок AURA в рядку меню (Mac) і в треї (Windows): літери, прапор або значок AURA (Налаштування → Індикатор). Свої картинки тепер можна покласти й на Mac: uk.png, en.png… у ~/Library/Application Support/AURA Switcher/icons. Для російської — білий прапор, для татарської — прапор Татарстану. Windows: колишній пункт «Прапори на значку в треї» переїхав у меню «Індикатор», ваш вибір зберігся.",
+    uk: ["0.13 — подвійний Shift на виділенні, набраному в різних розкладках, переводить кожне слово окремо: «Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»; ще раз — повертається початковий текст (Mac і Windows). Українська: з увімкненим «Автоапострофом» слово, набране в англійській розкладці, одразу стає правильним: «vzcj» → «мʼясо».",
+         "0.13, Windows — подвійний Shift на виділенні спрацьовує щоразу, а не лише вперше, і працює в редакторі VS Code. Якщо одразу друкувати далі, переведений текст не зникає. Довгий текст і кілька рядків вставляються одразу: перенос рядка не надсилає повідомлення в чаті. Слово, набране з Caps Lock, лишається великими літерами. Значок AURA в треї яскравіший.",
+         "0.13, Mac — прапор англійської: США і Британія навпіл; VoiceOver читає мову на значку.",
+         "0.12 — значок AURA в рядку меню (Mac) і в треї (Windows): літери, прапор або значок AURA (Налаштування → Індикатор). Свої картинки тепер можна покласти й на Mac: uk.png, en.png… у ~/Library/Application Support/AURA Switcher/icons. Для російської — білий прапор, для татарської — прапор Татарстану. Windows: колишній пункт «Прапори на значку в треї» переїхав у меню «Індикатор», ваш вибір зберігся.",
          "0.11.9 — українська: дві нові опції в «Налаштуваннях» (типово вимкнено; Mac, Windows і Linux): «Автоапостроф» (мясо → мʼясо, память → памʼять) і «Ґ» (грунт → ґрунт). Працюють за словником: слово, яке вірне в обох написаннях, не чіпається.",
          "0.11.8 — Windows (версія з Microsoft Store): у меню новий пункт «Сайт розробника» — посилання на сторінку проєкту. Інші версії — без змін.",
          "0.11.7 — подвійний Shift одразу після слова й пробілу перекладає слово, навіть якщо це «ваше» слово (раніше лише міняв розкладку). Двобуквене слово перед виправленим теж виправляється разом із ним: «ті как» → «ты как» (Mac, Windows).",
@@ -18,7 +21,10 @@ const LATEST = {
          "Виправлення: зайві Backspace після видалення слова більше не ламають наступне слово; пароль-поля не чіпаються (Mac і Windows).",
          "Оновлення Windows вручну: спершу закрийте стару AURA, потім запустіть нову.",
          "Якщо у вас 0.9 або новіша — «Перевірити оновлення» → «Оновити»."],
-    en: ["0.12 — the AURA item in the menu bar (Mac) and the tray (Windows) can show letters, a flag or the AURA icon (Settings → Indicator). Your own pictures now work on the Mac too: uk.png, en.png… in ~/Library/Application Support/AURA Switcher/icons. Russian is a plain white flag, Tatar the flag of Tatarstan. Windows: the former «Flags on the tray icon» item moved into the Indicator menu, your choice is kept.",
+    en: ["0.13 — double Shift on a selection typed in different layouts converts every word on its own: «Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»; press again to get the original text back (Mac and Windows). Ukrainian: with «Auto apostrophe» on, a word typed in the English layout comes out right at once: «vzcj» → «мʼясо».",
+         "0.13, Windows — double Shift on a selection works every time, not only the first, and works in the VS Code editor. If you type on right away, the converted text stays. Long text and several lines are pasted at once: a line break doesn't send the message in a chat. A word typed with Caps Lock stays in capitals. The AURA tray icon is brighter.",
+         "0.13, Mac — the English flag is half US, half British; VoiceOver reads the language of the icon.",
+         "0.12 — the AURA item in the menu bar (Mac) and the tray (Windows) can show letters, a flag or the AURA icon (Settings → Indicator). Your own pictures now work on the Mac too: uk.png, en.png… in ~/Library/Application Support/AURA Switcher/icons. Russian is a plain white flag, Tatar the flag of Tatarstan. Windows: the former «Flags on the tray icon» item moved into the Indicator menu, your choice is kept.",
          "0.11.9 — Ukrainian: two new options in Settings (off by default; Mac, Windows and Linux): «Auto apostrophe» (мясо → мʼясо, память → памʼять) and «Ґ» (грунт → ґрунт). They work from the dictionary: a word that is correct both ways is left alone.",
          "0.11.8 — Windows (Microsoft Store version): a new menu item «Developer's website» opens the project page. Other versions: no changes.",
          "0.11.7 — double Shift right after a word and its space now converts the word, even when it is «your own» word (before, it only switched the layout). A two-letter word before a fixed word is fixed with it: «ті как» → «ты как» (Mac, Windows).",
