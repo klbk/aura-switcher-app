@@ -320,6 +320,8 @@ let uiStrings: [String: [String]] = [ // key: one string per uiLangs
     "indLetters": ["Letters", "Літери", "Litery", "Buchstaben", "Letras", "Lettres", "Lettere", "Letras", "Harfler", "Letters", "Písmena", "Bokstäver", "Kirjaimet", "Litere", "Betűk", "Γράμματα", "Букви", "אותיות", "حروف", "अक्षर", "글자", "Літары", "Әріптер", "Тамгалар", "ასოები", "Տառեր", "Hərflər", "Слова", "Букви", "Písmená", "Slova", "Črke", "Raidės", "Burti", "Tähed", "Bogstaver", "Bokstaver", "Stafir", "Shkronja", "حروف", "Chữ cái", "Ҳарфҳо", "Үсэг", "Хәрефләр", "Harflar", "Litreacha", "Ittri", "Llythrennau"],
     "indFlag": ["Flag", "Прапор", "Flaga", "Flagge", "Bandera", "Drapeau", "Bandiera", "Bandeira", "Bayrak", "Vlag", "Vlajka", "Flagga", "Lippu", "Steag", "Zászló", "Σημαία", "Знаме", "דגל", "علم", "झंडा", "국기", "Сцяг", "Ту", "Желек", "დროშა", "Դրոշ", "Bayraq", "Застава", "Знаме", "Vlajka", "Zastava", "Zastava", "Vėliava", "Karogs", "Lipp", "Flag", "Flagg", "Fáni", "Flamur", "پرچم", "Cờ", "Парчам", "Туг", "Флаг", "Bayroq", "Bratach", "Bandiera", "Baner"],
     "indIcon": ["Icon", "Значок", "Ikona", "Symbol", "Icono", "Icône", "Icona", "Ícone", "Simge", "Symbool", "Ikona", "Symbol", "Kuvake", "Pictogramă", "Ikon", "Εικονίδιο", "Икона", "סמל", "أيقونة", "आइकन", "아이콘", "Значок", "Белгіше", "Белгиче", "ხატულა", "Պատկերակ", "İkona", "Икона", "Икона", "Ikona", "Ikona", "Ikona", "Piktograma", "Ikona", "Ikoon", "Symbol", "Symbol", "Táknmynd", "Ikonë", "نماد", "Biểu tượng", "Нишона", "Дүрс", "Иконка", "Belgi", "Deilbhín", "Ikona", "Eicon"],
+    "firstRunMac": ["AURA Switcher is running. Click its icon in the menu bar to open the menu", "AURA Switcher працює. Натисніть її значок у рядку меню, щоб відкрити меню", "AURA Switcher działa. Kliknij jej ikonę na pasku menu, aby otworzyć menu", "AURA Switcher läuft. Klicken Sie auf das Symbol in der Menüleiste, um das Menü zu öffnen", "AURA Switcher está en marcha. Haz clic en su icono en la barra de menús para abrir el menú", "AURA Switcher est lancé. Cliquez sur son icône dans la barre des menus pour ouvrir le menu", "AURA Switcher è in esecuzione. Fai clic sulla sua icona nella barra dei menu per aprire il menu", "O AURA Switcher está em execução. Clique no ícone na barra de menus para abrir o menu", "AURA Switcher çalışıyor. Menüyü açmak için menü çubuğundaki simgesine tıklayın", "AURA Switcher is actief. Klik op het symbool in de menubalk om het menu te openen", "AURA Switcher běží. Kliknutím na ikonu v řádku nabídek otevřete nabídku", "AURA Switcher körs. Klicka på symbolen i menyraden för att öppna menyn", "AURA Switcher on käynnissä. Avaa valikko napsauttamalla kuvaketta valikkorivillä", "AURA Switcher rulează. Faceți clic pe pictograma din bara de meniu pentru a deschide meniul", "Az AURA Switcher fut. A menü megnyitásához kattintson az ikonjára a menüsorban", "Το AURA Switcher εκτελείται. Κάντε κλικ στο εικονίδιό του στη γραμμή μενού για να ανοίξετε το μενού", "AURA Switcher работи. Щракнете върху иконата в лентата с менюта, за да отворите менюто", "AURA Switcher פועלת. לחצו על הסמל בשורת התפריטים כדי לפתוח את התפריט", "‏AURA Switcher قيد التشغيل. انقر على أيقونته في شريط القوائم لفتح القائمة", "AURA Switcher चल रहा है। मेनू खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें", "AURA Switcher가 실행 중입니다. 메뉴 막대의 아이콘을 클릭하면 메뉴가 열립니다", "AURA Switcher працуе. Націсніце на значок у радку меню, каб адкрыць меню", "AURA Switcher жұмыс істеп тұр. Мәзірді ашу үшін мәзір жолағындағы белгішесін басыңыз", "AURA Switcher иштеп жатат. Менюну ачуу үчүн меню тилкесиндеги белгичесин басыңыз", "AURA Switcher გაშვებულია. მენიუს გასახსნელად დააწკაპუნეთ მის ხატულაზე მენიუს ზოლში", "AURA Switcher-ն աշխատում է։ Ընտրացանկը բացելու համար սեղմեք դրա պատկերակը ընտրացանկի գոտում", "AURA Switcher işləyir. Menyunu açmaq üçün menyu zolağındakı ikonasına klikləyin", "AURA Switcher ради. Кликните на икону у траци менија да бисте отворили мени", "AURA Switcher работи. Кликнете на иконата во лентата со менија за да го отворите менито", "AURA Switcher beží. Ponuku otvoríte kliknutím na ikonu na lište s ponukami", "AURA Switcher radi. Kliknite ikonu na traci s izbornicima da biste otvorili izbornik", "AURA Switcher deluje. Za odpiranje menija kliknite ikono v menijski vrstici", "AURA Switcher veikia. Norėdami atidaryti meniu, spustelėkite piktogramą meniu juostoje", "AURA Switcher darbojas. Lai atvērtu izvēlni, noklikšķiniet uz ikonas izvēļņu joslā", "AURA Switcher töötab. Menüü avamiseks klõpsake menüüribal selle ikooni", "AURA Switcher kører. Klik på symbolet i menulinjen for at åbne menuen", "AURA Switcher kjører. Klikk på symbolet i menylinjen for å åpne menyen", "AURA Switcher er í gangi. Smelltu á táknið í valmyndastikunni til að opna valmyndina", "AURA Switcher po punon. Klikoni ikonën në shiritin e menyve për të hapur menynë", "‏AURA Switcher در حال اجراست. برای باز کردن منو روی نماد آن در نوار منو کلیک کنید", "AURA Switcher đang chạy. Bấm vào biểu tượng trên thanh menu để mở menu", "AURA Switcher кор мекунад. Барои кушодани меню нишонаи онро дар навори меню пахш кунед", "AURA Switcher ажиллаж байна. Цэсийг нээхийн тулд цэсний мөрөн дэх дүрс дээр дарна уу", "AURA Switcher эшли. Менюны ачу өчен меню юлындагы билгесенә басыгыз", "AURA Switcher ishlayapti. Menyuni ochish uchun menyu qatoridagi belgisini bosing", "Tá AURA Switcher ag rith. Cliceáil a dheilbhín sa bharra roghchláir chun an roghchlár a oscailt", "AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ il-menu", "Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen"],
+    "neverFix": ["Don't correct “{w}” anymore", "Більше не виправляти «{w}»", "Nie poprawiaj więcej „{w}”", "„{w}“ nicht mehr korrigieren", "No volver a corregir «{w}»", "Ne plus corriger « {w} »", "Non correggere più «{w}»", "Não corrigir mais “{w}”", "“{w}” artık düzeltilmesin", "“{w}” niet meer corrigeren", "Už neopravovat „{w}“", "Rätta inte ”{w}” längre", "Älä enää korjaa sanaa ”{w}”", "Nu mai corecta „{w}”", "Ne javítsa többé: „{w}”", "Να μη διορθώνεται πια το «{w}»", "Да не се поправя повече „{w}“", "לא לתקן יותר את „{w}”", "لا تصحّح «{w}» بعد الآن", "“{w}” को अब ठीक न करें", "“{w}” 더 이상 고치지 않기", "Больш не выпраўляць «{w}»", "«{w}» сөзін енді түзетпеу", "«{w}» сөзүн мындан ары оңдобоо", "აღარ გაასწორო „{w}“", "Այլևս չուղղել «{w}»", "“{w}” bir daha düzəldilməsin", "Не исправљај више „{w}“", "Не поправај го веќе „{w}“", "Už neopravovať „{w}“", "Ne ispravljaj više „{w}”", "Ne popravljaj več »{w}«", "Daugiau netaisyti „{w}“", "Vairs nelabot „{w}”", "Ära enam paranda „{w}“", "Ret ikke “{w}” mere", "Ikke rett «{w}» lenger", "Ekki leiðrétta „{w}“ framar", "Mos e korrigjo më “{w}”", "دیگر «{w}» اصلاح نشود", "Không sửa “{w}” nữa", "«{w}»-ро дигар ислоҳ накунед", "«{w}» үгийг дахиж засахгүй", "«{w}» сүзен бүтән төзәтмәскә", "“{w}” boshqa tuzatilmasin", "Ná ceartaigh “{w}” níos mó", "Tikkoreġix “{w}” aktar", "Peidio â chywiro “{w}” mwyach"],
 ]
 // END menu strings
 
@@ -349,6 +351,12 @@ final class Engine {
     var trailing = 0            // spaces typed after lastWord
     var offerWord: String?      // the last double-⇧ result, the menu offers it for «My words»; memory only
     var before: [Key] = []      // one-letter word right before `word` («z буду»), fixed together with it
+
+    /// the last auto-correction: double ⇧ back to `from` takes it back. The same word taken back twice
+    /// is offered for «My words» (onSuggestWord). Counts are kept in memory only
+    var lastFix: (keys: [Key], from: String)?
+    var reverts: [String: Int] = [:]
+    var onSuggestWord: ((String) -> Void)?
 
     var shiftDownAt: TimeInterval = 0, lastShiftTap: TimeInterval = 0, sawOther = false
     var lastSelOut: String?, lastSelLang = 0
@@ -738,7 +746,7 @@ final class Engine {
             auraLog.notice("skip: not on screen (password?) (\(keys.count) letters)"); return
         }
         // switch first, then retype: switched after the text, the macOS indicator at the caret showed the old layout
-        if replacement == nil { select(fix) }
+        if replacement == nil { select(fix); lastFix = src.map { (keys, $0.lang) } }
         if fixBefore { replace(count: bTyped.count + shown + 1 + trailing, with: b + " " + out + sp) }
         else if out != typed { replace(count: shown + trailing, with: out + sp) }
         onScreen = (keys, out.count)
@@ -1013,8 +1021,17 @@ final class Engine {
         let out = src.map { textKeepingEdges(keys, n, typed: $0, lead: edges.lead, tail: edges.tail) } ?? n.text(keys)
         let core = n.text(Array(keys[edges.lead..<(keys.count - edges.tail)])).trimmingCharacters(in: CharacterSet.letters.inverted)
         offerWord = core.count >= 2 && !core.contains(" ") ? core.lowercased() : nil
+        noteRevert(keys, to: n.lang)
         replace(count: shown + trailing, with: out + String(repeating: " ", count: trailing))
         onScreen = (keys, out.count)
+    }
+
+    func noteRevert(_ keys: [Key], to lang: String) {
+        guard let f = lastFix, f.keys == keys, f.from == lang else { return }
+        lastFix = nil
+        guard let w = offerWord, !settings.words.contains(w) else { return }
+        reverts[w, default: 0] += 1
+        if reverts[w] == 2 { onSuggestWord?(w) }
     }
 
     /// Where a selection goes: every word of it is typed back into keys in the source layout and asked like a word typed

@@ -368,6 +368,22 @@ uk: do {
         engine.testSink = nil; engine.reset(); engine.ownLang = nil
         if steps != want.map({ "a " + $0 }) { mustFail += 1; print("MUST FAIL: double ⇧ after the added apostrophe (typed in \(typedIn)): \(steps)") }
     }
+    // the same fix taken back twice with double ⇧ is offered for «My words», once
+    var offered: [String] = []
+    engine.ukOverride = (false, false); engine.onSuggestWord = { offered.append($0) }; engine.reverts = [:]
+    if let en = engine.layout("en"), let k = keys("привіт", in: u, typedIn: en) {
+        for round in 1...3 {
+            var field = en.text(k) + " "
+            engine.testSink = { n, t in field = String(field.dropLast(n)) + t }
+            forcedLang = "en"; engine.reset(); engine.lastWord = k; engine.trailing = 1
+            engine.applyFix(u, k, before: [], trailing: 1)
+            engine.cycleWord(k, trailing: 1)
+            engine.testSink = nil; engine.reset(); engine.ownLang = nil
+            if offered.count != (round < 2 ? 0 : 1) { mustFail += 1; print("MUST FAIL: taken back \(round) times, offered \(offered)") }
+        }
+        if offered != [en.text(k).lowercased()] { mustFail += 1; print("MUST FAIL: offered \(offered)") }
+    }
+    engine.onSuggestWord = nil
     engine.ukOverride = (false, false); forcedLang = "en"
     if let k = keys("мясо", in: u, typedIn: engine.layouts[0]), engine.autoFix(k) != nil { mustFail += 1; print("MUST FAIL: uk options off, «vzcj» changed") }
     engine.layouts = saved; forcedLang = "uk"

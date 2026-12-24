@@ -205,6 +205,8 @@ static const wchar_t* const UI_STR[][UI_N] = { // row: English first, then the o
     {L"Letters", L"Літери", L"Litery", L"Buchstaben", L"Letras", L"Lettres", L"Lettere", L"Letras", L"Harfler", L"Letters", L"Písmena", L"Bokstäver", L"Kirjaimet", L"Litere", L"Betűk", L"Γράμματα", L"Букви", L"אותיות", L"حروف", L"अक्षर", L"글자", L"Літары", L"Әріптер", L"Тамгалар", L"ასოები", L"Տառեր", L"Hərflər", L"Слова", L"Букви", L"Písmená", L"Slova", L"Črke", L"Raidės", L"Burti", L"Tähed", L"Bogstaver", L"Bokstaver", L"Stafir", L"Shkronja", L"حروف", L"Chữ cái", L"Ҳарфҳо", L"Үсэг", L"Хәрефләр", L"Harflar", L"Litreacha", L"Ittri", L"Llythrennau"},
     {L"Flag", L"Прапор", L"Flaga", L"Flagge", L"Bandera", L"Drapeau", L"Bandiera", L"Bandeira", L"Bayrak", L"Vlag", L"Vlajka", L"Flagga", L"Lippu", L"Steag", L"Zászló", L"Σημαία", L"Знаме", L"דגל", L"علم", L"झंडा", L"국기", L"Сцяг", L"Ту", L"Желек", L"დროშა", L"Դրոշ", L"Bayraq", L"Застава", L"Знаме", L"Vlajka", L"Zastava", L"Zastava", L"Vėliava", L"Karogs", L"Lipp", L"Flag", L"Flagg", L"Fáni", L"Flamur", L"پرچم", L"Cờ", L"Парчам", L"Туг", L"Флаг", L"Bayroq", L"Bratach", L"Bandiera", L"Baner"},
     {L"Icon", L"Значок", L"Ikona", L"Symbol", L"Icono", L"Icône", L"Icona", L"Ícone", L"Simge", L"Symbool", L"Ikona", L"Symbol", L"Kuvake", L"Pictogramă", L"Ikon", L"Εικονίδιο", L"Икона", L"סמל", L"أيقونة", L"आइकन", L"아이콘", L"Значок", L"Белгіше", L"Белгиче", L"ხატულა", L"Պատկերակ", L"İkona", L"Икона", L"Икона", L"Ikona", L"Ikona", L"Ikona", L"Piktograma", L"Ikona", L"Ikoon", L"Symbol", L"Symbol", L"Táknmynd", L"Ikonë", L"نماد", L"Biểu tượng", L"Нишона", L"Дүрс", L"Иконка", L"Belgi", L"Deilbhín", L"Ikona", L"Eicon"},
+    {L"AURA Switcher is running. Click its icon in the menu bar to open the menu", L"AURA Switcher працює. Натисніть її значок у рядку меню, щоб відкрити меню", L"AURA Switcher działa. Kliknij jej ikonę na pasku menu, aby otworzyć menu", L"AURA Switcher läuft. Klicken Sie auf das Symbol in der Menüleiste, um das Menü zu öffnen", L"AURA Switcher está en marcha. Haz clic en su icono en la barra de menús para abrir el menú", L"AURA Switcher est lancé. Cliquez sur son icône dans la barre des menus pour ouvrir le menu", L"AURA Switcher è in esecuzione. Fai clic sulla sua icona nella barra dei menu per aprire il menu", L"O AURA Switcher está em execução. Clique no ícone na barra de menus para abrir o menu", L"AURA Switcher çalışıyor. Menüyü açmak için menü çubuğundaki simgesine tıklayın", L"AURA Switcher is actief. Klik op het symbool in de menubalk om het menu te openen", L"AURA Switcher běží. Kliknutím na ikonu v řádku nabídek otevřete nabídku", L"AURA Switcher körs. Klicka på symbolen i menyraden för att öppna menyn", L"AURA Switcher on käynnissä. Avaa valikko napsauttamalla kuvaketta valikkorivillä", L"AURA Switcher rulează. Faceți clic pe pictograma din bara de meniu pentru a deschide meniul", L"Az AURA Switcher fut. A menü megnyitásához kattintson az ikonjára a menüsorban", L"Το AURA Switcher εκτελείται. Κάντε κλικ στο εικονίδιό του στη γραμμή μενού για να ανοίξετε το μενού", L"AURA Switcher работи. Щракнете върху иконата в лентата с менюта, за да отворите менюто", L"AURA Switcher פועלת. לחצו על הסמל בשורת התפריטים כדי לפתוח את התפריט", L"‏AURA Switcher قيد التشغيل. انقر على أيقونته في شريط القوائم لفتح القائمة", L"AURA Switcher चल रहा है। मेनू खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें", L"AURA Switcher가 실행 중입니다. 메뉴 막대의 아이콘을 클릭하면 메뉴가 열립니다", L"AURA Switcher працуе. Націсніце на значок у радку меню, каб адкрыць меню", L"AURA Switcher жұмыс істеп тұр. Мәзірді ашу үшін мәзір жолағындағы белгішесін басыңыз", L"AURA Switcher иштеп жатат. Менюну ачуу үчүн меню тилкесиндеги белгичесин басыңыз", L"AURA Switcher გაშვებულია. მენიუს გასახსნელად დააწკაპუნეთ მის ხატულაზე მენიუს ზოლში", L"AURA Switcher-ն աշխատում է։ Ընտրացանկը բացելու համար սեղմեք դրա պատկերակը ընտրացանկի գոտում", L"AURA Switcher işləyir. Menyunu açmaq üçün menyu zolağındakı ikonasına klikləyin", L"AURA Switcher ради. Кликните на икону у траци менија да бисте отворили мени", L"AURA Switcher работи. Кликнете на иконата во лентата со менија за да го отворите менито", L"AURA Switcher beží. Ponuku otvoríte kliknutím na ikonu na lište s ponukami", L"AURA Switcher radi. Kliknite ikonu na traci s izbornicima da biste otvorili izbornik", L"AURA Switcher deluje. Za odpiranje menija kliknite ikono v menijski vrstici", L"AURA Switcher veikia. Norėdami atidaryti meniu, spustelėkite piktogramą meniu juostoje", L"AURA Switcher darbojas. Lai atvērtu izvēlni, noklikšķiniet uz ikonas izvēļņu joslā", L"AURA Switcher töötab. Menüü avamiseks klõpsake menüüribal selle ikooni", L"AURA Switcher kører. Klik på symbolet i menulinjen for at åbne menuen", L"AURA Switcher kjører. Klikk på symbolet i menylinjen for å åpne menyen", L"AURA Switcher er í gangi. Smelltu á táknið í valmyndastikunni til að opna valmyndina", L"AURA Switcher po punon. Klikoni ikonën në shiritin e menyve për të hapur menynë", L"‏AURA Switcher در حال اجراست. برای باز کردن منو روی نماد آن در نوار منو کلیک کنید", L"AURA Switcher đang chạy. Bấm vào biểu tượng trên thanh menu để mở menu", L"AURA Switcher кор мекунад. Барои кушодани меню нишонаи онро дар навори меню пахш кунед", L"AURA Switcher ажиллаж байна. Цэсийг нээхийн тулд цэсний мөрөн дэх дүрс дээр дарна уу", L"AURA Switcher эшли. Менюны ачу өчен меню юлындагы билгесенә басыгыз", L"AURA Switcher ishlayapti. Menyuni ochish uchun menyu qatoridagi belgisini bosing", L"Tá AURA Switcher ag rith. Cliceáil a dheilbhín sa bharra roghchláir chun an roghchlár a oscailt", L"AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ il-menu", L"Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen"},
+    {L"Don't correct “{w}” anymore", L"Більше не виправляти «{w}»", L"Nie poprawiaj więcej „{w}”", L"„{w}“ nicht mehr korrigieren", L"No volver a corregir «{w}»", L"Ne plus corriger « {w} »", L"Non correggere più «{w}»", L"Não corrigir mais “{w}”", L"“{w}” artık düzeltilmesin", L"“{w}” niet meer corrigeren", L"Už neopravovat „{w}“", L"Rätta inte ”{w}” längre", L"Älä enää korjaa sanaa ”{w}”", L"Nu mai corecta „{w}”", L"Ne javítsa többé: „{w}”", L"Να μη διορθώνεται πια το «{w}»", L"Да не се поправя повече „{w}“", L"לא לתקן יותר את „{w}”", L"لا تصحّح «{w}» بعد الآن", L"“{w}” को अब ठीक न करें", L"“{w}” 더 이상 고치지 않기", L"Больш не выпраўляць «{w}»", L"«{w}» сөзін енді түзетпеу", L"«{w}» сөзүн мындан ары оңдобоо", L"აღარ გაასწორო „{w}“", L"Այլևս չուղղել «{w}»", L"“{w}” bir daha düzəldilməsin", L"Не исправљај више „{w}“", L"Не поправај го веќе „{w}“", L"Už neopravovať „{w}“", L"Ne ispravljaj više „{w}”", L"Ne popravljaj več »{w}«", L"Daugiau netaisyti „{w}“", L"Vairs nelabot „{w}”", L"Ära enam paranda „{w}“", L"Ret ikke “{w}” mere", L"Ikke rett «{w}» lenger", L"Ekki leiðrétta „{w}“ framar", L"Mos e korrigjo më “{w}”", L"دیگر «{w}» اصلاح نشود", L"Không sửa “{w}” nữa", L"«{w}»-ро дигар ислоҳ накунед", L"«{w}» үгийг дахиж засахгүй", L"«{w}» сүзен бүтән төзәтмәскә", L"“{w}” boshqa tuzatilmasin", L"Ná ceartaigh “{w}” níos mó", L"Tikkoreġix “{w}” aktar", L"Peidio â chywiro “{w}” mwyach"},
 };
 // END menu strings
 
@@ -401,6 +403,11 @@ struct Snapshot { vector<Key> keys; int trailing; unsigned seq; vector<Key> befo
 // keys type: the Ukrainian spelling options add a letter («мясо» → «мʼясо») — double ⇧ must erase exactly that many
 static unsigned onScreenSeq = ~0u; static int onScreenLen = 0;
 static wstring offerWord;  // the last double-⇧ result, the menu offers it for «My words»; memory only
+// the last auto-correction: double ⇧ back to fixedFrom takes it back. The same word taken back twice is offered
+// for «My words» in a notification (suggestWord); counts are kept in memory only (engine.swift noteRevert)
+static vector<Key> fixedKeys;
+static wstring fixedFrom, suggested;
+static std::map<wstring, int> reverts;
 
 // the user went back into the text (Backspace over a space, arrows, a Ctrl/Alt/Win combo in the middle of a word):
 // until the next space AURA neither checks nor converts what is typed — it's the user's own word
@@ -1493,6 +1500,13 @@ static int uiaSelectionState() {
     }
     return state;
 }
+static void suggestWord(const wstring& w);
+static void noteRevert(const vector<Key>& keys, const wstring& locale) {
+    if (fixedKeys.empty() || fixedKeys != keys || locale != fixedFrom) return;
+    fixedKeys.clear();
+    if (!offerWord.empty() && !S.isUserWord(offerWord) && ++reverts[offerWord] == 2) suggestWord(offerWord);
+}
+
 static void onDoubleShift(Snapshot* s) {
     if (layouts.empty()) return;
     playSound(sndShift);
@@ -1528,6 +1542,7 @@ static void onDoubleShift(Snapshot* s) {
         while (!core.empty() && !IsCharAlphaW(core.back())) core.pop_back();
         while (!core.empty() && !IsCharAlphaW(core.front())) core.erase(0, 1);
         offerWord = core.size() >= 2 && core.find(L' ') == wstring::npos ? lower(core) : L"";
+        noteRevert(s->keys, n.locale);
         int shown = s->seq == onScreenSeq ? onScreenLen : int(cur.text(s->keys).size());
         onScreenSeq = ~0u;
         replaceIn(shown + s->trailing, textKeepingEdges(s->keys, orig, n, lead, tail) + wstring(s->trailing, L' '), n);
@@ -1642,6 +1657,7 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     else if (out != cur.text(s->keys)) replaceIn(shown + trailing, out + sp, layouts[j]);
     else selectLayout(layouts[j]);
     onScreenSeq = s->seq; onScreenLen = int(out.size());
+    fixedKeys = s->keys; fixedFrom = cur.locale;
     playSound(sndAuto);
 }
 
@@ -2134,6 +2150,20 @@ static HWND wordsDlg = nullptr, wordsList = nullptr, wordsEdit = nullptr;
 
 static bool hasWord(const wstring& w) { return std::find(S.words.begin(), S.words.end(), w) != S.words.end(); }
 
+// a notification by the tray icon; clicking it does what it says (see WM_TRAY)
+static void balloon(const wstring& text) {
+    NOTIFYICONDATAW n = {}; n.cbSize = sizeof(n); n.hWnd = hwndMain; n.uID = 1; n.uFlags = NIF_INFO; n.dwInfoFlags = NIIF_INFO;
+    wcscpy_s(n.szInfoTitle, L"AURA Switcher");
+    wcsncpy_s(n.szInfo, text.c_str(), _TRUNCATE);
+    Shell_NotifyIconW(NIM_MODIFY, &n);
+}
+static void suggestWord(const wstring& w) {
+    wstring t = L_(L"Don't correct “{w}” anymore", L"Більше не виправляти «{w}»");
+    t.replace(t.find(L"{w}"), 3, w);
+    suggested = w;
+    balloon(t);
+}
+
 static void fillWords() {
     SendMessageW(wordsList, LB_RESETCONTENT, 0, 0);
     for (auto& w : S.words) SendMessageW(wordsList, LB_ADDSTRING, 0, (LPARAM)w.c_str());
@@ -2293,8 +2323,10 @@ static void showMenu() {
     HMENU sm = CreatePopupMenu();
     tog(sm, ID_SOUND, L_(L"Sound", L"Звук"), S.sound, S.enabled);
     tog(sm, ID_SKIPFIRST, L_(L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови"), S.skipFirst, S.enabled && S.autoFix);
-    tog(sm, ID_UKAPOS, L_(L"Ukrainian: add the apostrophe (м'ясо)", L"Автоапостроф (м'ясо)"), S.ukApostrophe, S.enabled && S.autoFix);
-    tog(sm, ID_UKG, L_(L"Ukrainian: use ґ where needed (ґрунт)", L"Ґ там, де треба (ґрунт)"), S.ukG, S.enabled && S.autoFix);
+    if (std::any_of(layouts.begin(), layouts.end(), [](const Layout& l) { return !l.locale.compare(0, 2, L"uk"); })) {  // Ukrainian spelling
+        tog(sm, ID_UKAPOS, L_(L"Ukrainian: add the apostrophe (м'ясо)", L"Автоапостроф (м'ясо)"), S.ukApostrophe, S.enabled && S.autoFix);
+        tog(sm, ID_UKG, L_(L"Ukrainian: use ґ where needed (ґрунт)", L"Ґ там, де треба (ґрунт)"), S.ukG, S.enabled && S.autoFix);
+    }
     tog(sm, ID_TIP, L_(L"Layout tooltip on the tray icon", L"Підказка з мовою на значку в треї"), S.tip);
     // Store version: login start is the package's startup task, switched in Windows Settings → Apps → Startup
     HMENU im = CreatePopupMenu();
@@ -2471,6 +2503,8 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_TRAY:
         if (LOWORD(lp) == WM_RBUTTONUP || LOWORD(lp) == WM_LBUTTONUP) showMenu();
+        if (LOWORD(lp) == NIN_BALLOONUSERCLICK && !suggested.empty() && !hasWord(suggested)) { S.words.push_back(suggested); S.save(); suggested.clear(); }
+        if (LOWORD(lp) == NIN_BALLOONTIMEOUT) suggested.clear();
         return 0;
     case WM_AUTO: { auto* s = (Snapshot*)lp; if (active) onAuto(s); delete s; releaseKeys(); return 0; }
     case WM_DSHIFT: { auto* s = (Snapshot*)lp; if (active) onDoubleShift(s); delete s; releaseKeys(); return 0; }
@@ -2540,11 +2574,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     Shell_NotifyIconW(NIM_ADD, &nid);
     if (firstRun) {  // the icon starts hidden behind ^ — tell the user once where it is
         regSet(L"welcomed", L"1");
-        NOTIFYICONDATAW n = {}; n.cbSize = sizeof(n); n.hWnd = hwndMain; n.uID = 1; n.uFlags = NIF_INFO; n.dwInfoFlags = NIIF_INFO;
-        wcscpy_s(n.szInfoTitle, L"AURA Switcher");
-        wcsncpy_s(n.szInfo, L_(L"AURA Switcher is running. Its icon is in the notification area; click ^ next to the clock to open the menu",
-                               L"AURA Switcher працює. Значок — в області сповіщень; натисніть ^ біля годинника, щоб відкрити меню"), _TRUNCATE);
-        Shell_NotifyIconW(NIM_MODIFY, &n);
+        balloon(L_(L"AURA Switcher is running. Its icon is in the notification area; click ^ next to the clock to open the menu",
+                   L"AURA Switcher працює. Значок — в області сповіщень; натисніть ^ біля годинника, щоб відкрити меню"));
     }
     refreshActive();
     updateTray(true);
