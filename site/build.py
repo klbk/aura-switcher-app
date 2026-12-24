@@ -3,16 +3,17 @@
 title, description, canonical and hreflang, plus sitemap.xml (robots.txt only works at the domain root, so none) — so search engines
 see every language. Rendering uses headless Chrome (texts live in JS).
 Usage: python3 build.py <out-dir>   (out-dir = clone of klbk/aura-switcher)"""
-import html, json, re, shutil, subprocess, sys, tempfile
+import html, json, os, re, shutil, subprocess, sys, tempfile
+import howto  # «typed in the wrong layout» help pages with a converter (howto.py)
 import alt   # «Punto Switcher alternative» pages (alt.py)
 from pathlib import Path
 
 BASE = "https://klbk.github.io/aura-switcher/"
 # visit counter (GoatCounter: no cookies, no personal data); added only to published pages, not while rendering
 COUNTER = '<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 SRC = Path(__file__).resolve().parent
-ASSETS = ["icon.svg", "favicon-48.png", "favicon-96.png", "favicon-192.png", "apple-touch-icon.png", "og.jpg", "latest.js", "i18n-more.js", "seo.js", "shared.js", "google8a7be41a4753a620.html", "f9834e666c1005df874f5c53d176ecc3.txt"]  # last two: Search Console + IndexNow (Bing) keys, keep
+ASSETS = ["icon.svg", "favicon-48.png", "favicon-96.png", "favicon-192.png", "apple-touch-icon.png", "og.jpg", "latest.js", "i18n-more.js", "seo.js", "shared.js", "shot-uk.jpg", "shot-en.jpg", "google8a7be41a4753a620.html", "f9834e666c1005df874f5c53d176ecc3.txt"]  # last two: Search Console + IndexNow (Bing) keys, keep
 
 out = Path(sys.argv[1]).resolve()
 VERSION = re.search(r'version: "([^"]+)"', (SRC / "latest.js").read_text()).group(1)
@@ -75,6 +76,7 @@ for l in langs:
     (out / l / "index.html").write_text(finish(render(page), f"{BASE}{l}/", True))
 (out / "index.html").write_text(finish(render(src), BASE, False))
 alt_urls = alt.build(out, SRC)   # static landing pages for "Punto Switcher alternative" searches
+alt_urls["howto"] = howto.build(out, re.search(r"<style>(.*?)</style>", src, re.S).group(1))
 today = __import__("datetime").date.today().isoformat()
 alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{l}/"/>' for l in langs) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
