@@ -5,7 +5,7 @@ const T = {
     name: "Українська", title: "AURA Switcher — розкладка виправляється сама",
     badge: "Бета 0.13 · безкоштовно · без реєстрації",
     h1: "Пишіть.<br>Розкладку <span class=\"hl\">AURA</span> виправить сама",
-    lead: "Набрали «ghbdsn» замість «привіт»? AURA помітить і виправить одразу після пробілу. Для macOS і Windows.",
+    lead: "Автоматичний перемикач розкладки для macOS і Windows. Набрали «ghbdsn» замість «привіт»? AURA виправить одразу після пробілу.",
     dlMac: "Завантажити для Mac", dlWin: "Для Windows",
     demoWrong: "Не та розкладка…", demoFixed: "Виправлено після пробілу",
     fTitle: "Все, що потрібно. Нічого зайвого",
@@ -29,7 +29,7 @@ const T = {
     name: "English", title: "AURA Switcher — your keyboard layout fixes itself",
     badge: "Beta 0.13 · free · no sign-up",
     h1: "Just type.<br><span class=\"hl\">AURA</span> fixes the layout",
-    lead: "Typed “ghbdsn” instead of “привіт”? AURA notices and fixes it right after Space. For macOS and Windows.",
+    lead: "An automatic keyboard layout switcher for Mac and Windows. Typed “ghbdsn” instead of “привіт”? AURA fixes it right after Space.",
     dlMac: "Download for Mac", dlWin: "For Windows",
     demoWrong: "Wrong layout…", demoFixed: "Fixed after Space",
     fTitle: "Everything you need. Nothing you don't",
@@ -484,7 +484,8 @@ function detectLang() {
   return "en";
 }
 
-const ALT_PAGES = {  // competitor -> language -> [slug, link text]; pages are built by alt.py (uk and en only)
+const ALT_PAGES = {  // competitor or help page -> language -> [slug, link text]; built by alt.py and howto.py (uk and en only)
+  howto: { uk: ["ne-ta-rozkladka", "Набрали не в тій розкладці? Як виправити →"], en: ["wrong-keyboard-layout", "Typed in the wrong layout? How to fix it →"] },
   punto: { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] },
   caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] },
   everylang: { uk: ["analog-everylang", "Детальне порівняння з EveryLang →"], en: ["everylang-alternative", "Detailed comparison with EveryLang →"] },
@@ -500,6 +501,8 @@ function setLang(l) {
     if (a.classList.contains("altlink")) a.hidden = !x;
     if (x) { a.href = up + l + "/" + x[0] + "/"; if (a.classList.contains("altlink")) a.textContent = x[1]; } else a.removeAttribute("href");
   });
+  const shot = document.getElementById("shot");  // menu picture: Ukrainian or English
+  if (shot) { shot.src = (document.documentElement.dataset.page ? "../" : "") + "shot-" + (l === "uk" ? "uk" : "en") + ".jpg"; shot.alt = l === "uk" ? "Меню AURA Switcher: автовиправлення, винятки та мова для програми" : "AURA Switcher menu: auto-correction, exceptions and a language per app"; }
   const name = document.getElementById("langName"); if (name) name.textContent = T[l].name;
   const fl = document.getElementById("langFlag"); if (fl) fl.src = FLAGS + l + ".svg";
   if (langModal) {
