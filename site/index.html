@@ -176,6 +176,8 @@ footer strong { color:var(--text); }
   .steps { grid-template-columns:1fr; } .navr .btn.light { display:none; } .brand { white-space:nowrap; }
 }
 @media (max-width:520px) { #langName, .navr .coffee span { display:none; } .langbtn { padding:7px 10px; } }
+@media (max-width:420px) { .brand { gap:8px; font-size:15px; } .navr { gap:6px; } .navr .btn.sm { padding-left:11px; padding-right:11px; } }
+@media (max-width:380px) { .navr .coffee { display:none; } }
 @media (max-width:360px) { .brand { gap:8px; font-size:15px; } .brand img { width:24px; height:24px; } .navr { gap:6px; } }
 @media (prefers-reduced-motion:reduce) { .aurora i { animation:none; } }
 .cmp { overflow-x:auto; border:1px solid var(--line); border-radius:18px; background:var(--card); }
@@ -198,6 +200,7 @@ footer strong { color:var(--text); }
   <div class="brand"><img src="icon.svg" alt="">AURA Switcher</div>
   <div class="navr">
     <div class="langsel" id="langSel"><button class="langbtn" aria-haspopup="dialog"><img class="flag" id="langFlag" alt="" width="20" height="20"><span id="langName"></span></button></div>
+    <a class="altlink btn ghost sm" data-alt="blog" hidden></a>
     <a class="btn coffee sm" href="https://donatello.to/aura-switcher" target="_blank" rel="noopener">☕ <span data-t="donate"></span></a>
     <a class="btn light sm" href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-mac.zip" data-t="dlMac"></a>
   </div>
@@ -267,14 +270,14 @@ footer strong { color:var(--text); }
     <tbody>
         <tr><th>macOS</th><td><bdi dir="ltr">13+</bdi></td><td><span class="yes">✓</span></td><td><bdi dir="ltr">12+</bdi></td><td><span class="no">✕</span></td><td><bdi dir="ltr">10.15+</bdi></td><td><bdi dir="ltr">14+</bdi></td><td><span class="no">—</span></td></tr>
         <tr><th>Windows</th><td><bdi dir="ltr">10, 11</bdi><br>Microsoft Store</td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><bdi dir="ltr">7+</bdi></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="yes">✓</span></td></tr>
-        <tr><th><span data-t="cmpAuto"></span></th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span data-t="cmpBeta"></span></td><td><span class="no">—</span></td></tr>
+        <tr><th><span data-t="cmpAuto"></span></th><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span data-t="cmpBeta"></span></td><td><span class="yes">✓</span></td></tr>
         <tr><th><span data-t="cmpFix"></span></th><td>⇧⇧</td><td>Shift+Break</td><td>⇧⇧</td><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td>⇧⇧</td><td>Pause / Scroll</td></tr>
         <tr><th><span data-t="cmpUk"></span></th><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span class="no">✕</span></td><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span data-t="cmpBeta"></span></td><td><span class="no">—</span></td></tr>
         <tr><th><span data-t="cmpLangs"></span></th><td>49</td><td><bdi dir="ltr">EN, RU</bdi></td><td><bdi dir="ltr">EN, RU</bdi></td><td>21</td><td><span class="no">—</span></td><td><span data-t="cmpPairs"></span></td><td><span class="no">—</span></td></tr>
         <tr><th><span data-t="cmpApps"></span></th><td><span class="yes">✓</span></td><td><span class="no">—</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="yes">✓</span></td><td><span class="no">—</span></td></tr>
         <tr><th><span data-t="cmpData"></span></th><td><span data-t="cmpUpd"></span></td><td><span data-t="cmpStats"></span></td><td><span data-t="cmpNoPd"></span></td><td><span class="no">—</span></td><td><span data-t="cmpDiag"></span></td><td><span data-t="cmpLic"></span></td><td><span class="no">—</span></td></tr>
         <tr><th><span data-t="cmpOpen"></span></th><td>GPL-3.0</td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td><span class="no">—</span></td><td><span class="no">✕</span></td><td><span class="no">—</span></td><td>GPL-2.0+</td></tr>
-        <tr><th><span data-t="cmpPrice"></span></th><td><span data-t="cmpFree"></span></td><td><span data-t="cmpPersonal"></span></td><td>$4.99 / <span data-t="cmpYear"></span></td><td><span data-t="cmpPaid"></span></td><td>$7.99+ / <span data-t="cmpYear"></span></td><td>$14.99 <span data-t="cmpOnce"></span></td><td><span data-t="cmpFree"></span></td></tr>
+        <tr><th><span data-t="cmpPrice"></span></th><td><span data-t="cmpFree"></span></td><td><span data-t="cmpPersonal"></span></td><td>$4.99 / <span data-t="cmpYear"></span><br><bdi dir="ltr">Windows Classic:</bdi> <span data-t="cmpFree"></span></td><td><span data-t="cmpPaid"></span></td><td>$7.99+ / <span data-t="cmpYear"></span></td><td>$14.99 <span data-t="cmpOnce"></span></td><td><span data-t="cmpFree"></span></td></tr>
     </tbody>
   </table></div>
   <p class="cmpnote" data-t="cmpNote"></p>
