@@ -354,6 +354,47 @@ def _others(lang):
 <p>The layout, free, on Mac and Windows, with Ukrainian and open code. If you miss something from this list in AURA, tell us: it is useful to know.</p>
 <p class="cmpnote">From the products’ official pages, 25 December 2026. Names are trademarks of their owners.</p>"""
 
+def _systems(lang):
+    if lang == "uk":
+        return f"""
+<p>AURA Switcher є для macOS і Windows. Функції й меню однакові, але системи по-різному пускають програми до клавіатури, тож є відмінності.</p>
+<h2>Що однаково</h2>
+<p>Виправлення після пробілу, подвійний Shift, «Мої слова», винятки та мова для окремої програми, 49 мов. Набраний текст не зберігається й не надсилається.</p>
+<h2>На Mac</h2>
+<ul>
+<li>macOS 13 або новіша, Apple Silicon та Intel. Живе в рядку меню.</li>
+<li>Потрібні два дозволи: «Універсальний доступ» і «Моніторинг введення».</li>
+<li>Слова перевіряє словник macOS.</li>
+<li>Слово перед Enter саме не виправляється: допишіть пробіл або натисніть двічі Shift.</li>
+</ul>
+<h2>На Windows</h2>
+<ul>
+<li>Windows 10 або 11, звичайні ПК (x64) і ARM64 (на реальному ARM-пристрої ще не перевірена). Живе в треї.</li>
+<li>Дозволів не треба. Можна взяти з {a(STORE, "Microsoft Store")} або файлом із {a(EXE, "GitHub")}.</li>
+<li>Слова перевіряє перевірка правопису Windows: додайте потрібні мови в «Параметри → Час і мова».</li>
+<li>Виправляє й слово перед Enter.</li>
+<li>Не бачить натискань у програмах, запущених від імені адміністратора.</li>
+</ul>"""
+    return f"""
+<p>AURA Switcher runs on macOS and Windows. Features and menu are the same, but the systems let programs reach the keyboard in different ways, so there are differences.</p>
+<h2>What is the same</h2>
+<p>Fixing after Space, double Shift, “My words”, exclusions and a language per app, 49 languages. Typed text is not stored or sent.</p>
+<h2>On Mac</h2>
+<ul>
+<li>macOS 13 or later, Apple Silicon and Intel. Lives in the menu bar.</li>
+<li>Needs two permissions: Accessibility and Input Monitoring.</li>
+<li>Words are checked with the macOS dictionary.</li>
+<li>A word followed by Enter is not fixed by itself: add a space or press Shift twice.</li>
+</ul>
+<h2>On Windows</h2>
+<ul>
+<li>Windows 10 or 11, regular PCs (x64) and ARM64 (not yet tested on a real ARM device). Lives in the tray.</li>
+<li>No permissions needed. Get it from the {a(STORE, "Microsoft Store")} or as a file from {a(EXE, "GitHub")}.</li>
+<li>Words are checked with the Windows spell checker: add the languages you need in Settings → Time &amp; language.</li>
+<li>The word before Enter is fixed too.</li>
+<li>It can’t see keys in programs run as administrator.</li>
+</ul>"""
+
 DATE = "2026-12-25"
 POSTS = [
   {"slug": {"uk": "chym-zaminyty-punto-switcher", "en": "punto-switcher-replacements"}, "body": _punto,
@@ -380,6 +421,9 @@ POSTS = [
   {"slug": {"uk": "shcho-vmiiut-inshi-peremykachi", "en": "what-other-switchers-do-better"}, "body": _others,
    "uk": ("Що вміють інші перемикачі, а AURA — ні", "Коли краще взяти Caramba, EveryLang, Mahou чи інший."),
    "en": ("What other switchers do that AURA doesn’t", "When to pick Caramba, EveryLang, Mahou or another one.")},
+  {"slug": {"uk": "aura-na-mac-i-windows", "en": "aura-on-mac-and-windows"}, "body": _systems,
+   "uk": ("AURA на Mac і Windows: що однакове, а що різне", "Дозволи, словники, Enter та інші відмінності між системами."),
+   "en": ("AURA on Mac and Windows: what is the same and what differs", "Permissions, dictionaries, Enter and other differences between the systems.")},
 ]
 
 def url(lang, post=None): return f"{BASE}{lang}/blog/" + (f"{post['slug'][lang]}/" if post else "")
