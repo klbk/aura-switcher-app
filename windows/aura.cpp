@@ -571,7 +571,7 @@ static DWORD WINAPI hookThread(LPVOID) {
 // so the converted text was not selected again
 static void sendKey(WORD vk, bool shift = false) {
     vector<INPUT> in;
-    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = (up ? KEYEVENTF_KEYUP : 0) | (v == VK_LEFT || v == VK_RIGHT ? KEYEVENTF_EXTENDEDKEY : 0); i.ki.dwExtraInfo = kMagic; in.push_back(i); };
+    auto add = [&](WORD v, bool up) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = (up ? KEYEVENTF_KEYUP : 0) | (v == VK_LEFT || v == VK_RIGHT || v == VK_DELETE ? KEYEVENTF_EXTENDEDKEY : 0); i.ki.dwExtraInfo = kMagic; in.push_back(i); };
     if (shift) add(VK_SHIFT, false);
     add(vk, false); add(vk, true);
     if (shift) add(VK_SHIFT, true);
@@ -660,6 +660,10 @@ static void typeKeysIn(const wstring& s, HKL hkl) {
         pauseMs(c == L' ' && at + 1 < s.size() ? 80 : 12);
     }
 }
+static int uiaSelectionState();
+// a browser's address bar completes the typed text and selects the rest after the caret: the first Backspace would only
+// delete that, and the first letter would stay. Forward Delete drops it
+static void dropCompletion() { if (!testSink && uiaSelectionState() == 1) sendKey(VK_DELETE); }
 static void replaceIn(int count, const wstring& s, const Layout& l, bool literal = false) {
     holdKeys();   // the user's keys wait until the message is handled (releaseKeys in wndProc)
     bool switched = false;
@@ -670,6 +674,7 @@ static void replaceIn(int count, const wstring& s, const Layout& l, bool literal
     // let the app finish the user's own space first (Notepad dropped a whole Backspace burst right after it), and
     // apply the Backspaces before the text («ыыло» instead of «было» in Notepad)
     pauseMs(25);
+    if (count > 0) dropCompletion();
     for (int i = 0; i < count; i++) sendKey(VK_BACK);
     // Win11 Notepad sometimes applies the last Backspaces after the first new letters («ривіт»): 30 ms lost
     // 2–4 of 20 replacements, double ⇧ and auto-correction alike; 100 ms lost none of 60
@@ -1476,7 +1481,7 @@ static void noteRevert(unsigned at, const wstring& locale) {
 
 // selects `s`, the text before the caret, again
 static void selectBack(const wstring& s) {
-    if (uiaSelectionState() == 1) sendKey(VK_DELETE);   // a browser's completion, selected after the caret
+    dropCompletion();
     IUIAutomationTextRange* range = !lstrcmpiW(fgExe().c_str(), L"notepad.exe") ? uiaTextBeforeCaret(s) : nullptr;
     if (!range || FAILED(range->Select())) reselect(s);
     if (range) range->Release();
