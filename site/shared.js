@@ -1,4 +1,4 @@
-// Texts, language switch and the typing demo for the AURA site.
+// Texts and language switch for the AURA site; the typing demo is in demo.js.
 // Site languages: uk, en, pl, de, es, fr. Russian browsers get Ukrainian (as in the app).
 const T = {
   uk: {
@@ -7,7 +7,7 @@ const T = {
     h1: "Пишіть.<br>Розкладку <span class=\"hl\">AURA</span> виправить сама",
     lead: "Автоматичний перемикач розкладки для macOS і Windows. Набрали «ghbdsn» замість «привіт»? AURA виправить одразу після пробілу.",
     dlMac: "Завантажити для Mac", dlWin: "Для Windows",
-    demoWrong: "Не та розкладка…", demoFixed: "Виправлено після пробілу",
+    demoFixed: "Виправлено після пробілу",
     fTitle: "Все, що потрібно. Нічого зайвого",
     f1h: "Автовиправлення", f1p: "Набрали слово не в тій розкладці — після пробілу воно стає правильним, а розкладка перемикається.",
     f2h: "Подвійний Shift", f2p: "Двічі натисніть <kbd>Shift</kbd> — останнє слово або виділений текст перекладеться в іншу розкладку.",
@@ -31,7 +31,7 @@ const T = {
     h1: "Just type.<br><span class=\"hl\">AURA</span> fixes the layout",
     lead: "An automatic keyboard layout switcher for Mac and Windows. Typed “ghbdsn” instead of “привіт”? AURA fixes it right after Space.",
     dlMac: "Download for Mac", dlWin: "For Windows",
-    demoWrong: "Wrong layout…", demoFixed: "Fixed after Space",
+    demoFixed: "Fixed after Space",
     fTitle: "Everything you need. Nothing you don't",
     f1h: "Auto-correction", f1p: "Typed a word in the wrong layout — after Space it becomes right, and the layout switches.",
     f2h: "Double Shift", f2p: "Press <kbd>Shift</kbd> twice — the last word or the selected text is converted to another layout.",
@@ -55,7 +55,7 @@ const T = {
     h1: "Po prostu pisz.<br><span class=\"hl\">AURA</span> poprawi układ",
     lead: "Wpisałeś „ghbdsn” zamiast „привіт”? AURA to zauważy i poprawi zaraz po spacji. Dla macOS i Windows.",
     dlMac: "Pobierz na Maca", dlWin: "Na Windows",
-    demoWrong: "Zły układ…", demoFixed: "Poprawione po spacji",
+    demoFixed: "Poprawione po spacji",
     fTitle: "Wszystko, czego potrzebujesz. Nic zbędnego",
     f1h: "Autokorekta", f1p: "Słowo wpisane w złym układzie po spacji staje się poprawne, a układ się przełącza.",
     f2h: "Podwójny Shift", f2p: "Naciśnij dwa razy <kbd>Shift</kbd> — ostatnie słowo lub zaznaczony tekst przejdzie na inny układ.",
@@ -79,7 +79,7 @@ const T = {
     h1: "Einfach tippen.<br><span class=\"hl\">AURA</span> korrigiert das Layout",
     lead: "„ghbdsn“ statt „привіт“ getippt? AURA bemerkt es und korrigiert es direkt nach der Leertaste. Für macOS und Windows.",
     dlMac: "Für Mac laden", dlWin: "Für Windows",
-    demoWrong: "Falsches Layout…", demoFixed: "Nach der Leertaste korrigiert",
+    demoFixed: "Nach der Leertaste korrigiert",
     fTitle: "Alles, was du brauchst. Nichts Überflüssiges",
     f1h: "Autokorrektur", f1p: "Ein Wort im falschen Layout getippt — nach der Leertaste ist es richtig, und das Layout wechselt.",
     f2h: "Doppel-Shift", f2p: "Drücke zweimal <kbd>Shift</kbd> — das letzte Wort oder der markierte Text wechselt in ein anderes Layout.",
@@ -103,7 +103,7 @@ const T = {
     h1: "Solo escribe.<br><span class=\"hl\">AURA</span> corrige la distribución",
     lead: "¿Escribiste «ghbdsn» en lugar de «привіт»? AURA lo detecta y lo corrige justo después del espacio. Para macOS y Windows.",
     dlMac: "Descargar para Mac", dlWin: "Para Windows",
-    demoWrong: "Distribución equivocada…", demoFixed: "Corregido tras el espacio",
+    demoFixed: "Corregido tras el espacio",
     fTitle: "Todo lo que necesitas. Nada más",
     f1h: "Autocorrección", f1p: "¿Escribiste una palabra con la distribución equivocada? Tras el espacio queda bien y la distribución cambia.",
     f2h: "Doble Shift", f2p: "Pulsa <kbd>Shift</kbd> dos veces: la última palabra o el texto seleccionado pasa a otra distribución.",
@@ -127,7 +127,7 @@ const T = {
     h1: "Tapez, tout simplement.<br><span class=\"hl\">AURA</span> corrige la disposition",
     lead: "Vous avez tapé « ghbdsn » au lieu de « привіт » ? AURA le remarque et corrige juste après l’espace. Pour macOS et Windows.",
     dlMac: "Télécharger pour Mac", dlWin: "Pour Windows",
-    demoWrong: "Mauvaise disposition…", demoFixed: "Corrigé après l’espace",
+    demoFixed: "Corrigé après l’espace",
     fTitle: "Tout ce qu’il faut. Rien de superflu",
     f1h: "Correction auto", f1p: "Un mot tapé dans la mauvaise disposition devient correct après l’espace, et la disposition change.",
     f2h: "Double Maj", f2p: "Appuyez deux fois sur <kbd>Shift</kbd> : le dernier mot ou le texte sélectionné passe dans une autre disposition.",
@@ -587,32 +587,3 @@ if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.p
   document.querySelectorAll(".copylink").forEach(b => b.onclick = () => { count("copy-link"); copy(b); });
 }
 setLang(lang);
-
-// demo: a word typed in the wrong layout, fixed after Space — examples match the visitor's language
-// [typed, fixed, layout it was typed in, layout AURA switches to]; Ukrainian layout = ЙЦУКЕН on QWERTY keys
-const words = {
-  uk: [["ghbdsn", "привіт", "EN", "УК"], ["руддщ", "hello", "УК", "EN"], ["ntrcn", "текст", "EN", "УК"]],
-  en: [["руддщ", "hello", "УК", "EN"], ["kalhmera", "καλημερα", "EN", "ΕΛ"], ["ghbdsn", "привіт", "EN", "УК"], ["akuo", "שלום", "EN", "עב"]],
-  pl: [["вщикн", "dobry", "УК", "PL"], ["ghbdsn", "привіт", "PL", "УК"], ["цшефь", "witam", "УК", "PL"]],
-  de: [["рфддщ", "hallo", "УК", "DE"], ["ghbdsn", "привіт", "DE", "УК"], ["вфтлу", "danke", "УК", "DE"]],
-  es: [["рщдф", "hola", "УК", "ES"], ["ghbdsn", "привіт", "ES", "УК"], ["пкфсшфі", "gracias", "УК", "ES"]],
-  fr: [["ищтощгк", "bonjour", "УК", "FR"], ["ghbdsn", "привіт", "FR", "УК"], ["ійдге", "salut", "УК", "FR"]], // AZERTY keys
-};
-if (typeof MORE_WORDS !== "undefined") Object.assign(words, MORE_WORDS);
-const $ = id => document.getElementById(id);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-(async function loop() {
-  const text = $("demoText"), chip = $("demoChip"), status = $("demoStatus");
-  if (!text) return;
-  for (let i = 0, cur = lang; ; i++) {
-    if (cur !== lang) { cur = lang; i = 0; }  // language switched — start its own examples
-    const list = words[lang] || words.en;
-    const [wrong, right, from, to] = list[i % list.length];
-    chip.textContent = from; chip.classList.remove("fixed"); status.textContent = "";
-    for (let n = 0; n <= wrong.length; n++) { text.innerHTML = `<span class="wrong">${wrong.slice(0, n)}</span><span class="caret"></span>`; await sleep(120); }
-    status.textContent = T[lang].demoWrong; await sleep(700);
-    text.innerHTML = `<span class="right" dir="auto">${right}</span>&nbsp;<span class="caret"></span>`;
-    chip.textContent = to; chip.classList.add("fixed"); status.textContent = T[lang].demoFixed;
-    await sleep(2400);
-  }
-})();
