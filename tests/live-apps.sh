@@ -45,7 +45,7 @@ open_code() { open -na "Visual Studio Code" --args --user-data-dir=$T/code --ext
     && osascript -e 'tell application "System Events" to keystroke "n" using command down' >/dev/null; sleep 2; }
 text() { # current text of the test document / page (never reads anything else)
   case $1 in
-    TextEdit) osascript -e 'tell application "System Events" to key code 53'; sleep 0.5
+    TextEdit) sleep 0.5   # no key here: after any key double ⇧ no longer takes the converted selection back
               osascript -e "tell application \"TextEdit\" to get text of document of window id $WID" ;;
     Chrome) osascript -e "tell application \"System Events\" to get name of front window of (first process whose unix id is $APPPID)" | sed 's/ - Google Chrome.*//;s/ — .*//' ;;
     *) echo "(not readable)" ;;

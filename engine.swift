@@ -366,7 +366,7 @@ final class Engine {
 
     var active: Bool { settings.enabled && !frontIsGame && !settings.excluded.contains(frontBundle) }
 
-    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; onScreen = nil; handsOff = false; lastFix = nil }
+    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; onScreen = nil; handsOff = false; lastFix = nil; selInPlace = nil }
     /// the user went back into the text (Backspace over a space, arrows) or switched the layout in the middle of a
     /// word: until the next space AURA neither checks nor converts what is typed — it's the user's own word
     var handsOff = false
@@ -520,6 +520,7 @@ final class Engine {
 
     /// never blocks input; heavy work runs after the tap returns
     func handleKey(_ e: CGEvent) {
+        selInPlace = nil
         let code = UInt16(e.getIntegerValueField(.keyboardEventKeycode))
         let f = e.flags
         if !f.intersection([.maskCommand, .maskControl, .maskAlternate]).isEmpty { reset(); typedUnknown = true; return }
@@ -970,6 +971,7 @@ final class Engine {
         // a password field: the typed keys are not converted and nothing is copied; the double tap only switches the layout
         if focusIsSecure() { cycleLayout(); return }
         let sel = axSelectedText()
+        if let put = selInPlace, convertAgain(put, selected: sel) { return }
         if let sel, !sel.isEmpty { convertSelection(sel); return }
         // the word being typed, or the previous one right after a single space; after two or more spaces the text
         // stays as it is and double ⇧ only switches the layout
@@ -1225,17 +1227,28 @@ final class Engine {
         // after the original came back, the next press converts it anew
         lastSelOut = restored ? nil : out; lastSelLang = dstIdx
         select(dst)
-        // browsers (Google's search field, the address bar) add a suggestion after the typed text, selected after the caret:
-        // ⇧← would then shrink that selection instead of reselecting the text. Give the page a moment, drop the completion, reselect.
-        let n = out.count
-        func reselect() {
-            if Engine.reselectDropsCompletion(selectedLength: selectedRangeLength(), outCount: n) { postKey(117) }  // Forward Delete
-            for _ in 0..<n { postKey(123, flags: .maskShift) } // reselect (⇧← moves by character)
-        }
-        if webEngine(frontBundle) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { reselect() } } else { reselect() }
+        // not selected again here: the tap only listens, so the next letter typed would replace the selection before
+        // AURA sees it. The next double ⇧ selects it (convertAgain)
+        selInPlace = out
     }
 
-    /// after the converted text is typed, a selected range right behind the caret is a browser's completion, not ours
+    /// the text AURA put in place of a selection, while the caret is still right after it: any key, click or app
+    /// switch forgets it
+    var selInPlace: String?
+
+    /// double ⇧ again: selects that text (⇧← moves by character) and converts it, as if the user had selected it
+    func convertAgain(_ put: String, selected: String?) -> Bool {
+        if selected == put { return false }   // selected already
+        if let seen = textBeforeCaret(put.utf16.count), seen != put { return false }
+        // browsers (Google's search field, the address bar) add a suggestion after the typed text, selected after the caret:
+        // ⇧← would then shrink that selection instead of selecting the text. Drop the completion first
+        if Engine.reselectDropsCompletion(selectedLength: selectedRangeLength(), outCount: put.count) { postKey(117) }  // Forward Delete
+        for _ in 0..<put.count { postKey(123, flags: .maskShift) }
+        convertSelection(put)
+        return true
+    }
+
+    /// after the converted text was typed, a selected range right behind the caret is a browser's completion, not ours
     static func reselectDropsCompletion(selectedLength: Int?, outCount: Int) -> Bool { isInlineCompletion(selectedLength: selectedLength, typedLetters: outCount) }
 
     // MARK: selection
