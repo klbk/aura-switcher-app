@@ -154,22 +154,13 @@ def load():
         "EXTRA": const(shared, "EXTRA", env), "EXTRA_KEYS": const(shared, "EXTRA_KEYS", env),
         "PHONE_NOTE": const(shared, "PHONE_NOTE", env), "MORE": const(more_src, "MORE", env), "SEO": const(seo_src, "SEO", env), "U": const(upd_src, "U", env),
     }
+    # the menu table exactly as menu_i18n.py assembles it (everything above its code generator)
     mi = (ROOT / "tools" / "menu_i18n.py").read_text()
-    keys_ns = {}
-    exec(re.search(r"^KEYS = \[.*?\]", mi, re.M | re.S).group(), keys_ns)
-    blocks = re.search(r'^LANGS = """\n(.*?)"""', mi, re.M | re.S).group(1).strip().split("\n\n")
-    menu = {}
-    new_ns = {}   # 0.11 strings live in NEW (menu_i18n.py): appended keys + the reworded "app"
-    exec(re.search(r"^NEW = \{.*?^\}", mi, re.M | re.S).group(), new_ns)
-    extra = ("hotkey", "off", "settings")
-    for b in blocks:
-        head, *lines = b.split("\n")
-        code, name = head.split(" ", 1)
-        lines += [new_ns["NEW"][k][code] for k in extra]
-        lines[keys_ns["KEYS"].index("app")] = new_ns["NEW"]["app"][code]
-        assert len(lines) == len(keys_ns["KEYS"]), code
-        menu[code] = (name, dict(zip(keys_ns["KEYS"], lines)))
-    src["MENU_KEYS"], src["MENU"] = keys_ns["KEYS"], menu
+    ns = {"__file__": str(ROOT / "tools" / "menu_i18n.py")}
+    exec(mi.split('\nSWIFT_REGIONS = ')[0], ns)
+    menu = {code: (name, dict(zip(ns["KEYS"], lines))) for code, name, lines in ns["langs"]}
+    for _, strings in menu.values(): strings["app"] = strings["app"].rstrip()
+    src["MENU_KEYS"], src["MENU"] = ns["KEYS"], menu
     ver = re.search(r"^VERSION=\$\{VERSION:-([\d.]+)\}", (ROOT / "build.sh").read_text(), re.M).group(1)
     return src, ver
 

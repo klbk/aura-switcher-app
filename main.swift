@@ -31,7 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if UserDefaults.standard.object(forKey: "loginSet") == nil {
             try? SMAppService.mainApp.register()
             UserDefaults.standard.set(true, forKey: "loginSet")
+            UserDefaults.standard.set(true, forKey: "welcome")  // shown once, when AURA first gets access
         }
+        engine.onSuggestWord = { [weak self] w in self?.suggestWord(w) }
 
         DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String),
                                                             object: nil, queue: .main) { _ in
@@ -76,11 +78,57 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard engine.tap == nil else { return }
         NSLog("AURA trusted=\(AXIsProcessTrusted()) listen=\(CGPreflightListenEventAccess()) layouts=\(engine.layouts.map(\.lang)) spell=\(NSSpellChecker.shared.availableLanguages) cur=\(currentLang() ?? "nil")")
         // listen-only taps are created even without access but then receive nothing
-        if AXIsProcessTrusted(), engine.start() { retrying = false; NSLog("AURA tap ok"); updateTitle(); return }
+        if AXIsProcessTrusted(), engine.start() { retrying = false; NSLog("AURA tap ok"); updateTitle(); welcome(); return }
         showWarning()
         if retrying { return }
         retrying = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.retrying = false; self.startTap() }
+    }
+
+    /// first launch: where the icon is and what the double tap does
+    func welcome() {
+        guard UserDefaults.standard.bool(forKey: "welcome") else { return }
+        UserDefaults.standard.removeObject(forKey: "welcome")
+        RunLoop.main.perform {   // not a main-queue block: the alert's loop would hold the queue, and auto-correction with it
+            let a = NSAlert()
+            a.messageText = "AURA Switcher"
+            a.informativeText = L("firstRunMac") + "\n\n" + L("hint")
+            NSApp.activate(ignoringOtherApps: true)
+            a.runModal()
+        }
+    }
+
+    /// a small button under the menu-bar item: never correct this word again. Goes away by itself. A panel that cannot
+    /// become key: an NSPopover took the keyboard, and the word being taken back never reached the text
+    var suggestion: NSPanel?
+    func suggestWord(_ w: String) {
+        guard let anchor = item.button?.window else { return }
+        let b = NSButton(title: L("neverFix").replacingOccurrences(of: "{w}", with: w), target: self, action: #selector(neverFix(_:)))
+        b.identifier = NSUserInterfaceItemIdentifier(w)
+        b.sizeToFit()
+        let size = NSSize(width: b.frame.width + 24, height: b.frame.height + 20)
+        var x = anchor.frame.midX - size.width / 2
+        if let area = anchor.screen?.visibleFrame { x = min(max(x, area.minX + 4), area.maxX - size.width - 4) }
+        let p = NSPanel(contentRect: NSRect(origin: NSPoint(x: x, y: anchor.frame.minY - size.height - 4), size: size),
+                        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        p.isReleasedWhenClosed = false
+        p.level = .popUpMenu
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        p.isOpaque = false; p.backgroundColor = .clear
+        let v = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        v.material = .popover; v.state = .active
+        v.wantsLayer = true; v.layer?.cornerRadius = 10
+        b.setFrameOrigin(NSPoint(x: 12, y: 10))
+        v.addSubview(b)
+        p.contentView = v
+        suggestion?.close()
+        suggestion = p
+        p.orderFrontRegardless()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { p.close() }
+    }
+    @objc func neverFix(_ b: NSButton) {
+        if let w = b.identifier?.rawValue, !s.words.contains(w) { s.words.append(w) }
+        suggestion?.close()
     }
 
     func updateTitle() {
@@ -183,7 +231,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let hi = NSMenuItem(title: hkTitle, action: nil, keyEquivalent: ""); hi.submenu = hkMenu
         m.addItem(hi)
         if engine.tap == nil { add(m, L("access"), enabled: true) {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!) } }
+            let pane = AXIsProcessTrusted() ? "Privacy_ListenEvent" : "Privacy_Accessibility"   // the one that is missing
+            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?" + pane)!) } }
         if let w = engine.offerWord, !s.words.contains(w) {
             add(m, "＋ «\(w)» → " + L("words").replacingOccurrences(of: "…", with: "")) { self.s.words.append(w) }
         }
@@ -208,8 +257,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let setMenu = NSMenu()
         toggle(setMenu, L("sound"), s.sound, enabled: s.enabled) { self.s.sound.toggle(); if self.s.sound { Sounds.play(Sounds.auto) } }
         toggle(setMenu, L("skipAfterSwitch"), s.skipFirstAfterSwitch, enabled: s.enabled && s.auto) { self.s.skipFirstAfterSwitch.toggle() }
-        toggle(setMenu, L("ukApostrophe"), s.ukApostrophe, enabled: s.enabled && s.auto) { self.s.ukApostrophe.toggle() }
-        toggle(setMenu, L("ukG"), s.ukG, enabled: s.enabled && s.auto) { self.s.ukG.toggle() }
+        if engine.layouts.contains(where: { $0.lang == "uk" }) {   // Ukrainian spelling: only with a Ukrainian layout
+            toggle(setMenu, L("ukApostrophe"), s.ukApostrophe, enabled: s.enabled && s.auto) { self.s.ukApostrophe.toggle() }
+            toggle(setMenu, L("ukG"), s.ukG, enabled: s.enabled && s.auto) { self.s.ukG.toggle() }
+        }
         let login = SMAppService.mainApp.status == .enabled
         toggle(setMenu, L("login"), login) {
             if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }

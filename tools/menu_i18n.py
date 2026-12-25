@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2440,16 +2440,68 @@ cy|Dangosydd|Llythrennau|Baner|Eicon
 """
 ind = {r.split("|")[0]: r.split("|")[1:] for r in IND.strip().split("\n")}
 
+# code | first run on the Mac | the button that adds a word to «My words» after it was taken back twice
+MAC = """
+en|AURA Switcher is running. Click its icon in the menu bar to open the menu|Don't correct “{w}” anymore
+uk|AURA Switcher працює. Натисніть її значок у рядку меню, щоб відкрити меню|Більше не виправляти «{w}»
+pl|AURA Switcher działa. Kliknij jej ikonę na pasku menu, aby otworzyć menu|Nie poprawiaj więcej „{w}”
+de|AURA Switcher läuft. Klicken Sie auf das Symbol in der Menüleiste, um das Menü zu öffnen|„{w}“ nicht mehr korrigieren
+es|AURA Switcher está en marcha. Haz clic en su icono en la barra de menús para abrir el menú|No volver a corregir «{w}»
+fr|AURA Switcher est lancé. Cliquez sur son icône dans la barre des menus pour ouvrir le menu|Ne plus corriger « {w} »
+it|AURA Switcher è in esecuzione. Fai clic sulla sua icona nella barra dei menu per aprire il menu|Non correggere più «{w}»
+pt|O AURA Switcher está em execução. Clique no ícone na barra de menus para abrir o menu|Não corrigir mais “{w}”
+tr|AURA Switcher çalışıyor. Menüyü açmak için menü çubuğundaki simgesine tıklayın|“{w}” artık düzeltilmesin
+nl|AURA Switcher is actief. Klik op het symbool in de menubalk om het menu te openen|“{w}” niet meer corrigeren
+cs|AURA Switcher běží. Kliknutím na ikonu v řádku nabídek otevřete nabídku|Už neopravovat „{w}“
+sv|AURA Switcher körs. Klicka på symbolen i menyraden för att öppna menyn|Rätta inte ”{w}” längre
+fi|AURA Switcher on käynnissä. Avaa valikko napsauttamalla kuvaketta valikkorivillä|Älä enää korjaa sanaa ”{w}”
+ro|AURA Switcher rulează. Faceți clic pe pictograma din bara de meniu pentru a deschide meniul|Nu mai corecta „{w}”
+hu|Az AURA Switcher fut. A menü megnyitásához kattintson az ikonjára a menüsorban|Ne javítsa többé: „{w}”
+el|Το AURA Switcher εκτελείται. Κάντε κλικ στο εικονίδιό του στη γραμμή μενού για να ανοίξετε το μενού|Να μη διορθώνεται πια το «{w}»
+bg|AURA Switcher работи. Щракнете върху иконата в лентата с менюта, за да отворите менюто|Да не се поправя повече „{w}“
+he|AURA Switcher פועלת. לחצו על הסמל בשורת התפריטים כדי לפתוח את התפריט|לא לתקן יותר את „{w}”
+ar|‏AURA Switcher قيد التشغيل. انقر على أيقونته في شريط القوائم لفتح القائمة|لا تصحّح «{w}» بعد الآن
+hi|AURA Switcher चल रहा है। मेनू खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें|“{w}” को अब ठीक न करें
+ko|AURA Switcher가 실행 중입니다. 메뉴 막대의 아이콘을 클릭하면 메뉴가 열립니다|“{w}” 더 이상 고치지 않기
+be|AURA Switcher працуе. Націсніце на значок у радку меню, каб адкрыць меню|Больш не выпраўляць «{w}»
+kk|AURA Switcher жұмыс істеп тұр. Мәзірді ашу үшін мәзір жолағындағы белгішесін басыңыз|«{w}» сөзін енді түзетпеу
+ky|AURA Switcher иштеп жатат. Менюну ачуу үчүн меню тилкесиндеги белгичесин басыңыз|«{w}» сөзүн мындан ары оңдобоо
+ka|AURA Switcher გაშვებულია. მენიუს გასახსნელად დააწკაპუნეთ მის ხატულაზე მენიუს ზოლში|აღარ გაასწორო „{w}“
+hy|AURA Switcher-ն աշխատում է։ Ընտրացանկը բացելու համար սեղմեք դրա պատկերակը ընտրացանկի գոտում|Այլևս չուղղել «{w}»
+az|AURA Switcher işləyir. Menyunu açmaq üçün menyu zolağındakı ikonasına klikləyin|“{w}” bir daha düzəldilməsin
+sr|AURA Switcher ради. Кликните на икону у траци менија да бисте отворили мени|Не исправљај више „{w}“
+mk|AURA Switcher работи. Кликнете на иконата во лентата со менија за да го отворите менито|Не поправај го веќе „{w}“
+sk|AURA Switcher beží. Ponuku otvoríte kliknutím na ikonu na lište s ponukami|Už neopravovať „{w}“
+hr|AURA Switcher radi. Kliknite ikonu na traci s izbornicima da biste otvorili izbornik|Ne ispravljaj više „{w}”
+sl|AURA Switcher deluje. Za odpiranje menija kliknite ikono v menijski vrstici|Ne popravljaj več »{w}«
+lt|AURA Switcher veikia. Norėdami atidaryti meniu, spustelėkite piktogramą meniu juostoje|Daugiau netaisyti „{w}“
+lv|AURA Switcher darbojas. Lai atvērtu izvēlni, noklikšķiniet uz ikonas izvēļņu joslā|Vairs nelabot „{w}”
+et|AURA Switcher töötab. Menüü avamiseks klõpsake menüüribal selle ikooni|Ära enam paranda „{w}“
+da|AURA Switcher kører. Klik på symbolet i menulinjen for at åbne menuen|Ret ikke “{w}” mere
+nb|AURA Switcher kjører. Klikk på symbolet i menylinjen for å åpne menyen|Ikke rett «{w}» lenger
+is|AURA Switcher er í gangi. Smelltu á táknið í valmyndastikunni til að opna valmyndina|Ekki leiðrétta „{w}“ framar
+sq|AURA Switcher po punon. Klikoni ikonën në shiritin e menyve për të hapur menynë|Mos e korrigjo më “{w}”
+fa|‏AURA Switcher در حال اجراست. برای باز کردن منو روی نماد آن در نوار منو کلیک کنید|دیگر «{w}» اصلاح نشود
+vi|AURA Switcher đang chạy. Bấm vào biểu tượng trên thanh menu để mở menu|Không sửa “{w}” nữa
+tg|AURA Switcher кор мекунад. Барои кушодани меню нишонаи онро дар навори меню пахш кунед|«{w}»-ро дигар ислоҳ накунед
+mn|AURA Switcher ажиллаж байна. Цэсийг нээхийн тулд цэсний мөрөн дэх дүрс дээр дарна уу|«{w}» үгийг дахиж засахгүй
+tt|AURA Switcher эшли. Менюны ачу өчен меню юлындагы билгесенә басыгыз|«{w}» сүзен бүтән төзәтмәскә
+uz|AURA Switcher ishlayapti. Menyuni ochish uchun menyu qatoridagi belgisini bosing|“{w}” boshqa tuzatilmasin
+ga|Tá AURA Switcher ag rith. Cliceáil a dheilbhín sa bharra roghchláir chun an roghchlár a oscailt|Ná ceartaigh “{w}” níos mó
+mt|AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ il-menu|Tikkoreġix “{w}” aktar
+cy|Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen|Peidio â chywiro “{w}” mwyach
+"""
+mac = {r.split("|")[0]: r.split("|")[1:] for r in MAC.strip().split("\n")}
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 12, (code, len(lines))
+    assert len(lines) == len(KEYS) - 14, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
     lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG")]
-    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code]
+    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 
