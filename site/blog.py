@@ -171,7 +171,7 @@ def _progress(lang):
 <h2>Листопад: мови і звички</h2>
 <ul>
 <li>Оновлення в один клік, і тільки коли ви самі натиснули кнопку.</li>
-<li>Слово перед Enter теж виправляється, тож у чат не летить абракадабра.</li>
+<li>На Windows виправляється й слово перед Enter, тож у чат не летить абракадабра.</li>
 <li>49 мов.</li>
 <li>Клавішу виправлення можна вибрати: Shift, Ctrl, Alt або вимкнути.</li>
 <li>Перевірка правопису Windows замість пропущених слів, окремі виправлення для нового «Блокнота» у Windows 11.</li>
@@ -193,7 +193,7 @@ def _progress(lang):
 <h2>November: languages and habits</h2>
 <ul>
 <li>One-click updates, only when you press the button.</li>
-<li>The word before Enter is fixed too, so gibberish doesn’t get sent to the chat.</li>
+<li>On Windows the word before Enter is fixed too, so gibberish doesn’t get sent to the chat.</li>
 <li>49 languages.</li>
 <li>You can pick the correction key: Shift, Ctrl, Alt or none.</li>
 <li>Windows spell checkers put to proper use, and fixes for the new Notepad in Windows 11.</li>
@@ -294,6 +294,66 @@ def _social(lang):
 <li>Support it with a {a("https://donatello.to/aura-switcher", "donation")} if you like. It unlocks nothing; the program is already complete.</li>
 </ul>"""
 
+def _engine(lang):
+    if lang == "uk":
+        return f"""
+<p>Як програма здогадується, що «ghbdsn» — це «привіт», а «git» чіпати не треба? Магії немає, є кілька перевірок після кожного пробілу.</p>
+<h2>1. Чи це вже слово?</h2>
+<p>Якщо набране є словом у поточній мові або у ваших «Моїх словах», AURA нічого не робить. Саме тому «git» чи «ls» лишаються як є.</p>
+<h2>2. Що вийде в інших розкладках?</h2>
+<p>Ті самі клавіші «читаються» в кожній увімкненій розкладці. Найбільше важить слово з ваших власних, далі код на кшталт console.log, набраний кирилицею, далі слово зі словника. Якщо словника для мови немає, порівнюються часті слова й поєднання літер, і тоді перевага має бути явною.</p>
+<h2>3. Коли підходять двоє</h2>
+<p>Ті самі клавіші можуть давати слово і в українській, і в російській. Тоді виграє частіше слово, а далі та мова, якою ви щойно писали.</p>
+<h2>4. Розділові знаки і короткі слова</h2>
+<p>Кома на англійській клавіатурі — це «б» на українській. Тому AURA спершу перевіряє все набране, а тоді — слово без знаків по краях. Для дволітерних є окремий список частих слів, інакше смайлик :D ставав би літерами.</p>
+<h2>Коли вона помиляється</h2>
+<p>Буває: короткі слова й рідкісні назви — найважчі. Двічі Shift повертає все назад, а після двох скасувань того самого слова AURA запропонує його не чіпати. Усе це відбувається на вашому комп’ютері, код {a(REPO, "відкритий")}.</p>"""
+    return f"""
+<p>How does a program guess that “ghbdsn” is «привіт» but “git” should be left alone? No magic, just a few checks after each Space.</p>
+<h2>1. Is it already a word?</h2>
+<p>If what you typed is a word in the current language, or is in “My words”, AURA does nothing. That is why “git” or “ls” stay as they are.</p>
+<h2>2. What would the other layouts give?</h2>
+<p>The same keys are “read” in every enabled layout. Your own words weigh the most, then code such as console.log typed in Cyrillic, then dictionary words. Where a language has no dictionary, frequent words and letter combinations are compared, and the advantage has to be clear.</p>
+<h2>3. When two languages fit</h2>
+<p>The same keys can make a word in both Ukrainian and Russian. Then the more frequent word wins, and after that the language you have just been writing in.</p>
+<h2>4. Punctuation and short words</h2>
+<p>The comma key on an English keyboard is «б» on a Ukrainian one. So AURA first checks everything typed, then the word without the signs at its edges. Two-letter words have their own list, otherwise the :D emoticon would turn into letters.</p>
+<h2>When it gets it wrong</h2>
+<p>It happens: short words and rare names are the hardest. Double Shift puts it back, and after you undo the same word twice AURA offers to leave it alone. All of this happens on your computer, and the code is {a(REPO, "open")}.</p>"""
+
+def _others(lang):
+    if lang == "uk":
+        return f"""
+<p>Ми робимо свій перемикач, але в інших є речі, яких у AURA немає. Якщо вам потрібне саме це, беріть їх.</p>
+<h2>Виправляти одруківки і ставити «ё»</h2>
+<p>Caramba Switcher у версії Pro. Там же є перемикання одним Shift і звукові підказки про одруківки.</p>
+<h2>Перекладати, шукати в буфері, розпізнавати текст</h2>
+<p>EveryLang: переклад, перевірка правопису, історія буфера, сніпети, розпізнавання тексту з картинок.</p>
+<h2>Підставляти заготовлені фрази</h2>
+<p>Mahou на Windows: сніпети й багато гарячих клавіш.</p>
+<h2>Працювати на старому Mac</h2>
+<p>Lang Switcher підтримує macOS від 10.15, а AURA — від 13.</p>
+<h2>Заплатити один раз за нативну програму для Mac</h2>
+<p>Boomkey: разова оплата, а в редакторах коду й терміналах він вимкнений з самого початку.</p>
+<h2>А що тоді в AURA?</h2>
+<p>Розкладка, безкоштовно, на Mac і Windows, з українською та відкритим кодом. Якщо вам чогось із цього списку бракує в AURA, напишіть, нам це корисно знати.</p>
+<p class="cmpnote">За офіційними сторінками програм, 25 грудня 2026. Назви — торгові марки їхніх власників.</p>"""
+    return f"""
+<p>We make our own switcher, but others do things AURA doesn’t. If that is what you need, use them.</p>
+<h2>Fix typos and add “ё”</h2>
+<p>Caramba Switcher Pro. It also switches on a single Shift and has sound cues for typos.</p>
+<h2>Translate, search the clipboard, recognise text</h2>
+<p>EveryLang: translation, spell check, clipboard history, snippets, text recognition from images.</p>
+<h2>Insert prepared phrases</h2>
+<p>Mahou on Windows: snippets and many hotkeys.</p>
+<h2>Run on an older Mac</h2>
+<p>Lang Switcher supports macOS from 10.15; AURA needs 13.</p>
+<h2>Pay once for a native Mac app</h2>
+<p>Boomkey: a one-time price, and it is off in code editors and terminals from the start.</p>
+<h2>So what is AURA for?</h2>
+<p>The layout, free, on Mac and Windows, with Ukrainian and open code. If you miss something from this list in AURA, tell us: it is useful to know.</p>
+<p class="cmpnote">From the products’ official pages, 25 December 2026. Names are trademarks of their owners.</p>"""
+
 DATE = "2026-12-25"
 POSTS = [
   {"slug": {"uk": "chym-zaminyty-punto-switcher", "en": "punto-switcher-replacements"}, "body": _punto,
@@ -314,6 +374,12 @@ POSTS = [
   {"slug": {"uk": "aura-v-sotsmerezhakh", "en": "follow-aura"}, "body": _social,
    "uk": ("Де стежити за AURA і як допомогти", "Соцмережі, відгуки і дрібниці, які справді допомагають."),
    "en": ("Where to follow AURA and how to help", "Social pages, reviews and small things that really help.")},
+  {"slug": {"uk": "yak-aura-rozpiznaie", "en": "how-aura-decides"}, "body": _engine,
+   "uk": ("Як AURA розуміє, що ви пишете не тією розкладкою", "Які перевірки відбуваються після пробілу і чому «git» лишається «git»."),
+   "en": ("How AURA knows you are typing in the wrong layout", "What happens after Space, and why “git” stays “git”.")},
+  {"slug": {"uk": "shcho-vmiiut-inshi-peremykachi", "en": "what-other-switchers-do-better"}, "body": _others,
+   "uk": ("Що вміють інші перемикачі, а AURA — ні", "Коли краще взяти Caramba, EveryLang, Mahou чи інший."),
+   "en": ("What other switchers do that AURA doesn’t", "When to pick Caramba, EveryLang, Mahou or another one.")},
 ]
 
 def url(lang, post=None): return f"{BASE}{lang}/blog/" + (f"{post['slug'][lang]}/" if post else "")
