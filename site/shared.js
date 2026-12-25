@@ -484,7 +484,8 @@ function detectLang() {
   return "en";
 }
 
-const ALT_PAGES = {  // competitor or help page -> language -> [slug, link text]; built by alt.py and howto.py (uk and en only)
+const ALT_PAGES = {  // competitor, help page or blog -> language -> [slug, link text]; built by alt.py and howto.py (uk and en only)
+  blog: { uk: ["blog", "Блог"], en: ["blog", "Blog"] },
   howto: { uk: ["ne-ta-rozkladka", "Набрали не в тій розкладці? Як виправити →"], en: ["wrong-keyboard-layout", "Typed in the wrong layout? How to fix it →"] },
   punto: { uk: ["analog-punto-switcher", "Детальне порівняння з Punto Switcher →"], en: ["punto-switcher-alternative", "Detailed comparison with Punto Switcher →"] },
   caramba: { uk: ["analog-caramba-switcher", "Детальне порівняння з Caramba Switcher →"], en: ["caramba-switcher-alternative", "Detailed comparison with Caramba Switcher →"] },
