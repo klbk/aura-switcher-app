@@ -13,7 +13,7 @@ BASE = "https://klbk.github.io/aura-switcher/"
 COUNTER = '<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 SRC = Path(__file__).resolve().parent
-ASSETS = ["icon.svg", "favicon-48.png", "favicon-96.png", "favicon-192.png", "apple-touch-icon.png", "og.jpg", "latest.js", "i18n-more.js", "seo.js", "shared.js", "shot-uk.jpg", "shot-en.jpg", "google8a7be41a4753a620.html", "f9834e666c1005df874f5c53d176ecc3.txt"]  # last two: Search Console + IndexNow (Bing) keys, keep
+ASSETS = ["icon.svg", "favicon-48.png", "favicon-96.png", "favicon-192.png", "apple-touch-icon.png", "og.jpg", "latest.js", "i18n-more.js", "seo.js", "shared.js", "demo.js", "shot-uk.jpg", "shot-en.jpg", "google8a7be41a4753a620.html", "f9834e666c1005df874f5c53d176ecc3.txt"]  # last two: Search Console + IndexNow (Bing) keys, keep
 
 out = Path(sys.argv[1]).resolve()
 VERSION = re.search(r'version: "([^"]+)"', (SRC / "latest.js").read_text()).group(1)
@@ -59,10 +59,13 @@ def finish(dom, canonical, rel):
     og += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + '</script>'
     dom = dom.replace("</head>", head_links(canonical) + og + COUNTER + "</head>", 1)
     if rel: dom = dom.replace('src="i18n-more.js"', 'src="../i18n-more.js"').replace('src="seo.js"', 'src="../seo.js"') \
-                     .replace('src="shared.js"', 'src="../shared.js"').replace('"icon.svg"', '"../icon.svg"')
+                     .replace('src="shared.js"', 'src="../shared.js"').replace('src="demo.js"', 'src="../demo.js"').replace('"icon.svg"', '"../icon.svg"')
     return dom
 
 for a in ASSETS: shutil.copy(SRC / a, out)
+# data of the «try it» field, loaded by demo.js on first use: the app's uk and en models plus word lists (tools/demo_words.py)
+(out / "demo-data.js").write_text("const AURA_DEMO=" + json.dumps({l: (SRC.parent / "lang" / f"{l}.txt").read_text() for l in ("uk", "en")}, ensure_ascii=False)
+    + ";\nconst AURA_WORDS=" + json.dumps(dict(zip(("en", "uk"), (SRC / "demo-words.txt").read_text().split())), ensure_ascii=False) + ";\n")
 # language flags (Twemoji, CC-BY 4.0). shutil.copy, not the default copy2: old file dates make macOS's nightly
 # $TMPDIR cleanup delete them from the publish clone in the middle of a build (lost that way in 0.14)
 shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True, copy_function=shutil.copy)
