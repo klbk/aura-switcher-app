@@ -292,6 +292,11 @@ int wmain(int argc, wchar_t** argv) {
     // code typed in the wrong layout is recognized by its English parts: needs the English spell checker
     bool enDict = dictionaryWorks(layouts[0].locale);
     int mustFail = 0;
+    {   // «My words» are stored lowercased: a capitalized Cyrillic word must still match (_wcsicmp knew only a–z)
+        auto keep = S.words; S.words = { L"скілі" };
+        if (!S.isUserWord(L"Скілі") || !S.isUserWord(L"СКІЛІ") || S.isUserWord(L"скіл")) { mustFail++; printf("MUST FAIL: user word not matched case-insensitively\n"); }
+        S.words = keep;
+    }
     // menu hint with the chosen key's symbol: ends, keeps the text, in every menu language (0.11 regression: an endless loop in the replacement); the ⇧ of the translation is gone
     for (auto& row : UI_STR) if (!wcscmp(row[0], L"Double ⇧ — convert word/selection")) for (int i = 0; i < UI_N; i++)
         for (const wchar_t* sym : {L"Shift", L"Ctrl", L"Alt"}) {

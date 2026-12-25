@@ -108,7 +108,7 @@ struct Settings {
         vector<wstring> b; for (auto& kv : bindings) b.push_back(kv.first + L"=" + kv.second); regSet(L"bindings", join(b));
     }
     bool isExcluded(const wstring& exe) { for (auto& e : excluded) if (!_wcsicmp(e.c_str(), exe.c_str())) return true; return false; }
-    bool isUserWord(const wstring& w) { for (auto& x : words) if (!_wcsicmp(x.c_str(), w.c_str())) return true; return false; }
+    bool isUserWord(const wstring& w) { for (auto& x : words) if (CompareStringOrdinal(x.c_str(), -1, w.c_str(), -1, TRUE) == CSTR_EQUAL) return true; return false; }
 };
 static Settings S;
 
