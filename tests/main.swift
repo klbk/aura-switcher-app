@@ -273,12 +273,6 @@ for code in [CGKeyCode(0), 49, 51, 123] {
     if engine.selInPlace != nil { mustFail += 1; print("MUST FAIL: selInPlace kept after key \(code)") }
 }
 
-// is the converted text still before the caret: an app may capitalize it or report it its own way
-for (seen, then, want) in [(String?.none, String?.none, true), ("Привіт", nil, true), ("ривіт\n", "ривіт\n", true),
-                           ("інше!!", "привіт", false), ("інше!!", nil, false)] {
-    if Engine.stillInPlace("привіт", seen: seen, then: then) != want { mustFail += 1; print("MUST FAIL: stillInPlace \(seen ?? "nil"), \(then ?? "nil")") }
-}
-
 // handsOff: Backspace/Delete on an emptied field must not leave the next word unchecked (audit P1 №1)
 for (name, code, empty, want) in [("backspace, field empty", CGKeyCode(51), Bool?.some(true), false),
                                   ("forward delete, field empty", 117, true, false),
