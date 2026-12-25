@@ -63,8 +63,9 @@ def finish(dom, canonical, rel):
     return dom
 
 for a in ASSETS: shutil.copy(SRC / a, out)
-# word lists and letter statistics of the «try it» field: the app's own uk and en models, loaded by demo.js on first use
-(out / "demo-data.js").write_text("const AURA_DEMO=" + json.dumps({l: (SRC.parent / "lang" / f"{l}.txt").read_text() for l in ("uk", "en")}, ensure_ascii=False) + ";\n")
+# data of the «try it» field, loaded by demo.js on first use: the app's uk and en models plus word lists (tools/demo_words.py)
+(out / "demo-data.js").write_text("const AURA_DEMO=" + json.dumps({l: (SRC.parent / "lang" / f"{l}.txt").read_text() for l in ("uk", "en")}, ensure_ascii=False)
+    + ";\nconst AURA_WORDS=" + json.dumps(dict(zip(("en", "uk"), (SRC / "demo-words.txt").read_text().split())), ensure_ascii=False) + ";\n")
 shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True)  # language flags (Twemoji, CC-BY 4.0)
 for f in ("update.json", "update.sig"):   # «Check for updates» in the apps (tools/update_manifest.py); .sig — its signature
     if (SRC / f).exists(): shutil.copy(SRC / f, out)

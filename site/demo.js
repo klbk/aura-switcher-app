@@ -1,7 +1,7 @@
 // «Try it» field on the main page: a simplified AURA in the browser (uk ⇄ en). Loaded after shared.js.
-// Same idea as autoFix in engine.swift with the same word lists and letter statistics (lang/uk.txt, en.txt);
-// the app also asks the system spell checker, so it knows far more words than this.
-// DEMO: [title, hint, note] per site language
+// Same idea as autoFix in engine.swift with the letter statistics (lang/uk.txt, en.txt);
+// the app asks the system spell checker, the demo has its own shorter word lists (demo-words.txt).
+// DEMO: [title, hint, note] per site language; PH: the text in the empty field
 const DEMO = {
   uk: ["Спробуйте тут", "Наберіть <b>ghbdsn</b> і натисніть пробіл. Двічі <kbd>Shift</kbd> — перемкнути слово назад.", "Працює у вашому браузері: набране нікуди не надсилається. Це спрощена демонстрація (українська й англійська), сама програма вміє більше."],
   en: ["Try it here", "Type <b>ghbdsn</b> and press Space. Press <kbd>Shift</kbd> twice to switch the word back.", "Runs in your browser: nothing you type is sent anywhere. A simplified demo (Ukrainian and English); the app itself does more."],
@@ -54,11 +54,65 @@ const DEMO = {
   cy: ["Rhowch gynnig arni yma", "Teipiwch <b>ghbdsn</b> a gwasgwch y bylchwr. Pwyswch <kbd>Shift</kbd> ddwywaith i droi’r gair yn ôl.", "Mae’n rhedeg yn eich porwr: nid yw dim a deipiwch yn cael ei anfon i unman. Demo symlach (Wcreineg a Saesneg); mae’r ap ei hun yn gwneud mwy."],
 };
 
+const PH = {
+  uk: "Друкуйте тут самі",
+  en: "Type here yourself",
+  pl: "Pisz tutaj sam",
+  de: "Tippe hier selbst",
+  es: "Escribe aquí tú mismo",
+  fr: "Tapez ici vous-même",
+  it: "Scrivi qui tu",
+  pt: "Escreva aqui",
+  tr: "Buraya kendiniz yazın",
+  nl: "Typ hier zelf",
+  cs: "Pište sem sami",
+  sv: "Skriv här själv",
+  fi: "Kirjoita tähän itse",
+  ro: "Scrie aici singur",
+  hu: "Írj ide te is",
+  el: "Γράψτε εδώ",
+  bg: "Пишете тук сами",
+  he: "הקלידו כאן",
+  ar: "اكتب هنا بنفسك",
+  hi: "यहाँ खुद लिखें",
+  ko: "여기에 직접 입력하세요",
+  zh: "在这里自己输入",
+  be: "Друкуйце тут самі",
+  kk: "Осында өзіңіз теріңіз",
+  ky: "Бул жерге өзүңүз териңиз",
+  ka: "აკრიფეთ აქ თავად",
+  hy: "Հավաքեք այստեղ",
+  az: "Bura özünüz yazın",
+  sr: "Куцајте овде сами",
+  mk: "Пишувајте тука сами",
+  sk: "Píšte sem sami",
+  hr: "Pišite ovdje sami",
+  sl: "Tipkajte sem sami",
+  lt: "Rašykite čia patys",
+  lv: "Rakstiet šeit paši",
+  et: "Trüki siia ise",
+  da: "Skriv selv her",
+  nb: "Skriv selv her",
+  is: "Skrifaðu hér",
+  sq: "Shkruani këtu vetë",
+  fa: "خودتان اینجا بنویسید",
+  vi: "Tự gõ vào đây",
+  tg: "Дар ин ҷо худатон нависед",
+  mn: "Энд өөрөө бичээрэй",
+  tt: "Монда үзегез языгыз",
+  uz: "Shu yerga oʻzingiz yozing",
+  ga: "Clóscríobh anseo tú féin",
+  mt: "Ittajpja hawn inti stess",
+  cy: "Teipiwch yma eich hun",
+};
+
 (() => {
   const box = document.getElementById("tryBox");
   if (!box) return;
   const chip = document.getElementById("tryChip"), status = document.getElementById("tryStatus");
   document.querySelectorAll("[data-demo]").forEach(e => e.innerHTML = (DEMO[lang] || DEMO.en)[e.dataset.demo]);
+  box.placeholder = (PH[lang] || PH.en) + ": ghbdsn ␣";
+  box.setAttribute("aria-label", PH[lang] || PH.en);
 
   // the same keys in the two layouts
   const EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,./QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?";
@@ -78,7 +132,10 @@ const DEMO = {
       for (const l in AURA_DEMO) {
         const lines = AURA_DEMO[l].split("\n").filter(x => x && x[0] !== "#");
         const tri = new Map(lines.slice(1).map(x => { const [k, v] = x.split("\t"); return [k, +v]; }));
-        models[l] = { words: new Set(lines[0].split(" ")), tri, floor: Math.max(...tri.values()) + 10 };
+        const words = new Set(lines[0].split(" "));
+        let prev = "";  // front-coded list: digit = letters shared with the previous word
+        for (const [, n, rest] of AURA_WORDS[l].matchAll(/(\d)(\D*)/g)) words.add(prev = prev.slice(0, +n) + rest);
+        models[l] = { words, tri, floor: Math.max(...tri.values()) + 10 };
       }
       done();
     };
