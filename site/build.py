@@ -66,7 +66,9 @@ for a in ASSETS: shutil.copy(SRC / a, out)
 # data of the «try it» field, loaded by demo.js on first use: the app's uk and en models plus word lists (tools/demo_words.py)
 (out / "demo-data.js").write_text("const AURA_DEMO=" + json.dumps({l: (SRC.parent / "lang" / f"{l}.txt").read_text() for l in ("uk", "en")}, ensure_ascii=False)
     + ";\nconst AURA_WORDS=" + json.dumps(dict(zip(("en", "uk"), (SRC / "demo-words.txt").read_text().split())), ensure_ascii=False) + ";\n")
-shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True)  # language flags (Twemoji, CC-BY 4.0)
+# language flags (Twemoji, CC-BY 4.0). shutil.copy, not the default copy2: old file dates make macOS's nightly
+# $TMPDIR cleanup delete them from the publish clone in the middle of a build (lost that way in 0.14)
+shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True, copy_function=shutil.copy)
 for f in ("update.json", "update.sig"):   # «Check for updates» in the apps (tools/update_manifest.py); .sig — its signature
     if (SRC / f).exists(): shutil.copy(SRC / f, out)
 (out / "update").mkdir(exist_ok=True)  # update page (opened from the app's menu): not pre-rendered, not in the sitemap

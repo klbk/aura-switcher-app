@@ -99,6 +99,10 @@ section { padding:76px 0 0; }
 .field { position:relative; cursor:text; }
 .field i { display:none; position:absolute; left:23px; top:25px; width:3px; height:28px; background:var(--blue); animation:blink 1s steps(1) infinite; pointer-events:none; }
 #tryBox:placeholder-shown:not(:focus) + i { display:block; }
+/* the self-playing example over the empty field, until it is touched */
+#tryShow { display:none; position:absolute; left:30px; top:20px; font-size:26px; font-weight:600; line-height:1.4; white-space:pre; pointer-events:none; }
+#tryShow::after { content:""; display:inline-block; width:3px; height:28px; vertical-align:-5px; margin-inline-start:2px; background:var(--blue); animation:blink 1s steps(1) infinite; }
+.showing #tryShow { display:block; } .showing #tryBox::placeholder { color:transparent; } .showing .field i { display:none !important; }
 #tryStatus { min-height:20px; font-size:13px; color:var(--muted); }
 .trynote { color:var(--muted); font-size:13px; text-align:center; margin-top:12px; }
 .h2 { font-size:clamp(30px,4vw,46px); letter-spacing:-.03em; line-height:1.1; font-weight:750; text-align:center; max-width:700px; margin:0 auto 32px; }
@@ -189,7 +193,7 @@ footer strong { color:var(--text); }
 .cmp th, .cmp td { line-height:1.35; }
 .cmp thead a[href] { text-decoration:underline dotted; text-underline-offset:4px; }
 .cmp .yes { color:var(--yellow); font-weight:700; } .cmp .no { opacity:.45; }
-@media (max-width:600px) { #tryBox { font-size:20px; } .field i { height:22px; top:24px; }
+@media (max-width:600px) { #tryBox, #tryShow { font-size:20px; } .field i { height:22px; top:24px; } #tryShow::after { height:22px; vertical-align:-4px; }
   .cmp table { min-width:660px; font-size:12px; } .cmp th, .cmp td { padding:10px 6px; } .cmp tbody th { width:104px; max-width:104px; hyphens:auto; padding-inline-start:10px; } .cmp tr > :nth-child(2) { width:100px; max-width:100px; } }
 .cmpnote { color:var(--muted); font-size:13px; text-align:center; margin:12px 0 0; }
 </style>
@@ -228,7 +232,7 @@ footer strong { color:var(--text); }
   <p class="tryhint" data-demo="1"></p>
   <div class="window">
     <div class="menubar"><span id="tryStatus" aria-live="polite"></span><span class="chip" id="tryChip">EN</span></div>
-    <div class="field"><textarea id="tryBox" dir="ltr" rows="3" placeholder="ghbdsn ␣" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><i></i></div>
+    <div class="field"><textarea id="tryBox" dir="ltr" rows="3" placeholder="ghbdsn ␣" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><i></i><span id="tryShow" aria-hidden="true"></span></div>
     <div class="trybar" dir="ltr"><button type="button" data-ex="ghbdsn cdsn">ghbdsn cdsn</button><button type="button" data-ex="руддщ цщкдв">руддщ цщкдв</button><button type="button" class="ss" id="tryShift">⇧ ⇧</button></div>
   </div>
   <p class="trynote" data-demo="2"></p>

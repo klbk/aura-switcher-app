@@ -223,6 +223,35 @@ const PH = {
     show(virt, true, "⇧⇧");
   }
 
+  // until the visitor touches the field it shows AURA at work by itself. Drawn over the empty field and hidden
+  // from screen readers; not started when the system asks for less motion.
+  const demoBox = document.getElementById("tryShow"), win = box.closest(".window");
+  if (demoBox && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let on = true, visible = false;
+    const stop = () => {
+      if (!on) return;
+      on = false; demoBox.textContent = ""; win.classList.remove("showing"); show("en", false);
+    };
+    ["pointerdown", "focusin", "click", "input"].forEach(t => win.addEventListener(t, stop, true));
+    if (document.activeElement === box || box.value) stop();
+    new IntersectionObserver(es => visible = es[es.length - 1].isIntersecting).observe(win);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      for (let i = 0; on; i++) {
+        while (on && !visible) await sleep(300);
+        const [wrong, right, from, to] = [["ghbdsn", "привіт", "en", "uk"], ["руддщ", "hello", "uk", "en"]][i % 2];
+        for (let n = 0; on && n <= wrong.length; n++) {
+          win.classList.add("showing"); demoBox.textContent = wrong.slice(0, n); if (!n) show(from, false);
+          await sleep(n ? 160 : 700);
+        }
+        await sleep(600);
+        if (!on) return;
+        demoBox.textContent = right + " "; show(to, true);
+        await sleep(1800);
+      }
+    })();
+  }
+
   let downAt = 0, lastTap = 0, sawOther = true;
   box.addEventListener("keydown", e => {
     run++;  // typing by hand stops a playing example
