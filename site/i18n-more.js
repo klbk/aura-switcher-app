@@ -1,9 +1,8 @@
 // Additional site languages — every language AURA auto-corrects. Loaded before shared.js.
-// MORE_WORDS: demo examples [typed, fixed, typed-in layout, switched-to layout]. Missing → English examples.
 const MORE = {
   it: { name: "Italiano", title: "AURA Switcher — il layout della tastiera si corregge da solo", badge: "Beta 0.14 · gratis · senza registrazione",
     h1: "Scrivi e basta.<br><span class=\"hl\">AURA</span> corregge il layout", lead: "Hai scritto «ghbdsn» invece di «привіт»? AURA se ne accorge e lo corregge appena premi lo spazio. Per macOS e Windows.",
-    dlMac: "Scarica per Mac", dlWin: "Per Windows", demoWrong: "Layout sbagliato…", demoFixed: "Corretto dopo lo spazio",
+    dlMac: "Scarica per Mac", dlWin: "Per Windows", demoFixed: "Corretto dopo lo spazio",
     fTitle: "Tutto ciò che serve. Niente di superfluo",
     f1h: "Correzione automatica", f1p: "Hai scritto una parola con il layout sbagliato? Dopo lo spazio viene corretta e il layout cambia.",
     f2h: "Doppio Shift", f2p: "Premi due volte <kbd>Shift</kbd>: l’ultima parola o il testo selezionato viene convertito in un altro layout.",
@@ -21,7 +20,7 @@ const MORE = {
 
   pt: { name: "Português", title: "AURA Switcher — o layout do teclado corrige-se sozinho", badge: "Beta 0.14 · grátis · sem registo",
     h1: "Basta escrever.<br><span class=\"hl\">AURA</span> corrige o layout", lead: "Escreveu «ghbdsn» em vez de «привіт»? A AURA nota e corrige logo após o espaço. Para macOS e Windows.",
-    dlMac: "Transferir para Mac", dlWin: "Para Windows", demoWrong: "Layout errado…", demoFixed: "Corrigido após o espaço",
+    dlMac: "Transferir para Mac", dlWin: "Para Windows", demoFixed: "Corrigido após o espaço",
     fTitle: "Tudo o que precisa. Nada a mais",
     f1h: "Correção automática", f1p: "Uma palavra escrita no layout errado fica certa após o espaço, e o layout muda.",
     f2h: "Shift duplo", f2p: "Prima <kbd>Shift</kbd> duas vezes: a última palavra ou o texto selecionado passa para outro layout.",
@@ -39,7 +38,7 @@ const MORE = {
 
   tr: { name: "Türkçe", title: "AURA Switcher — klavye düzeni kendini düzeltir", badge: "Beta 0.14 · ücretsiz · kayıt gerekmez",
     h1: "Sadece yazın.<br>Düzeni <span class=\"hl\">AURA</span> düzeltir", lead: "«привіт» yerine «ghbdsn» mi yazdınız? AURA fark eder ve boşluktan hemen sonra düzeltir. macOS ve Windows için.",
-    dlMac: "Mac için indir", dlWin: "Windows için", demoWrong: "Yanlış düzen…", demoFixed: "Boşluktan sonra düzeltildi",
+    dlMac: "Mac için indir", dlWin: "Windows için", demoFixed: "Boşluktan sonra düzeltildi",
     fTitle: "Gereken her şey. Fazlası yok",
     f1h: "Otomatik düzeltme", f1p: "Yanlış düzende yazılan kelime boşluktan sonra doğru olur ve düzen değişir.",
     f2h: "Çift Shift", f2p: "<kbd>Shift</kbd> tuşuna iki kez basın: son kelime veya seçili metin başka düzene çevrilir.",
@@ -57,7 +56,7 @@ const MORE = {
 
   nl: { name: "Nederlands", title: "AURA Switcher — je toetsenbordindeling herstelt zichzelf", badge: "Bèta 0.14 · gratis · zonder account",
     h1: "Gewoon typen.<br><span class=\"hl\">AURA</span> herstelt de indeling", lead: "«ghbdsn» getypt in plaats van «привіт»? AURA merkt het en herstelt het direct na de spatie. Voor macOS en Windows.",
-    dlMac: "Download voor Mac", dlWin: "Voor Windows", demoWrong: "Verkeerde indeling…", demoFixed: "Hersteld na de spatie",
+    dlMac: "Download voor Mac", dlWin: "Voor Windows", demoFixed: "Hersteld na de spatie",
     fTitle: "Alles wat je nodig hebt. Niets overbodigs",
     f1h: "Autocorrectie", f1p: "Een woord in de verkeerde indeling wordt na de spatie goed, en de indeling wisselt.",
     f2h: "Dubbele Shift", f2p: "Druk twee keer op <kbd>Shift</kbd>: het laatste woord of de geselecteerde tekst gaat naar een andere indeling.",
@@ -75,7 +74,7 @@ const MORE = {
 
   cs: { name: "Čeština", title: "AURA Switcher — rozložení klávesnice se opraví samo", badge: "Beta 0.14 · zdarma · bez registrace",
     h1: "Prostě pište.<br><span class=\"hl\">AURA</span> opraví rozložení", lead: "Napsali jste «ghbdsn» místo «привіт»? AURA si toho všimne a opraví to hned po mezerníku. Pro macOS a Windows.",
-    dlMac: "Stáhnout pro Mac", dlWin: "Pro Windows", demoWrong: "Špatné rozložení…", demoFixed: "Opraveno po mezerníku",
+    dlMac: "Stáhnout pro Mac", dlWin: "Pro Windows", demoFixed: "Opraveno po mezerníku",
     fTitle: "Vše, co potřebujete. Nic navíc",
     f1h: "Automatická oprava", f1p: "Slovo napsané ve špatném rozložení je po mezerníku správně a rozložení se přepne.",
     f2h: "Dvojitý Shift", f2p: "Stiskněte dvakrát <kbd>Shift</kbd>: poslední slovo nebo vybraný text se převede do jiného rozložení.",
@@ -93,7 +92,7 @@ const MORE = {
 
   sv: { name: "Svenska", title: "AURA Switcher — tangentbordslayouten rättar sig själv", badge: "Beta 0.14 · gratis · utan konto",
     h1: "Skriv bara.<br><span class=\"hl\">AURA</span> rättar layouten", lead: "Skrev du «ghbdsn» i stället för «привіт»? AURA märker det och rättar direkt efter mellanslag. För macOS och Windows.",
-    dlMac: "Ladda ner för Mac", dlWin: "För Windows", demoWrong: "Fel layout…", demoFixed: "Rättat efter mellanslag",
+    dlMac: "Ladda ner för Mac", dlWin: "För Windows", demoFixed: "Rättat efter mellanslag",
     fTitle: "Allt du behöver. Inget onödigt",
     f1h: "Autokorrigering", f1p: "Ett ord skrivet i fel layout blir rätt efter mellanslag, och layouten byts.",
     f2h: "Dubbel Shift", f2p: "Tryck två gånger på <kbd>Shift</kbd>: det senaste ordet eller markerad text byter layout.",
@@ -111,7 +110,7 @@ const MORE = {
 
   fi: { name: "Suomi", title: "AURA Switcher — näppäimistöasettelu korjaa itsensä", badge: "Beta 0.14 · ilmainen · ei rekisteröitymistä",
     h1: "Kirjoita vain.<br><span class=\"hl\">AURA</span> korjaa asettelun", lead: "Kirjoititko «ghbdsn» eikä «привіт»? AURA huomaa sen ja korjaa heti välilyönnin jälkeen. macOS:lle ja Windowsille.",
-    dlMac: "Lataa Macille", dlWin: "Windowsille", demoWrong: "Väärä asettelu…", demoFixed: "Korjattu välilyönnin jälkeen",
+    dlMac: "Lataa Macille", dlWin: "Windowsille", demoFixed: "Korjattu välilyönnin jälkeen",
     fTitle: "Kaikki tarvittava. Ei mitään turhaa",
     f1h: "Automaattinen korjaus", f1p: "Väärällä asettelulla kirjoitettu sana korjautuu välilyönnin jälkeen, ja asettelu vaihtuu.",
     f2h: "Tupla-Shift", f2p: "Paina <kbd>Shift</kbd>-näppäintä kahdesti: viimeinen sana tai valittu teksti vaihtaa asettelua.",
@@ -129,7 +128,7 @@ const MORE = {
 
   ro: { name: "Română", title: "AURA Switcher — aranjamentul tastaturii se corectează singur", badge: "Beta 0.14 · gratuit · fără înregistrare",
     h1: "Doar scrie.<br><span class=\"hl\">AURA</span> corectează aranjamentul", lead: "Ai scris «ghbdsn» în loc de «привіт»? AURA observă și corectează imediat după spațiu. Pentru macOS și Windows.",
-    dlMac: "Descarcă pentru Mac", dlWin: "Pentru Windows", demoWrong: "Aranjament greșit…", demoFixed: "Corectat după spațiu",
+    dlMac: "Descarcă pentru Mac", dlWin: "Pentru Windows", demoFixed: "Corectat după spațiu",
     fTitle: "Tot ce îți trebuie. Nimic în plus",
     f1h: "Corectare automată", f1p: "Un cuvânt scris în aranjamentul greșit devine corect după spațiu, iar aranjamentul se schimbă.",
     f2h: "Shift dublu", f2p: "Apasă de două ori <kbd>Shift</kbd>: ultimul cuvânt sau textul selectat trece în alt aranjament.",
@@ -147,7 +146,7 @@ const MORE = {
 
   hu: { name: "Magyar", title: "AURA Switcher — a billentyűzetkiosztás magától javul", badge: "Béta 0.14 · ingyenes · regisztráció nélkül",
     h1: "Csak gépelj.<br>A kiosztást az <span class=\"hl\">AURA</span> javítja", lead: "«привіт» helyett «ghbdsn»-t gépeltél? Az AURA észreveszi és a szóköz után azonnal kijavítja. macOS-re és Windowsra.",
-    dlMac: "Letöltés Macre", dlWin: "Windowsra", demoWrong: "Rossz kiosztás…", demoFixed: "Javítva a szóköz után",
+    dlMac: "Letöltés Macre", dlWin: "Windowsra", demoFixed: "Javítva a szóköz után",
     fTitle: "Minden, ami kell. Semmi felesleges",
     f1h: "Automatikus javítás", f1p: "A rossz kiosztással gépelt szó a szóköz után helyes lesz, és a kiosztás átvált.",
     f2h: "Dupla Shift", f2p: "Nyomd meg kétszer a <kbd>Shift</kbd>-et: az utolsó szó vagy a kijelölt szöveg másik kiosztásra vált.",
@@ -165,7 +164,7 @@ const MORE = {
 
   el: { name: "Ελληνικά", title: "AURA Switcher — η διάταξη πληκτρολογίου διορθώνεται μόνη της", badge: "Beta 0.14 · δωρεάν · χωρίς εγγραφή",
     h1: "Απλώς γράψτε.<br>Το <span class=\"hl\">AURA</span> διορθώνει τη διάταξη", lead: "Γράψατε «kalhmera» αντί για «καλημέρα»; Το AURA το καταλαβαίνει και το διορθώνει αμέσως μετά το κενό. Για macOS και Windows.",
-    dlMac: "Λήψη για Mac", dlWin: "Για Windows", demoWrong: "Λάθος διάταξη…", demoFixed: "Διορθώθηκε μετά το κενό",
+    dlMac: "Λήψη για Mac", dlWin: "Για Windows", demoFixed: "Διορθώθηκε μετά το κενό",
     fTitle: "Ό,τι χρειάζεστε. Τίποτα περιττό",
     f1h: "Αυτόματη διόρθωση", f1p: "Μια λέξη σε λάθος διάταξη γίνεται σωστή μετά το κενό και η διάταξη αλλάζει.",
     f2h: "Διπλό Shift", f2p: "Πατήστε δύο φορές <kbd>Shift</kbd>: η τελευταία λέξη ή το επιλεγμένο κείμενο αλλάζει διάταξη.",
@@ -183,7 +182,7 @@ const MORE = {
 
   bg: { name: "Български", title: "AURA Switcher — подредбата на клавиатурата се поправя сама", badge: "Бета 0.14 · безплатно · без регистрация",
     h1: "Просто пишете.<br><span class=\"hl\">AURA</span> поправя подредбата", lead: "Написахте «ghbdsn» вместо «привіт»? AURA го забелязва и поправя веднага след интервала. За macOS и Windows.",
-    dlMac: "Изтегли за Mac", dlWin: "За Windows", demoWrong: "Грешна подредба…", demoFixed: "Поправено след интервала",
+    dlMac: "Изтегли за Mac", dlWin: "За Windows", demoFixed: "Поправено след интервала",
     fTitle: "Всичко нужно. Нищо излишно",
     f1h: "Автокорекция", f1p: "Дума, написана с грешна подредба, става правилна след интервала, а подредбата се сменя.",
     f2h: "Двоен Shift", f2p: "Натиснете два пъти <kbd>Shift</kbd>: последната дума или избраният текст минава на друга подредба.",
@@ -201,7 +200,7 @@ const MORE = {
 
   he: { name: "עברית", dir: "rtl", title: "AURA Switcher — פריסת המקלדת מתקנת את עצמה", badge: "בטא 0.14 · חינם · ללא הרשמה",
     h1: "פשוט כתבו.<br><span class=\"hl\">AURA</span> מתקנת את הפריסה", lead: "הקלדתם «akuo» במקום «שלום»? AURA מזהה ומתקנת מיד אחרי הרווח. ל‑macOS ול‑Windows.",
-    dlMac: "הורדה ל‑Mac", dlWin: "ל‑Windows", demoWrong: "פריסה שגויה…", demoFixed: "תוקן אחרי הרווח",
+    dlMac: "הורדה ל‑Mac", dlWin: "ל‑Windows", demoFixed: "תוקן אחרי הרווח",
     fTitle: "כל מה שצריך. בלי מיותר",
     f1h: "תיקון אוטומטי", f1p: "מילה שהוקלדה בפריסה הלא נכונה מתוקנת אחרי הרווח, והפריסה מתחלפת.",
     f2h: "Shift כפול", f2p: "לחצו פעמיים על <kbd>Shift</kbd>: המילה האחרונה או הטקסט המסומן עוברים לפריסה אחרת.",
@@ -219,7 +218,7 @@ const MORE = {
 
   ar: { name: "العربية", dir: "rtl", title: "AURA Switcher — تخطيط لوحة المفاتيح يُصحَّح تلقائيًا", badge: "بيتا 0.14 · مجانًا · بدون تسجيل",
     h1: "اكتب فقط.<br><span class=\"hl\">AURA</span> تصحّح التخطيط", lead: "كتبت «lvpfh» بدلًا من «مرحبا»؟ تلاحظ AURA ذلك وتصحّحه فور الضغط على المسافة. لنظامي macOS وWindows.",
-    dlMac: "تنزيل لـ Mac", dlWin: "لـ Windows", demoWrong: "تخطيط خاطئ…", demoFixed: "تم التصحيح بعد المسافة",
+    dlMac: "تنزيل لـ Mac", dlWin: "لـ Windows", demoFixed: "تم التصحيح بعد المسافة",
     fTitle: "كل ما تحتاجه. لا شيء زائد",
     f1h: "تصحيح تلقائي", f1p: "الكلمة المكتوبة بتخطيط خاطئ تصبح صحيحة بعد المسافة، ويتبدّل التخطيط.",
     f2h: "Shift مزدوج", f2p: "اضغط <kbd>Shift</kbd> مرتين: تنتقل الكلمة الأخيرة أو النص المحدد إلى تخطيط آخر.",
@@ -237,7 +236,7 @@ const MORE = {
 
   hi: { name: "हिन्दी", title: "AURA Switcher — कीबोर्ड लेआउट अपने आप ठीक होता है", badge: "बीटा 0.14 · मुफ़्त · बिना रजिस्ट्रेशन",
     h1: "बस लिखिए।<br>लेआउट <span class=\"hl\">AURA</span> ठीक करेगा", lead: "«привіт» की जगह «ghbdsn» लिख दिया? AURA इसे पहचानकर स्पेस दबाते ही ठीक कर देता है। macOS और Windows के लिए।",
-    dlMac: "Mac के लिए डाउनलोड करें", dlWin: "Windows के लिए", demoWrong: "गलत लेआउट…", demoFixed: "स्पेस के बाद ठीक हुआ",
+    dlMac: "Mac के लिए डाउनलोड करें", dlWin: "Windows के लिए", demoFixed: "स्पेस के बाद ठीक हुआ",
     fTitle: "जो चाहिए, वही सब। कुछ फ़ालतू नहीं",
     f1h: "ऑटो-सुधार", f1p: "गलत लेआउट में लिखा शब्द स्पेस के बाद सही हो जाता है, और लेआउट बदल जाता है।",
     f2h: "डबल Shift", f2p: "<kbd>Shift</kbd> दो बार दबाएँ: आख़िरी शब्द या चुना हुआ टेक्स्ट दूसरे लेआउट में बदल जाता है।",
@@ -255,7 +254,7 @@ const MORE = {
 
   ko: { name: "한국어", title: "AURA Switcher — 키보드 자판이 저절로 고쳐집니다", badge: "베타 0.14 · 무료 · 가입 불필요",
     h1: "그냥 입력하세요.<br>자판은 <span class=\"hl\">AURA</span>가 고칩니다", lead: "«안녕» 대신 «dkssud»라고 쳤나요? AURA가 알아차리고 스페이스 바로 뒤에 고쳐 줍니다. macOS와 Windows용.",
-    dlMac: "Mac용 다운로드", dlWin: "Windows용", demoWrong: "잘못된 자판…", demoFixed: "스페이스 뒤에 수정됨",
+    dlMac: "Mac용 다운로드", dlWin: "Windows용", demoFixed: "스페이스 뒤에 수정됨",
     fTitle: "필요한 모든 것. 군더더기 없이",
     f1h: "자동 수정", f1p: "잘못된 자판으로 친 단어가 스페이스 뒤에 바르게 고쳐지고, 자판도 바뀝니다.",
     f2h: "Shift 두 번", f2p: "<kbd>Shift</kbd>를 두 번 누르면 마지막 단어나 선택한 텍스트가 다른 자판으로 바뀝니다.",
@@ -276,7 +275,7 @@ const MORE = {
     lead: "输入 “ghbdsn” 而不是 “привіт”? AURA 会察觉并在按下空格后立即纠错。支持 macOS 与 Windows。",
     dlMac: "下载 Mac 版",
     dlWin: "下载 Windows 版",
-    demoWrong: "错误布局…",
+   
     demoFixed: "在按下空格后立即纠正",
     fTitle: "应有尽有，轻装上阵",
     f1h: "自动纠错",
@@ -308,7 +307,7 @@ const MORE = {
 
   be: { name: "Беларуская", title: "AURA Switcher — раскладка клавіятуры выпраўляецца сама", badge: "Бэта 0.14 · бясплатна · без рэгістрацыі",
     h1: "Проста друкуйце.<br><span class=\"hl\">AURA</span> выпраўляе раскладку", lead: "Набралі «ghbdsn» замест «привіт»? AURA заўважыць і выправіць адразу пасля прабела. Для macOS і Windows.",
-    dlMac: "Спампаваць для Mac", dlWin: "Для Windows", demoWrong: "Не тая раскладка…", demoFixed: "Выпраўлена пасля прабела",
+    dlMac: "Спампаваць для Mac", dlWin: "Для Windows", demoFixed: "Выпраўлена пасля прабела",
     fTitle: "Усё патрэбнае. Нічога лішняга",
     f1h: "Аўтавыпраўленне", f1p: "Слова, набранае ў не той раскладцы, пасля прабела становіцца правільным, а раскладка пераключаецца.",
     f2h: "Падвойны Shift", f2p: "Націсніце <kbd>Shift</kbd> двойчы — апошняе слова або вылучаны тэкст пераўтворыцца ў іншую раскладку.",
@@ -332,7 +331,7 @@ const MORE = {
 
   kk: { name: "Қазақша", title: "AURA Switcher — пернетақта орналасуы өзі түзетіледі", badge: "Бета 0.14 · тегін · тіркелусіз",
     h1: "Жай ғана теріңіз.<br>Орналасуды <span class=\"hl\">AURA</span> түзетеді", lead: "«привіт» орнына «ghbdsn» теріп қойдыңыз ба? AURA байқап, бос орыннан кейін-ақ түзетеді. macOS және Windows үшін.",
-    dlMac: "Mac үшін жүктеу", dlWin: "Windows үшін", demoWrong: "Орналасуы қате…", demoFixed: "Бос орыннан кейін түзетілді",
+    dlMac: "Mac үшін жүктеу", dlWin: "Windows үшін", demoFixed: "Бос орыннан кейін түзетілді",
     fTitle: "Қажеттінің бәрі. Артық ештеңе жоқ",
     f1h: "Автотүзету", f1p: "Қате орналасуда терілген сөз бос орыннан кейін дұрысталады, орналасу ауысады.",
     f2h: "Қос Shift", f2p: "<kbd>Shift</kbd> пернесін екі рет басыңыз — соңғы сөз немесе таңдалған мәтін басқа орналасуға түрлендіріледі.",
@@ -356,7 +355,7 @@ const MORE = {
 
   ky: { name: "Кыргызча", title: "AURA Switcher — клавиатуранын жайгашуусу өзү оңдолот", badge: "Бета 0.14 · акысыз · катталбай",
     h1: "Жөн гана терип жатыңыз.<br>Жайгашууну <span class=\"hl\">AURA</span> оңдойт", lead: "«привіт» ордуна «ghbdsn» терип койдуңузбу? AURA байкап, боштуктан кийин эле оңдойт. macOS жана Windows үчүн.",
-    dlMac: "Mac үчүн жүктөө", dlWin: "Windows үчүн", demoWrong: "Жайгашуусу туура эмес…", demoFixed: "Боштуктан кийин оңдолду",
+    dlMac: "Mac үчүн жүктөө", dlWin: "Windows үчүн", demoFixed: "Боштуктан кийин оңдолду",
     fTitle: "Керектүүнүн баары. Ашыкча эч нерсе жок",
     f1h: "Авто оңдоо", f1p: "Туура эмес жайгашууда терилген сөз боштуктан кийин туураланып, жайгашуу алмашат.",
     f2h: "Кош Shift", f2p: "<kbd>Shift</kbd> баскычын эки жолу басыңыз — акыркы сөз же тандалган текст башка жайгашууга которулат.",
@@ -380,7 +379,7 @@ const MORE = {
 
   ka: { name: "ქართული", title: "AURA Switcher — კლავიატურის განლაგება თავისით სწორდება", badge: "ბეტა 0.14 · უფასო · რეგისტრაციის გარეშე",
     h1: "უბრალოდ აკრიფეთ.<br>განლაგებას <span class=\"hl\">AURA</span> ასწორებს", lead: "აკრიფეთ «ghbdsn» «привіт»-ის ნაცვლად? AURA შეამჩნევს და გამოტოვების შემდეგ დაუყოვნებლივ გაასწორებს. macOS-ისა და Windows-ისთვის.",
-    dlMac: "ჩამოტვირთვა Mac-ისთვის", dlWin: "Windows-ისთვის", demoWrong: "არასწორი განლაგება…", demoFixed: "გასწორდა გამოტოვების შემდეგ",
+    dlMac: "ჩამოტვირთვა Mac-ისთვის", dlWin: "Windows-ისთვის", demoFixed: "გასწორდა გამოტოვების შემდეგ",
     fTitle: "ყველაფერი საჭირო. არაფერი ზედმეტი",
     f1h: "ავტოშესწორება", f1p: "არასწორ განლაგებაში აკრეფილი სიტყვა გამოტოვების შემდეგ სწორდება და განლაგება იცვლება.",
     f2h: "ორმაგი Shift", f2p: "დააჭირეთ <kbd>Shift</kbd>-ს ორჯერ — ბოლო სიტყვა ან მონიშნული ტექსტი სხვა განლაგებაში გადაიყვანება.",
@@ -404,7 +403,7 @@ const MORE = {
 
   hy: { name: "Հայերեն", title: "AURA Switcher — ստեղնաշարի դասավորությունն ինքն է ուղղվում", badge: "Բետա 0.14 · անվճար · առանց գրանցման",
     h1: "Պարզապես տպեք։<br>Դասավորությունը կուղղի <span class=\"hl\">AURA</span>-ն", lead: "«привіт»-ի փոխարեն «ghbdsn» տպե՞լ եք։ AURA-ն կնկատի և բացատից անմիջապես հետո կուղղի։ macOS-ի և Windows-ի համար։",
-    dlMac: "Ներբեռնել Mac-ի համար", dlWin: "Windows-ի համար", demoWrong: "Սխալ դասավորություն…", demoFixed: "Ուղղվեց բացատից հետո",
+    dlMac: "Ներբեռնել Mac-ի համար", dlWin: "Windows-ի համար", demoFixed: "Ուղղվեց բացատից հետո",
     fTitle: "Ամեն անհրաժեշտը։ Ոչ մի ավելորդ բան",
     f1h: "Ինքնաուղղում", f1p: "Սխալ դասավորությամբ տպված բառը բացատից հետո ուղղվում է, և դասավորությունը փոխվում է։",
     f2h: "Կրկնակի Shift", f2p: "Սեղմեք <kbd>Shift</kbd>-ը երկու անգամ. վերջին բառը կամ նշված տեքստը կփոխարկվի մեկ այլ դասավորության։",
@@ -428,7 +427,7 @@ const MORE = {
 
   az: { name: "Azərbaycan", title: "AURA Switcher — klaviatura düzülüşü özü düzəlir", badge: "Beta 0.14 · pulsuz · qeydiyyatsız",
     h1: "Sadəcə yığın.<br>Düzülüşü <span class=\"hl\">AURA</span> düzəldir", lead: "«привіт» əvəzinə «ghbdsn» yığdınız? AURA bunu görüb boşluqdan dərhal sonra düzəldir. macOS və Windows üçün.",
-    dlMac: "Mac üçün yüklə", dlWin: "Windows üçün", demoWrong: "Yanlış düzülüş…", demoFixed: "Boşluqdan sonra düzəldildi",
+    dlMac: "Mac üçün yüklə", dlWin: "Windows üçün", demoFixed: "Boşluqdan sonra düzəldildi",
     fTitle: "Lazım olan hər şey. Artıq heç nə yox",
     f1h: "Avtomatik düzəliş", f1p: "Yanlış düzülüşdə yığılan söz boşluqdan sonra düzəlir, düzülüş də dəyişir.",
     f2h: "Qoşa Shift", f2p: "<kbd>Shift</kbd> düyməsini iki dəfə basın — son söz və ya seçilmiş mətn başqa düzülüşə çevrilir.",
@@ -452,7 +451,7 @@ const MORE = {
 
   sr: { name: "Српски", title: "AURA Switcher — распоред тастатуре се исправља сам", badge: "Бета 0.14 · бесплатно · без регистрације",
     h1: "Само куцајте.<br><span class=\"hl\">AURA</span> исправља распоред", lead: "Откуцали сте «ghbdsn» уместо «привіт»? AURA то примети и исправи одмах после размака. За macOS и Windows.",
-    dlMac: "Преузми за Mac", dlWin: "За Windows", demoWrong: "Погрешан распоред…", demoFixed: "Исправљено после размака",
+    dlMac: "Преузми за Mac", dlWin: "За Windows", demoFixed: "Исправљено после размака",
     fTitle: "Све што вам треба. Ништа сувишно",
     f1h: "Аутокорекција", f1p: "Реч откуцана у погрешном распореду после размака постаје исправна, а распоред се мења.",
     f2h: "Двоструки Shift", f2p: "Притисните <kbd>Shift</kbd> два пута — последња реч или означени текст претвара се у други распоред.",
@@ -476,7 +475,7 @@ const MORE = {
 
   mk: { name: "Македонски", title: "AURA Switcher — распоредот на тастатурата се поправа сам", badge: "Бета 0.14 · бесплатно · без регистрација",
     h1: "Само пишувајте.<br><span class=\"hl\">AURA</span> го поправа распоредот", lead: "Напишавте «ghbdsn» наместо «привіт»? AURA го забележува и го поправа веднаш по празното место. За macOS и Windows.",
-    dlMac: "Преземи за Mac", dlWin: "За Windows", demoWrong: "Погрешен распоред…", demoFixed: "Поправено по празното место",
+    dlMac: "Преземи за Mac", dlWin: "За Windows", demoFixed: "Поправено по празното место",
     fTitle: "Сè што ви треба. Ништо излишно",
     f1h: "Автокорекција", f1p: "Збор напишан во погрешен распоред по празното место станува точен, а распоредот се менува.",
     f2h: "Двоен Shift", f2p: "Притиснете <kbd>Shift</kbd> два пати — последниот збор или означениот текст се претвора во друг распоред.",
@@ -500,7 +499,7 @@ const MORE = {
 
   sk: { name: "Slovenčina", title: "AURA Switcher — rozloženie klávesnice sa opraví samo", badge: "Beta 0.14 · zadarmo · bez registrácie",
     h1: "Len píšte.<br>Rozloženie opraví <span class=\"hl\">AURA</span>", lead: "Napísali ste «ghbdsn» namiesto «привіт»? AURA si to všimne a opraví to hneď po medzerníku. Pre macOS a Windows.",
-    dlMac: "Stiahnuť pre Mac", dlWin: "Pre Windows", demoWrong: "Nesprávne rozloženie…", demoFixed: "Opravené po medzerníku",
+    dlMac: "Stiahnuť pre Mac", dlWin: "Pre Windows", demoFixed: "Opravené po medzerníku",
     fTitle: "Všetko, čo potrebujete. Nič navyše",
     f1h: "Automatické opravy", f1p: "Slovo napísané v nesprávnom rozložení sa po medzerníku opraví a rozloženie sa prepne.",
     f2h: "Dvojitý Shift", f2p: "Dvakrát stlačte <kbd>Shift</kbd> — posledné slovo alebo označený text sa prevedie do iného rozloženia.",
@@ -524,7 +523,7 @@ const MORE = {
 
   hr: { name: "Hrvatski", title: "AURA Switcher — raspored tipkovnice ispravlja se sam", badge: "Beta 0.14 · besplatno · bez registracije",
     h1: "Samo tipkajte.<br><span class=\"hl\">AURA</span> ispravlja raspored", lead: "Utipkali ste «ghbdsn» umjesto «привіт»? AURA to primijeti i ispravi odmah nakon razmaka. Za macOS i Windows.",
-    dlMac: "Preuzmi za Mac", dlWin: "Za Windows", demoWrong: "Pogrešan raspored…", demoFixed: "Ispravljeno nakon razmaka",
+    dlMac: "Preuzmi za Mac", dlWin: "Za Windows", demoFixed: "Ispravljeno nakon razmaka",
     fTitle: "Sve što trebate. Ništa suvišno",
     f1h: "Automatski ispravak", f1p: "Riječ utipkana u pogrešnom rasporedu nakon razmaka postaje ispravna, a raspored se promijeni.",
     f2h: "Dvostruki Shift", f2p: "Dvaput pritisnite <kbd>Shift</kbd> — posljednja riječ ili označeni tekst pretvara se u drugi raspored.",
@@ -548,7 +547,7 @@ const MORE = {
 
   sl: { name: "Slovenščina", title: "AURA Switcher — razporeditev tipkovnice se popravi sama", badge: "Beta 0.14 · brezplačno · brez registracije",
     h1: "Samo tipkajte.<br><span class=\"hl\">AURA</span> popravi razporeditev", lead: "Ste natipkali «ghbdsn» namesto «привіт»? AURA to opazi in popravi takoj po preslednici. Za macOS in Windows.",
-    dlMac: "Prenesi za Mac", dlWin: "Za Windows", demoWrong: "Napačna razporeditev…", demoFixed: "Popravljeno po preslednici",
+    dlMac: "Prenesi za Mac", dlWin: "Za Windows", demoFixed: "Popravljeno po preslednici",
     fTitle: "Vse, kar potrebujete. Nič odveč",
     f1h: "Samodejni popravki", f1p: "Beseda, natipkana v napačni razporeditvi, se po preslednici popravi, razporeditev pa se preklopi.",
     f2h: "Dvojni Shift", f2p: "Dvakrat pritisnite <kbd>Shift</kbd> — zadnja beseda ali izbrano besedilo se pretvori v drugo razporeditev.",
@@ -572,7 +571,7 @@ const MORE = {
 
   lt: { name: "Lietuvių", title: "AURA Switcher — klaviatūros išdėstymas pataisomas pats", badge: "Beta 0.14 · nemokama · be registracijos",
     h1: "Tiesiog rašykite.<br>Išdėstymą pataiso <span class=\"hl\">AURA</span>", lead: "Surinkote «ghbdsn» vietoj «привіт»? AURA tai pastebi ir pataiso iškart po tarpo. Skirta macOS ir Windows.",
-    dlMac: "Atsisiųsti „Mac“", dlWin: "Skirta „Windows“", demoWrong: "Netinkamas išdėstymas…", demoFixed: "Pataisyta po tarpo",
+    dlMac: "Atsisiųsti „Mac“", dlWin: "Skirta „Windows“", demoFixed: "Pataisyta po tarpo",
     fTitle: "Viskas, ko reikia. Nieko nereikalingo",
     f1h: "Automatinis taisymas", f1p: "Netinkamu išdėstymu surinktas žodis po tarpo pataisomas, o išdėstymas persijungia.",
     f2h: "Dvigubas Shift", f2p: "Du kartus paspauskite <kbd>Shift</kbd> — paskutinis žodis ar pažymėtas tekstas paverčiamas kitu išdėstymu.",
@@ -596,7 +595,7 @@ const MORE = {
 
   lv: { name: "Latviešu", title: "AURA Switcher — tastatūras izkārtojums salabojas pats", badge: "Beta 0.14 · bez maksas · bez reģistrācijas",
     h1: "Vienkārši rakstiet.<br>Izkārtojumu salabo <span class=\"hl\">AURA</span>", lead: "Uzrakstījāt «ghbdsn» «привіт» vietā? AURA to pamana un salabo uzreiz pēc atstarpes. Domāts macOS un Windows.",
-    dlMac: "Lejupielādēt Mac versiju", dlWin: "Windows versija", demoWrong: "Nepareizs izkārtojums…", demoFixed: "Salabots pēc atstarpes",
+    dlMac: "Lejupielādēt Mac versiju", dlWin: "Windows versija", demoFixed: "Salabots pēc atstarpes",
     fTitle: "Viss vajadzīgais. Nekā lieka",
     f1h: "Automātiskā labošana", f1p: "Vārds, kas uzrakstīts nepareizā izkārtojumā, pēc atstarpes kļūst pareizs, un izkārtojums pārslēdzas.",
     f2h: "Dubults Shift", f2p: "Divreiz nospiediet <kbd>Shift</kbd> — pēdējais vārds vai atlasītais teksts tiek pārvērsts citā izkārtojumā.",
@@ -620,7 +619,7 @@ const MORE = {
 
   et: { name: "Eesti", title: "AURA Switcher — klaviatuuripaigutus parandab end ise", badge: "Beeta 0.14 · tasuta · ilma registreerimiseta",
     h1: "Kirjuta lihtsalt.<br>Paigutuse parandab <span class=\"hl\">AURA</span>", lead: "Tippisid «ghbdsn» asemel «привіт»? AURA märkab seda ja parandab kohe pärast tühikut. macOS-ile ja Windowsile.",
-    dlMac: "Laadi alla Macile", dlWin: "Windowsile", demoWrong: "Vale paigutus…", demoFixed: "Parandatud pärast tühikut",
+    dlMac: "Laadi alla Macile", dlWin: "Windowsile", demoFixed: "Parandatud pärast tühikut",
     fTitle: "Kõik, mida vaja. Midagi üleliigset pole",
     f1h: "Automaatne parandus", f1p: "Vales paigutuses sisestatud sõna muutub pärast tühikut õigeks ja paigutus vahetub.",
     f2h: "Topelt-Shift", f2p: "Vajuta <kbd>Shift</kbd> kaks korda — viimane sõna või valitud tekst teisendatakse teise paigutusse.",
@@ -644,7 +643,7 @@ const MORE = {
 
   da: { name: "Dansk", title: "AURA Switcher — dit tastaturlayout retter sig selv", badge: "Beta 0.14 · gratis · uden tilmelding",
     h1: "Bare skriv.<br><span class=\"hl\">AURA</span> retter layoutet", lead: "Skrev du «ghbdsn» i stedet for «привіт»? AURA opdager det og retter det lige efter mellemrum. Til macOS og Windows.",
-    dlMac: "Hent til Mac", dlWin: "Til Windows", demoWrong: "Forkert layout…", demoFixed: "Rettet efter mellemrum",
+    dlMac: "Hent til Mac", dlWin: "Til Windows", demoFixed: "Rettet efter mellemrum",
     fTitle: "Alt, hvad du har brug for. Intet overflødigt",
     f1h: "Automatisk rettelse", f1p: "Et ord skrevet i forkert layout bliver rigtigt efter mellemrum, og layoutet skifter.",
     f2h: "Dobbelt Shift", f2p: "Tryk to gange på <kbd>Shift</kbd> — det sidste ord eller den markerede tekst konverteres til et andet layout.",
@@ -668,7 +667,7 @@ const MORE = {
 
   nb: { name: "Norsk bokmål", title: "AURA Switcher — tastaturoppsettet retter seg selv", badge: "Beta 0.14 · gratis · uten registrering",
     h1: "Bare skriv.<br><span class=\"hl\">AURA</span> retter oppsettet", lead: "Skrev du «ghbdsn» i stedet for «привіт»? AURA oppdager det og retter det rett etter mellomrom. For macOS og Windows.",
-    dlMac: "Last ned for Mac", dlWin: "For Windows", demoWrong: "Feil oppsett…", demoFixed: "Rettet etter mellomrom",
+    dlMac: "Last ned for Mac", dlWin: "For Windows", demoFixed: "Rettet etter mellomrom",
     fTitle: "Alt du trenger. Ingenting overflødig",
     f1h: "Autokorrigering", f1p: "Et ord skrevet med feil oppsett blir riktig etter mellomrom, og oppsettet byttes.",
     f2h: "Dobbel Shift", f2p: "Trykk <kbd>Shift</kbd> to ganger — det siste ordet eller den markerte teksten konverteres til et annet oppsett.",
@@ -692,7 +691,7 @@ const MORE = {
 
   is: { name: "Íslenska", title: "AURA Switcher — lyklaborðsskipulagið leiðréttir sig sjálft", badge: "Beta 0.14 · ókeypis · engin skráning",
     h1: "Skrifaðu bara.<br><span class=\"hl\">AURA</span> lagar skipulagið", lead: "Skrifaðir þú «ghbdsn» í stað «привіт»? AURA tekur eftir því og leiðréttir um leið og þú slærð á bilstöngina. Fyrir macOS og Windows.",
-    dlMac: "Sækja fyrir Mac", dlWin: "Fyrir Windows", demoWrong: "Rangt skipulag…", demoFixed: "Leiðrétt eftir bil",
+    dlMac: "Sækja fyrir Mac", dlWin: "Fyrir Windows", demoFixed: "Leiðrétt eftir bil",
     fTitle: "Allt sem þú þarft. Ekkert aukalega",
     f1h: "Sjálfvirk leiðrétting", f1p: "Orð sem er skrifað með röngu skipulagi verður rétt eftir bil og skipulagið skiptir um.",
     f2h: "Tvöfalt Shift", f2p: "Ýttu tvisvar á <kbd>Shift</kbd> — síðasta orðið eða valinn texti breytist í annað skipulag.",
@@ -716,7 +715,7 @@ const MORE = {
 
   sq: { name: "Shqip", title: "AURA Switcher — paraqitja e tastierës korrigjohet vetë", badge: "Beta 0.14 · falas · pa regjistrim",
     h1: "Thjesht shkruaj.<br><span class=\"hl\">AURA</span> e rregullon paraqitjen", lead: "Shkrove «ghbdsn» në vend të «привіт»? AURA e vëren dhe e korrigjon menjëherë pas hapësirës. Për macOS dhe Windows.",
-    dlMac: "Shkarko për Mac", dlWin: "Për Windows", demoWrong: "Paraqitje e gabuar…", demoFixed: "Korrigjuar pas hapësirës",
+    dlMac: "Shkarko për Mac", dlWin: "Për Windows", demoFixed: "Korrigjuar pas hapësirës",
     fTitle: "Gjithçka që të nevojitet. Asgjë e tepërt",
     f1h: "Korrigjim automatik", f1p: "Një fjalë e shkruar me paraqitje të gabuar bëhet e saktë pas hapësirës dhe paraqitja ndërrohet.",
     f2h: "Shift i dyfishtë", f2p: "Shtyp dy herë <kbd>Shift</kbd> — fjala e fundit ose teksti i përzgjedhur konvertohet në një paraqitje tjetër.",
@@ -740,7 +739,7 @@ const MORE = {
 
   fa: { name: "فارسی", dir: "rtl", title: "AURA Switcher — چیدمان صفحه‌کلید خودش درست می‌شود", badge: "بتا 0.14 · رایگان · بدون ثبت‌نام",
     h1: "فقط تایپ کنید.<br><span class=\"hl\">AURA</span> چیدمان را درست می‌کند", lead: "به‌جای «привіт» نوشتید «ghbdsn»؟ AURA متوجه می‌شود و درست بعد از فاصله اصلاحش می‌کند. برای macOS و Windows.",
-    dlMac: "دانلود برای Mac", dlWin: "برای Windows", demoWrong: "چیدمان اشتباه…", demoFixed: "بعد از فاصله اصلاح شد",
+    dlMac: "دانلود برای Mac", dlWin: "برای Windows", demoFixed: "بعد از فاصله اصلاح شد",
     fTitle: "هر آنچه لازم دارید. نه بیشتر",
     f1h: "تصحیح خودکار", f1p: "واژه‌ای که با چیدمان اشتباه تایپ شده، بعد از فاصله درست می‌شود و چیدمان عوض می‌شود.",
     f2h: "Shift دوبل", f2p: "دو بار <kbd>Shift</kbd> را بزنید — آخرین واژه یا متن انتخاب‌شده به چیدمان دیگری تبدیل می‌شود.",
@@ -764,7 +763,7 @@ const MORE = {
 
   vi: { name: "Tiếng Việt", title: "AURA Switcher — bố cục bàn phím tự sửa", badge: "Beta 0.14 · miễn phí · không cần đăng ký",
     h1: "Cứ gõ đi.<br><span class=\"hl\">AURA</span> sửa bố cục", lead: "Gõ «ghbdsn» thay vì «привіт»? AURA nhận ra và sửa ngay sau khi bạn nhấn phím cách. Cho macOS và Windows.",
-    dlMac: "Tải cho Mac", dlWin: "Cho Windows", demoWrong: "Sai bố cục…", demoFixed: "Đã sửa sau phím cách",
+    dlMac: "Tải cho Mac", dlWin: "Cho Windows", demoFixed: "Đã sửa sau phím cách",
     fTitle: "Mọi thứ bạn cần. Không thừa thứ gì",
     f1h: "Tự động sửa", f1p: "Từ gõ sai bố cục sẽ đúng sau phím cách, và bố cục tự chuyển.",
     f2h: "Shift kép", f2p: "Nhấn <kbd>Shift</kbd> hai lần — từ cuối hoặc văn bản đã chọn được chuyển sang bố cục khác.",
@@ -788,7 +787,7 @@ const MORE = {
 
   tg: { name: "Тоҷикӣ", title: "AURA Switcher — тарҳбандии клавиатура худаш ислоҳ мешавад", badge: "Бета 0.14 · ройгон · бе сабти ном",
     h1: "Танҳо нависед.<br><span class=\"hl\">AURA</span> тарҳбандиро ислоҳ мекунад", lead: "Ба ҷои «привіт» «ghbdsn» навиштед? AURA инро мебинад ва фавран пас аз фосила ислоҳ мекунад. Барои macOS ва Windows.",
-    dlMac: "Боргирӣ барои Mac", dlWin: "Барои Windows", demoWrong: "Тарҳбандии нодуруст…", demoFixed: "Пас аз фосила ислоҳ шуд",
+    dlMac: "Боргирӣ барои Mac", dlWin: "Барои Windows", demoFixed: "Пас аз фосила ислоҳ шуд",
     fTitle: "Ҳама чизи даркорӣ. Чизи зиёдатӣ не",
     f1h: "Ислоҳи худкор", f1p: "Калимае, ки бо тарҳбандии нодуруст навишта шудааст, пас аз фосила дуруст мешавад ва тарҳбандӣ иваз мегардад.",
     f2h: "Shift-и дукарата", f2p: "<kbd>Shift</kbd>-ро ду маротиба пахш кунед — калимаи охирин ё матни ҷудо кардашуда ба тарҳбандии дигар табдил меёбад.",
@@ -812,7 +811,7 @@ const MORE = {
 
   mn: { name: "Монгол", title: "AURA Switcher — гарын байрлал өөрөө засагддаг", badge: "Бета 0.14 · үнэгүй · бүртгэлгүй",
     h1: "Зүгээр л бичээрэй.<br><span class=\"hl\">AURA</span> байрлалыг засна", lead: "«привіт» гэхийн оронд «ghbdsn» гэж бичсэн үү? AURA үүнийг анзаарч, зай авмагц засна. macOS болон Windows-д зориулсан.",
-    dlMac: "Mac-д татах", dlWin: "Windows-д", demoWrong: "Буруу байрлал…", demoFixed: "Зайны дараа засагдсан",
+    dlMac: "Mac-д татах", dlWin: "Windows-д", demoFixed: "Зайны дараа засагдсан",
     fTitle: "Хэрэгтэй бүхэн. Илүүц зүйлгүй",
     f1h: "Автомат засвар", f1p: "Буруу байрлалаар бичсэн үг зайны дараа зөв болж, байрлал солигдоно.",
     f2h: "Давхар Shift", f2p: "<kbd>Shift</kbd>-ийг хоёр удаа дарвал сүүлийн үг эсвэл сонгосон текст өөр байрлал руу хөрвөнө.",
@@ -836,7 +835,7 @@ const MORE = {
 
   tt: { name: "Татарча", title: "AURA Switcher — клавиатура рәвеше үзе төзәлә", badge: "Бета 0.14 · бушлай · теркәлүсез",
     h1: "Гади генә языгыз.<br><span class=\"hl\">AURA</span> рәвешне төзәтә", lead: "«привіт» урынына «ghbdsn» яздыгызмы? AURA моны абайлый һәм бушлыктан соң ук төзәтә. macOS һәм Windows өчен.",
-    dlMac: "Mac өчен йөкләү", dlWin: "Windows өчен", demoWrong: "Дөрес булмаган рәвеш…", demoFixed: "Бушлыктан соң төзәтелде",
+    dlMac: "Mac өчен йөкләү", dlWin: "Windows өчен", demoFixed: "Бушлыктан соң төзәтелде",
     fTitle: "Кирәкле барысы да. Артык берни дә юк",
     f1h: "Автоматик төзәтү", f1p: "Дөрес булмаган рәвештә язылган сүз бушлыктан соң дөрес була, ә рәвеш алмашына.",
     f2h: "Икеләтә Shift", f2p: "<kbd>Shift</kbd>'ны ике тапкыр басыгыз — соңгы сүз яки сайланган текст башка рәвешкә әйләнә.",
@@ -860,7 +859,7 @@ const MORE = {
 
   uz: { name: "Oʻzbek", title: "AURA Switcher — klaviatura terilishi oʻzi tuzaladi", badge: "Beta 0.14 · bepul · roʻyxatdan oʻtmasdan",
     h1: "Shunchaki yozing.<br><span class=\"hl\">AURA</span> terilishni tuzatadi", lead: "«привіт» oʻrniga «ghbdsn» yozdingizmi? AURA buni payqaydi va probeldan keyin darrov tuzatadi. macOS va Windows uchun.",
-    dlMac: "Mac uchun yuklab olish", dlWin: "Windows uchun", demoWrong: "Notoʻgʻri terilish…", demoFixed: "Probeldan keyin tuzatildi",
+    dlMac: "Mac uchun yuklab olish", dlWin: "Windows uchun", demoFixed: "Probeldan keyin tuzatildi",
     fTitle: "Kerakli hamma narsa. Ortiqchasi yoʻq",
     f1h: "Avtomatik tuzatish", f1p: "Notoʻgʻri terilishda yozilgan soʻz probeldan keyin toʻgʻri boʻladi va terilish almashadi.",
     f2h: "Ikkilangan Shift", f2p: "<kbd>Shift</kbd> tugmasini ikki marta bosing — oxirgi soʻz yoki belgilangan matn boshqa terilishga aylantiriladi.",
@@ -884,7 +883,7 @@ const MORE = {
 
   ga: { name: "Gaeilge", title: "AURA Switcher — ceartaíonn leagan amach an mhéarchláir é féin", badge: "Béite 0.14 · saor in aisce · gan chlárú",
     h1: "Clóscríobh go simplí.<br>Ceartóidh <span class=\"hl\">AURA</span> an leagan amach", lead: "Ar chlóscríobh tú «ghbdsn» in ionad «привіт»? Tugann AURA faoi deara é agus ceartaíonn sé láithreach tar éis an spáis. Do macOS agus Windows.",
-    dlMac: "Íoslódáil do Mac", dlWin: "Do Windows", demoWrong: "Leagan amach mícheart…", demoFixed: "Ceartaithe tar éis an spáis",
+    dlMac: "Íoslódáil do Mac", dlWin: "Do Windows", demoFixed: "Ceartaithe tar éis an spáis",
     fTitle: "Gach rud a theastaíonn uait. Gan aon rud breise",
     f1h: "Ceartú uathoibríoch", f1p: "Éiríonn focal a clóscríobhadh le leagan amach mícheart ceart tar éis an spáis, agus athraíonn an leagan amach.",
     f2h: "Shift dúbailte", f2p: "Brúigh <kbd>Shift</kbd> faoi dhó — tiontaítear an focal deireanach nó an téacs roghnaithe go leagan amach eile.",
@@ -908,7 +907,7 @@ const MORE = {
 
   mt: { name: "Malti", title: "AURA Switcher — it-tqassim tat-tastiera jikkoreġi ruħu", badge: "Beta 0.14 · b’xejn · mingħajr reġistrazzjoni",
     h1: "Ikteb biss.<br><span class=\"hl\">AURA</span> tikkoreġi t-tqassim", lead: "Ktibt «ghbdsn» minflok «привіт»? AURA tinduna u tikkoreġih eżatt wara l-ispazju. Għal macOS u Windows.",
-    dlMac: "Niżżel għal Mac", dlWin: "Għal Windows", demoWrong: "Tqassim ħażin…", demoFixed: "Ikkoreġut wara l-ispazju",
+    dlMac: "Niżżel għal Mac", dlWin: "Għal Windows", demoFixed: "Ikkoreġut wara l-ispazju",
     fTitle: "Dak kollu li għandek bżonn. Xejn żejjed",
     f1h: "Korrezzjoni awtomatika", f1p: "Kelma miktuba bi tqassim ħażin issir tajba wara l-ispazju, u t-tqassim jinbidel.",
     f2h: "Shift doppju", f2p: "Agħfas <kbd>Shift</kbd> darbtejn — l-aħħar kelma jew it-test magħżul jinbidel għal tqassim ieħor.",
@@ -932,7 +931,7 @@ const MORE = {
 
   cy: { name: "Cymraeg", title: "AURA Switcher — mae cynllun y bysellfwrdd yn cywiro ei hun", badge: "Beta 0.14 · am ddim · dim cofrestru",
     h1: "Teipiwch yn unig.<br>Mae <span class=\"hl\">AURA</span> yn trwsio’r cynllun", lead: "Wedi teipio «ghbdsn» yn lle «привіт»? Mae AURA yn sylwi ac yn ei gywiro’n syth ar ôl y bylchwr. Ar gyfer macOS a Windows.",
-    dlMac: "Lawrlwytho ar gyfer Mac", dlWin: "Ar gyfer Windows", demoWrong: "Cynllun anghywir…", demoFixed: "Wedi’i gywiro ar ôl y bylchwr",
+    dlMac: "Lawrlwytho ar gyfer Mac", dlWin: "Ar gyfer Windows", demoFixed: "Wedi’i gywiro ar ôl y bylchwr",
     fTitle: "Popeth sydd ei angen arnoch. Dim byd diangen",
     f1h: "Cywiro awtomatig", f1p: "Mae gair a deipiwyd gyda’r cynllun anghywir yn dod yn gywir ar ôl y bylchwr, ac mae’r cynllun yn newid.",
     f2h: "Shift dwbl", f2p: "Pwyswch <kbd>Shift</kbd> ddwywaith — mae’r gair olaf neu’r testun dethol yn cael ei drosi i gynllun arall.",
@@ -954,41 +953,4 @@ const MORE = {
     safe3h: "Mae rhybudd wrth y lansiad cyntaf yn normal", safe3p: "Nid oes gan y beta lofnod taledig Apple na Microsoft eto. Mac: «Done» → Gosodiadau System → Preifatrwydd a Diogelwch → «Open Anyway». Windows: «More info» → «Run anyway».",
     menabled: "Wedi’i alluogi", mauto: "Cywiro awtomatig", msound: "Sain", mapp: "Ap: ", mexclude: "Peidio â gweithio yn yr ap hwn", mappLang: "Iaith ar gyfer yr ap hwn", msettings: "Gosodiadau", mupdate: "Gwirio am ddiweddariadau", mdonate: "Cefnogi AURA Switcher ☕", mquit: "Gadael" },
 
-};
-
-const MORE_WORDS = {
-  it: [["сшфщ", "ciao", "УК", "IT"], ["ghbdsn", "привіт", "IT", "УК"], ["пкфяшу", "grazie", "УК", "IT"]],
-  pt: [["егвщ", "tudo", "УК", "PT"], ["ghbdsn", "привіт", "PT", "УК"], ["щикшпфвщ", "obrigado", "УК", "PT"]],
-  tr: [["ьукрфиф", "merhaba", "УК", "TR"], ["ghbdsn", "привіт", "TR", "УК"], ["ефьфь", "tamam", "УК", "TR"]],
-  nl: [["рфддщ", "hallo", "УК", "NL"], ["ghbdsn", "привіт", "NL", "УК"], ["вфтл", "dank", "УК", "NL"]],
-  cs: [["фрщо", "ahoj", "УК", "CS"], ["ghbdsn", "привіт", "CS", "УК"], ["офл", "jak", "УК", "CS"]],
-  sv: [["руо", "hej", "УК", "SV"], ["ghbdsn", "привіт", "SV", "УК"], ["ефсл", "tack", "УК", "SV"]],
-  fi: [["ьщш", "moi", "УК", "FI"], ["ghbdsn", "привіт", "FI", "УК"], ["лшшещі", "kiitos", "УК", "FI"]],
-  ro: [["іфдге", "salut", "УК", "RO"], ["ghbdsn", "привіт", "RO", "УК"], ["тщкщс", "noroc", "УК", "RO"]],
-  hu: [["іншф", "szia", "УК", "HU"], ["ghbdsn", "привіт", "HU", "УК"]],   // QWERTZ: z on the Y key → н
-  el: [["kalhmera", "καλημερα", "EN", "ΕΛ"], ["ηελλο", "hello", "ΕΛ", "EN"]],
-  he: [["akuo", "שלום", "EN", "עב"], ["יקךךם", "hello", "עב", "EN"]],
-  ar: [["lvpfh", "مرحبا", "EN", "عر"], ["اثممخ", "hello", "عر", "EN"]],
-  ko: [["dkssud", "안녕", "EN", "KO"], ["ㅗ디ㅣㅐ", "hello", "KO", "EN"]],
-  sk: [["фрщо", "ahoj", "УК", "SK"], ["вщику", "dobre", "УК", "SK"], ["ghbdsn", "привіт", "SK", "УК"]],
-  hr: [["рмфдф", "hvala", "УК", "HR"], ["ищл", "bok", "УК", "HR"], ["ghbdsn", "привіт", "HR", "УК"]],
-  sl: [["рмфдф", "hvala", "УК", "SL"], ["вщикщ", "dobro", "УК", "SL"], ["ghbdsn", "привіт", "SL", "УК"]],
-  lt: [["дфифі", "labas", "УК", "LT"], ["пукфш", "gerai", "УК", "LT"], ["ghbdsn", "привіт", "LT", "УК"]],
-  lv: [["дфившут", "labdien", "УК", "LV"], ["імушлш", "sveiki", "УК", "LV"], ["ghbdsn", "привіт", "LV", "УК"]],
-  et: [["еуку", "tere", "УК", "ET"], ["офр", "jah", "УК", "ET"], ["ghbdsn", "привіт", "ET", "УК"]],
-  az: [["іфдфь", "salam", "УК", "AZ"], ["нщч", "yox", "УК", "AZ"], ["ghbdsn", "привіт", "AZ", "УК"]],
-  be: [["lpzreq", "дзякуй", "EN", "БЕ"], ["руддў", "hello", "БЕ", "EN"]],
-  kk: [["ljc", "дос", "EN", "ҚЗ"], ["руддщ", "hello", "ҚЗ", "EN"]],
-  ky: [["ljc", "дос", "EN", "КЫ"], ["руддщ", "hello", "КЫ", "EN"]],
-  sr: [["hvala", "хвала", "EN", "СР"], ["хелло", "hello", "СР", "EN"]],
-  mk: [["dobro", "добро", "EN", "МК"], ["хелло", "hello", "МК", "EN"]],
-  ka: [["gamarjoba", "გამარჯობა", "EN", "ქა"], ["ჰელლო", "hello", "ქა", "EN"]],
-  da: [["ефл", "tak", "УК", "DA"], ["руо", "hej", "УК", "DA"], ["ghbdsn", "привіт", "DA", "УК"]],
-  nb: [["ефл", "tak", "УК", "NB"], ["руш", "hei", "УК", "NB"], ["ghbdsn", "привіт", "NB", "УК"]],
-  is: [["ефлл", "takk", "УК", "IS"], ["идуіі", "bless", "УК", "IS"], ["ghbdsn", "привіт", "IS", "УК"]],
-  sq: [["ьшку", "mire", "УК", "SQ"], ["ощ", "jo", "УК", "SQ"], ["ghbdsn", "привіт", "SQ", "УК"]],
-  uz: [["іфдщь", "salom", "УК", "UZ"], ["кфрьфе", "rahmat", "УК", "UZ"], ["ghbdsn", "привіт", "UZ", "УК"]],
-  ga: [["ьфшер", "maith", "УК", "GA"], ["суфке", "ceart", "УК", "GA"], ["ghbdsn", "привіт", "GA", "УК"]],
-  mt: [["пкфяяш", "grazzi", "УК", "MT"], ["шмф", "iva", "УК", "MT"], ["ghbdsn", "привіт", "MT", "УК"]],
-  cy: [["вшщдср", "diolch", "УК", "CY"], ["тщі", "nos", "УК", "CY"], ["ghbdsn", "привіт", "CY", "УК"]],
 };

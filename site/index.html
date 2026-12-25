@@ -69,22 +69,17 @@ h1 .hl { background:linear-gradient(90deg,var(--blue),var(--yellow)); -webkit-ba
 .lead { color:var(--muted); font-size:20px; max-width:620px; margin:22px auto 34px; }
 .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
 
-/* demo window */
+/* window of the «try it» field */
 .window { position:relative; z-index:1; max-width:760px; margin:48px auto 0; border-radius:18px; border:1px solid var(--line);
           background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); box-shadow:0 40px 120px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08); overflow:hidden; }
 .menubar { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted); }
-.dots { display:flex; gap:7px; } .dots i { width:12px; height:12px; border-radius:50%; background:#2a2d3d; }
 .chip { font-weight:800; font-size:12px; border-radius:6px; padding:2px 8px; background:#2a2d3d; color:#fff; transition:.25s; }
 .chip.fixed { background:var(--yellow); color:#111; box-shadow:0 0 20px rgba(255,213,0,.5); }
-.screen { padding:48px 40px 40px; text-align:start; }
-#demoText { font-size:clamp(34px,5vw,54px); font-weight:700; letter-spacing:-.02em; min-height:72px; white-space:nowrap; }
-#demoText .wrong { color:#6b7192; } #demoText .right { color:#fff; }
-.caret { display:inline-block; width:3px; height:.9em; background:var(--blue); vertical-align:-.1em; margin-left:3px; animation:blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity:0; } }
-#demoStatus { color:var(--muted); font-size:14px; margin-top:10px; min-height:22px; }
 
 section { padding:76px 0 0; }
 /* «try it» field (demo.js) */
+#try { padding-top:40px; }
 .try { max-width:760px; margin:0 auto; }
 .try .h2 { margin-bottom:12px; }
 .tryhint { color:var(--muted); text-align:center; margin-bottom:24px; }
@@ -178,7 +173,7 @@ footer strong { color:var(--text); }
 .purl { color:var(--muted); font-size:14px; margin-top:10px; user-select:all; }
 @media (max-width:820px) {
   .c1,.c2,.c3,.c4,.c5,.c6 { grid-column:span 6; } .c3 { flex-direction:column; align-items:flex-start; } .menu { width:100%; max-width:372px; }
-  .steps { grid-template-columns:1fr; } .navr .btn.light { display:none; } .brand { white-space:nowrap; } .screen { padding:32px 22px; }
+  .steps { grid-template-columns:1fr; } .navr .btn.light { display:none; } .brand { white-space:nowrap; }
 }
 @media (max-width:520px) { #langName, .navr .coffee span { display:none; } .langbtn { padding:7px 10px; } }
 @media (max-width:360px) { .brand { gap:8px; font-size:15px; } .brand img { width:24px; height:24px; } .navr { gap:6px; } }
@@ -220,10 +215,6 @@ footer strong { color:var(--text); }
     </div>
     <p class="arm"><span data-t="exeNote"></span> <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-x64.exe">x64</a> · <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-arm64.exe">ARM64</a> · <a href="https://github.com/klbk/aura-switcher-app/issues/5" target="_blank" rel="noopener">Linux? 👍</a></p>
     <div class="phone"><p class="ph" data-t="phoneH"></p><p class="pnote" data-t="phoneNote"></p><div class="pbtns"><button class="btn light sendlink" data-t="phoneBtn"></button><button class="btn ghost copylink" data-t="copyBtn"></button></div><a class="btn store" href="https://apps.microsoft.com/detail/9PP3MK8CFCJK" target="_blank" rel="noopener">⊞ Microsoft Store</a><p class="purl">klbk.github.io/aura-switcher</p></div>
-    <div class="window" aria-hidden="true">
-      <div class="menubar"><div class="dots"><i></i><i></i><i></i></div><span class="chip" id="demoChip">EN</span></div>
-      <div class="screen"><div id="demoText"></div><div id="demoStatus"></div></div>
-    </div>
   </div>
 </header>
 
