@@ -17,11 +17,11 @@ Layouts en + uk + ru. Windows: Notepad (Win11), Chrome, Edge, Word, VS Code. Mac
 | 1 | `ghbdsn` + space | `привіт ` and the UK layout |
 | 2 | 1, then ⇧⇧ | the word goes on to the next layout, nothing extra before it |
 | 3 | uk + en, apostrophe option on: `vzcj` + space, then ⇧⇧ | `мʼясо `, then `vzcj ` — no leftover `м` (skip on Windows without a Ukrainian dictionary) |
-| 4 | select `Ghbdsn, Лумшт! Pfdnhf ьууештп` + ⇧⇧ | `Привіт, Kevin! Завтра meeting`; still selected (Windows), caret after it (Mac) |
+| 4 | select `Ghbdsn, Лумшт! Pfdnhf ьууештп` + ⇧⇧ | `Привіт, Kevin! Завтра meeting`; caret after it, not selected |
 | 5 | 4, then ⇧⇧ again | the original text and the original layout |
 | 6 | 4 five times in a row | works every time, not only the first |
 | 7 | select 3 lines + ⇧⇧ in a field where Enter sends (a chat, a test page) | all lines converted, nothing sent |
-| 8 | select ~500 characters + ⇧⇧ | done in about a second, no letter lost; still selected (Windows) |
+| 8 | select ~500 characters + ⇧⇧ | done in about a second, no letter lost |
 | 9 | 7 and 8 with text, then an image on the clipboard | the clipboard is the same after; Win+V has no converted text |
 | 10 | type on after ⇧⇧ on a selection: at once, after 0.6 s, after 2 s | the letters come after the converted text, in order |
 | 11 | nothing selected + ⇧⇧ | only the layout changes |

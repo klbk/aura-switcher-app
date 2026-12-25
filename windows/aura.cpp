@@ -51,7 +51,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 // all synthetic input goes through here: tests put a sink in, to see what reaches the app and in which order
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
-enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK, WM_DROPSEL, WM_CAPS };
+enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK, WM_CAPS };
 enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_IND_LETTERS, ID_IND_FLAG, ID_IND_ICON, ID_UKAPOS, ID_UKG,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
@@ -435,11 +435,9 @@ static bool holdKey(const KBDLLHOOKSTRUCT* k, bool up) {   // hook thread: true 
     return true;
 }
 
-// The text AURA has just converted is selected again (convertSelection) in this window, so that double ⇧ and Ctrl+C go on with it.
-// A letter typed now would replace it: before the first key that types, the selection is dropped and the caret stays at its end
-static std::atomic<HWND> ourSelection{nullptr};
-// does this key put something into the text (and so over a selection)? Ctrl+C, arrows, Shift itself don't
-static bool typesOver(WORD vk) { return isLetterVk(BYTE(vk)) || vk == VK_SPACE || vk == VK_RETURN || vk == VK_TAB || (vk >= VK_NUMPAD0 && vk <= VK_DIVIDE); }
+// The window where the text AURA put in place of a selection is still right before the caret (any key or click forgets it):
+// the next double ⇧ selects that text and converts it. Not left selected: the same as on Mac
+static std::atomic<HWND> selInPlace{nullptr};
 static bool isCommandKey(WORD vk) { return vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL || vk == VK_MENU || vk == VK_LMENU || vk == VK_RMENU || vk == VK_LWIN || vk == VK_RWIN; }
 // Caps Lock as the main thread sees it (WM_CAPS), the same for the word's keys and for typing it back (typeKeysIn)
 static std::atomic<bool> capsOn{false};
@@ -504,16 +502,7 @@ static LRESULT CALLBACK kbHook(int code, WPARAM wp, LPARAM lp) {
         return CallNextHookEx(nullptr, code, wp, lp);
     }
 
-    if (HWND sel = ourSelection.load(); sel && !isCommandKey(vk) && vk != VK_CAPITAL && vk != VK_NUMLOCK) {
-        auto isDown = [](int v) { return (GetAsyncKeyState(v) & 0x8000) != 0; };
-        bool ctrl = isDown(VK_CONTROL), cmd = ctrl || isDown(VK_MENU) || isDown(VK_LWIN) || isDown(VK_RWIN);
-        if (sel == GetForegroundWindow() && !cmd && typesOver(vk) && k->dwExtraInfo != kReplay) {
-            holdKeys(); holdKey(k, false);   // the main thread drops the selection, then sends this key on (releaseKeys)
-            PostMessageW(hwndMain, WM_DROPSEL, 0, 0);
-            return 1;
-        }
-        if (!(ctrl && (vk == 'C' || vk == VK_INSERT))) ourSelection = nullptr;   // any other key changes the selection itself
-    }
+    if (!isCommandKey(vk) && vk != VK_CAPITAL && vk != VK_NUMLOCK) selInPlace = nullptr;
 
     sawOther = true; lastShiftTap = 0; seq++;
     bool ctrlAlt = (GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_MENU) | GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000;
@@ -564,7 +553,7 @@ static LRESULT CALLBACK kbHook(int code, WPARAM wp, LPARAM lp) {
 }
 
 static LRESULT CALLBACK mouseHook(int code, WPARAM wp, LPARAM lp) {
-    if (code == HC_ACTION && (wp == WM_LBUTTONDOWN || wp == WM_RBUTTONDOWN)) { resetState(); lastShiftTap = 0; ourSelection = nullptr; }
+    if (code == HC_ACTION && (wp == WM_LBUTTONDOWN || wp == WM_RBUTTONDOWN)) { resetState(); lastShiftTap = 0; selInPlace = nullptr; }
     return CallNextHookEx(nullptr, code, wp, lp);
 }
 
@@ -601,25 +590,8 @@ static void pauseMs(int ms) {
 }
 // the keys the hook kept back during a replacement go to the app now, in the order pressed (and the ones pressed
 // meanwhile queue up behind them), at a person's pace; the hook sees them as the user's own keys (kReplay)
-static bool heldTyping() {   // is there such a key among the ones held back so far?
-    std::lock_guard<std::mutex> g(heldMx);
-    std::set<WORD> cmd;
-    for (auto& h : held) {
-        if (isCommandKey(h.vk)) { if (h.up) cmd.erase(h.vk); else cmd.insert(h.vk); }
-        else if (!h.up && cmd.empty() && typesOver(h.vk)) return true;
-    }
-    return false;
-}
-static void dropSelection() {   // → without Shift: with it down the arrow would only shrink the selection
-    vector<WORD> down;
-    for (WORD v : {VK_LSHIFT, VK_RSHIFT}) if (GetAsyncKeyState(v) & 0x8000) down.push_back(v);
-    auto shift = [&](bool up) { for (WORD v : down) { INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = v; i.ki.dwFlags = up ? KEYEVENTF_KEYUP : 0; i.ki.dwExtraInfo = kMagic; injectInput(&i, 1); } };
-    shift(true); sendKey(VK_RIGHT); shift(false);
-    pauseMs(10);
-}
 static void releaseKeys() {
     if (!holdingKeys.load()) return;
-    std::set<WORD> cmd;   // Ctrl, Alt, Win down among the keys sent on
     for (;;) {
         HeldKey h;
         {
@@ -627,8 +599,6 @@ static void releaseKeys() {
             if (held.empty()) { holdingKeys = false; return; }
             h = held.front(); held.pop_front();
         }
-        if (isCommandKey(h.vk)) { if (h.up) cmd.erase(h.vk); else cmd.insert(h.vk); }
-        else if (!h.up && cmd.empty() && typesOver(h.vk)) { if (ourSelection.exchange(nullptr)) dropSelection(); }
         INPUT i{}; i.type = INPUT_KEYBOARD; i.ki.wVk = h.vk; i.ki.wScan = h.scan; i.ki.dwExtraInfo = kReplay;
         i.ki.dwFlags = (h.up ? KEYEVENTF_KEYUP : 0) | ((h.flags & LLKHF_EXTENDED) ? KEYEVENTF_EXTENDEDKEY : 0);
         injectInput(&i, 1);
@@ -1160,6 +1130,7 @@ static bool mixedSelection(const wstring& text, wstring& out, int& dst) {
 // MARK: - Actions (main thread)
 
 static wstring lastSelOut; static int lastSelLang = 0;
+static wstring selPut;   // the text at selInPlace
 // the text the last mixed selection was converted from, and the layout before it: pressing again brings it back
 static wstring lastSelFrom; static bool lastSelMixed = false; static int lastSelBefore = 0;
 
@@ -1412,7 +1383,7 @@ static void convertSelection(wstring text, bool paste = false) {
         lastSelMixed = false;
     }
     holdKeys();   // the user's keys wait until the message is handled
-    ourSelection = nullptr;
+    selInPlace = nullptr;
     // Like a replaced word: switch to the target layout first and type its real keys at a person's pace. A solid run of
     // VK_PACKET characters after a comma lost the space and repeated letters in the Win11 Notepad
     // («ghbdsn, rjvg» → «привіт,ппппп»); a single word survived it.
@@ -1422,12 +1393,8 @@ static void convertSelection(wstring text, bool paste = false) {
     if ((paste || needsPaste(out)) && pasteText(out)) {}
     else if (switched) typeWordsIn(out, dst); else typeText(out);
     pauseMs(25);
-    IUIAutomationTextRange* range = !lstrcmpiW(fgExe().c_str(), L"notepad.exe") && out.size() <= 2000 ? uiaTextBeforeCaret(out) : nullptr;
-    if (!heldTyping() && out.size() <= 2000) {   // the user already types on: the caret stays after the text
-        if (!range || FAILED(range->Select())) reselect(out);
-        ourSelection = GetForegroundWindow();
-    }
-    if (range) range->Release();
+    // keys typed meanwhile are still held: sent on after this, they forget it again
+    if (out.size() <= 2000) { selPut = out; selInPlace = GetForegroundWindow(); }
     lastSelOut = restored ? L"" : out; lastSelLang = dst;
 }
 
@@ -1507,6 +1474,13 @@ static void noteRevert(unsigned at, const wstring& locale) {
     if (!offerWord.empty() && !S.isUserWord(offerWord) && ++reverts[offerWord] == 2) suggestWord(offerWord);
 }
 
+// selects `s`, the text before the caret, again
+static void selectBack(const wstring& s) {
+    if (uiaSelectionState() == 1) sendKey(VK_DELETE);   // a browser's completion, selected after the caret
+    IUIAutomationTextRange* range = !lstrcmpiW(fgExe().c_str(), L"notepad.exe") ? uiaTextBeforeCaret(s) : nullptr;
+    if (!range || FAILED(range->Select())) reselect(s);
+    if (range) range->Release();
+}
 static void onDoubleShift(Snapshot* s) {
     if (layouts.empty()) return;
     playSound(sndShift);
@@ -1553,6 +1527,8 @@ static void onDoubleShift(Snapshot* s) {
     holdKeys();
     if (fgIsConsole()) { cycleLayout(); return; }  // Ctrl+C there would interrupt the running command
     bool editor = isCodeEditor(fgExe());   // there: copy and see (with nothing selected it copies the line: isCopiedLine)
+    // again, right after a converted selection
+    if (HWND w = selInPlace.load(); w && w == GetForegroundWindow()) { selectBack(selPut); convertSelection(selPut, editor); return; }
     if (!editor && uiaSelectionState() == 0) { cycleLayout(); return; }  // nothing selected: no need to wait for a copy that won't come
     wstring sel;
     if (copySelection(sel) && !isCopiedLine(sel)) convertSelection(sel, editor); else cycleLayout();
@@ -2508,7 +2484,6 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_AUTO: { auto* s = (Snapshot*)lp; if (active) onAuto(s); delete s; releaseKeys(); return 0; }
     case WM_DSHIFT: { auto* s = (Snapshot*)lp; if (active) onDoubleShift(s); delete s; releaseKeys(); return 0; }
     case WM_EMPTYCHK: emptySeq = unsigned(lp); SetTimer(h, TIMER_EMPTY, 60, nullptr); return 0;
-    case WM_DROPSEL: releaseKeys(); return 0;
     case WM_CAPS: capsOn = (GetKeyState(VK_CAPITAL) & 1) != 0; return 0;
     case WM_ENTER: { auto* s = (Snapshot*)lp; onEnter(s); delete s; releaseKeys(); return 0; }  // always sends Return on
     case WM_UPDATE: onUpdateInfo((UpdateInfo*)lp); return 0;

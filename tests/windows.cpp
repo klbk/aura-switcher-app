@@ -506,44 +506,24 @@ int wmain(int argc, wchar_t** argv) {
         layouts = {layout(L"00000419"), layout(L"00000422"), layout(US)}; reliable.clear();
     }
 
-    // typing on right after double ⇧ on a selection: the converted text, selected again, must not be replaced by the letters held
-    // back meanwhile. A shortcut (Ctrl+C) keeps the selection. Both lengths: one by one and in portions
-    for (size_t len : {size_t(12), size_t(300)}) for (bool early : {true, false}) {
-        const wstring t(len, L'a');
-        resetState(); held.clear(); holdKeys(); App::text = t; App::calls = 100; App::selected = 0; testSink = App::sink;
-        if (early) App::userTypes(L'n');
-        if (heldTyping() != early) { mustFail++; printf("MUST FAIL: heldTyping, early %d\n", early); }
-        reselect(t); ourSelection = GetForegroundWindow() ? GetForegroundWindow() : (HWND)1;   // (convertSelection skips it when early; here also the case «pressed while reselecting»)
-        if (App::selected != len) { mustFail++; printf("MUST FAIL: reselected %d of %d\n", int(App::selected), int(len)); }
-        if (!early) App::userTypes(L'n');
-        App::userTypes(L's');
-        releaseKeys();
-        if (App::text != t + L"ns" || ourSelection.load()) { mustFail++; printf("MUST FAIL: typing after a converted selection of %d -> %d characters left\n", int(len), int(App::text.size())); }
-        holdKeys(); App::text = t; App::selected = 0; reselect(t); ourSelection = (HWND)1;
-        App::hookPasses(VK_LCONTROL, false, 0); App::hookPasses('C', false, 0);
-        if (heldTyping()) { mustFail++; printf("MUST FAIL: Ctrl+C counts as typing\n"); }
-        testSink = [](const INPUT* in, UINT n) { for (UINT i = 0; i < n; i++) if (in[i].ki.wVk == VK_RIGHT) App::selected = 0; };
-        releaseKeys(); testSink = nullptr;
-        if (App::selected != len) { mustFail++; printf("MUST FAIL: Ctrl+C right after double shift lost the selection\n"); }
-        resetState(); App::selected = 0; ourSelection = nullptr;
+    // the converted selection is not left selected: any key or click forgets where it is, the correction key doesn't
+    for (WORD vk : {WORD('N'), WORD(VK_SPACE), WORD(VK_BACK), WORD(VK_LEFT), WORD(VK_LSHIFT), WORD(VK_LCONTROL)}) {
+        resetState(); held.clear(); holdingKeys = false; selInPlace = (HWND)1;
+        App::hookPasses(vk, false, 0); App::hookPasses(vk, true, 0);
+        bool keeps = vk == VK_LSHIFT || vk == VK_LCONTROL;
+        if ((selInPlace.load() != nullptr) != keeps) { mustFail++; printf("MUST FAIL: converted selection %s after key %d\n", keeps ? "forgotten" : "kept", int(vk)); }
+        resetState(); selInPlace = nullptr;
     }
-    // the same a second later: nothing is held any more, the hook keeps the letter back and asks the main thread to drop the selection.
-    // Backspace and other keys work on the selection as usual; the window is another one: nothing is dropped there
-    if (HWND fg = GetForegroundWindow()) {
-        MSG m; while (PeekMessageW(&m, nullptr, WM_DROPSEL, WM_DROPSEL, PM_REMOVE)) {}
-        resetState(); held.clear(); holdingKeys = false; App::text = L"aaa"; App::calls = 100; App::selected = 3; ourSelection = fg; testSink = App::sink;
-        App::userTypes(L'n');
-        bool asked = PeekMessageW(&m, nullptr, WM_DROPSEL, WM_DROPSEL, PM_REMOVE);
-        releaseKeys();
-        App::userTypes(L's');
-        testSink = nullptr;
-        if (!asked || App::text != L"aaans" || word.size() != 2 || ourSelection.load()) { mustFail++; printf("MUST FAIL: typing a while after a converted selection -> «%s», expected «aaans»\n", utf8(App::text).c_str()); }
-        ourSelection = fg;
-        if (!App::hookPasses(VK_BACK, false, 0) || ourSelection.load()) { mustFail++; printf("MUST FAIL: Backspace on a converted selection\n"); }
-        ourSelection = (HWND)1;
-        if (!App::hookPasses('N', false, 0) || ourSelection.load()) { mustFail++; printf("MUST FAIL: a converted selection of another window\n"); }
-        resetState(); App::selected = 0; holdingKeys = false; held.clear();
-    } else printf("skipped (no foreground window): typing a while after a converted selection\n");
+    // a key typed during the conversion is held and sent on afterwards: it forgets it too
+    resetState(); held.clear(); holdKeys(); App::text = L"aaa"; App::calls = 100; App::selected = 0; testSink = App::sink;
+    App::userTypes(L'n'); selInPlace = (HWND)1; releaseKeys(); testSink = nullptr;
+    if (App::text != L"aaan" || selInPlace.load()) { mustFail++; printf("MUST FAIL: typed during a selection conversion\n"); }
+    // selecting it again: every character, one by one and in portions
+    for (size_t len : {size_t(12), size_t(300)}) {
+        App::selected = 0; testSink = App::sink; reselect(wstring(len, L'a')); testSink = nullptr;
+        if (App::selected != len) { mustFail++; printf("MUST FAIL: reselected %d of %d\n", int(App::selected), int(len)); }
+    }
+    resetState(); App::selected = 0;
     // a word typed with Caps Lock on stays in capitals
     for (bool on : {true, false}) {
         capsOn = on;
