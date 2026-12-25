@@ -156,6 +156,144 @@ def _store(lang):
 <p>It needs Windows 10 (version 1809 or later) or Windows 11.</p>
 <p>{a(STORE, "Get it from the Microsoft Store")}. If AURA helps you, rate it there: it really helps a small project.</p>"""
 
+REPO = GH
+RELEASES = "https://github.com/klbk/aura-switcher/releases"
+SOCIAL = {"YouTube": "https://www.youtube.com/@AURASwitcher", "Instagram": "https://www.instagram.com/auraswitcher/",
+          "Facebook": "https://www.facebook.com/profile.php?id=61597595004853"}
+SOCIAL_LINKS = ", ".join(a(u, n) for n, u in SOCIAL.items())
+
+def _progress(lang):
+    if lang == "uk":
+        return f"""
+<p>Перша публічна бета AURA Switcher вийшла 28 жовтня 2026 року. Ось що змінилося з того часу. Повний список змін є на {a(RELEASES, "сторінці релізів")}.</p>
+<h2>Жовтень: перші кроки</h2>
+<p>Mac і Windows з першого дня. Уже за день з’явилися пауза в іграх (щоб подвійний Shift лишався грі) та меню на 21 мові.</p>
+<h2>Листопад: мови і звички</h2>
+<ul>
+<li>Оновлення в один клік, і тільки коли ви самі натиснули кнопку.</li>
+<li>Слово перед Enter теж виправляється, тож у чат не летить абракадабра.</li>
+<li>49 мов.</li>
+<li>Клавішу виправлення можна вибрати: Shift, Ctrl, Alt або вимкнути.</li>
+<li>Перевірка правопису Windows замість пропущених слів, окремі виправлення для нового «Блокнота» у Windows 11.</li>
+</ul>
+<h2>Грудень: дрібниці, які помічають щодня</h2>
+<ul>
+<li>«Мої слова»: власне слово можна додати в один клік.</li>
+<li>Український апостроф і літера ґ за бажанням.</li>
+<li>Прапор або значок замість літер, свої картинки для кожної мови.</li>
+<li>Подвійний Shift на виділенні з кількома мовами виправляє кожне слово окремо.</li>
+<li>Якщо ви двічі скасували виправлення того самого слова, AURA запропонує більше його не чіпати (версія 0.14).</li>
+</ul>
+<h2>Що далі</h2>
+<p>AURA лишається бетою. Багато з цього списку почалося зі слів «а мені незручно ось тут», тож пишіть, що заважає.</p>"""
+    return f"""
+<p>The first public beta of AURA Switcher came out on 28 October 2026. Here is what has changed since. The full list is on the {a(RELEASES, "releases page")}.</p>
+<h2>October: first steps</h2>
+<p>Mac and Windows from day one. A day later came the pause in games (so double Shift stays with the game) and a menu in 21 languages.</p>
+<h2>November: languages and habits</h2>
+<ul>
+<li>One-click updates, only when you press the button.</li>
+<li>The word before Enter is fixed too, so gibberish doesn’t get sent to the chat.</li>
+<li>49 languages.</li>
+<li>You can pick the correction key: Shift, Ctrl, Alt or none.</li>
+<li>Windows spell checkers put to proper use, and fixes for the new Notepad in Windows 11.</li>
+</ul>
+<h2>December: small things you notice every day</h2>
+<ul>
+<li>“My words”: add your own word in one click.</li>
+<li>Optional Ukrainian apostrophe and ґ.</li>
+<li>A flag or icon instead of letters, or your own picture for each language.</li>
+<li>Double Shift on a selection with several languages fixes every word on its own.</li>
+<li>If you undo the correction of the same word twice, AURA offers to leave it alone (version 0.14).</li>
+</ul>
+<h2>What’s next</h2>
+<p>AURA is still a beta. Much of this list started with “this bit is awkward for me”, so tell us what gets in your way.</p>"""
+
+def _safe(lang):
+    if lang == "uk":
+        return f"""
+<p>Перемикач розкладки бачить усе, що ви друкуєте: без цього він не може працювати. Тому перш ніж ставити будь-який, зокрема й наш, варто витратити п’ять хвилин.</p>
+<h2>Шість запитань до перемикача</h2>
+<ul>
+<li><b>Хто його робить і звідки файл?</b> Беріть з офіційного сайту або магазину, а не зі збірника «безкоштовних програм».</li>
+<li><b>Чи відкритий код?</b> Якщо так, кожен може подивитися, що відбувається з натисканнями.</li>
+<li><b>Коли він виходить в інтернет?</b> Почитайте політику приватності й перевірте самі: мережевий екран (на Mac, наприклад, LuLu чи Little Snitch) покаже кожне з’єднання.</li>
+<li><b>Що він надсилає?</b> Статистика, діагностика й ліцензія — не те саме, що ваш текст, але знати про них варто.</li>
+<li><b>Чи веде журнал набраного?</b> Деякі комбайни мають «щоденник» тексту. Переконайтеся, що він вимкнений, якщо вам це не потрібно.</li>
+<li><b>Що з паролями?</b> Програма не має чіпати поля паролів.</li>
+</ul>
+<h2>Відповіді про AURA</h2>
+<p>Код {a(REPO, "відкритий (GPL-3.0)")}. В мережу AURA виходить, лише коли ви натискаєте «Перевірити оновлення». Набраний текст не зберігається й не надсилається. На Windows вона нічого не робить у полі пароля, на Mac не читає й не змінює захищені поля. {a(BASE + "privacy/", "Політика приватності")}.</p>
+<p>Відкритий код не гарантує безпеку сам по собі, але дає змогу її перевірити.</p>"""
+    return f"""
+<p>A layout switcher sees everything you type: it can’t work otherwise. So before installing any of them, ours included, spend five minutes.</p>
+<h2>Six questions for a switcher</h2>
+<ul>
+<li><b>Who makes it, and where is the file from?</b> Get it from the official site or a store, not a “free software” collection.</li>
+<li><b>Is the code open?</b> If so, anyone can see what happens to your keystrokes.</li>
+<li><b>When does it go online?</b> Read the privacy policy and check for yourself: a firewall (on Mac, for example LuLu or Little Snitch) shows every connection.</li>
+<li><b>What does it send?</b> Statistics, diagnostics and licence checks are not your text, but you should know about them.</li>
+<li><b>Does it log what you type?</b> Some all-in-one tools keep a text diary. Make sure it is off if you don’t need it.</li>
+<li><b>What about passwords?</b> It should leave password fields alone.</li>
+</ul>
+<h2>The answers for AURA</h2>
+<p>The code is {a(REPO, "open (GPL-3.0)")}. AURA goes online only when you click “Check for updates”. Typed text is not stored or sent. On Windows it does nothing in a password field; on Mac it doesn’t read or edit secure fields. {a(BASE + "privacy/", "Privacy policy")}.</p>
+<p>Open code doesn’t make a program safe by itself, but it lets you check.</p>"""
+
+def _need(lang):
+    if lang == "uk":
+        return f"""
+<p>«ghbdsn» замість «привіт» знає кожен, хто пише двома мовами. Система дає перемкнути розкладку, але вже набране за вас не перепише.</p>
+<h2>Кому це болить найбільше</h2>
+<ul>
+<li>Тим, хто цілий день стрибає між чатом українською і кодом, листами чи документами англійською.</li>
+<li>Тим, хто перейшов з Windows на Mac і шукає звичний автоперемикач.</li>
+<li>Тим, хто друкує наосліп і помічає помилку аж у кінці речення.</li>
+</ul>
+<h2>Попит видно по програмах</h2>
+<p>Крім давно відомих Punto, Caramba чи Mahou, з’являються нові: Boomkey та інші, список є на {a(A2, "AlternativeTo")}. Частина з них платні, і за них платять разово або щороку.</p>
+<h2>Що з цим робимо ми</h2>
+<p>AURA безкоштовна, працює на Mac і Windows, з українською. Виправляє слово після пробілу, а вже набране — подвійним Shift. Якщо ставити нічого не хочеться, є {a(BASE + "uk/ne-ta-rozkladka/", "конвертер у браузері")}.</p>"""
+    return f"""
+<p>Anyone who types in two languages knows “ghbdsn” instead of «привіт». The system lets you switch the layout, but it won’t rewrite what you have already typed.</p>
+<h2>Who feels it most</h2>
+<ul>
+<li>People who jump all day between a chat in one language and code, mail or documents in English.</li>
+<li>People who moved from Windows to Mac and miss their auto-switcher.</li>
+<li>Touch typists who notice the mistake only at the end of the sentence.</li>
+</ul>
+<h2>The demand shows in the software</h2>
+<p>Besides long-known Punto, Caramba or Mahou, new ones keep appearing: Boomkey and others, listed on {a(A2, "AlternativeTo")}. Some are paid, once or yearly.</p>
+<h2>What we do about it</h2>
+<p>AURA is free, runs on Mac and Windows and handles Ukrainian. It fixes a word after Space, and already typed text on double Shift. If you would rather install nothing, there is a {a(BASE + "en/wrong-keyboard-layout/", "converter in the browser")}.</p>"""
+
+def _social(lang):
+    if lang == "uk":
+        return f"""
+<p>AURA — маленький проєкт без рекламного бюджету. Про неї дізнаються здебільшого тоді, коли хтось розповів.</p>
+<h2>Де за нами стежити</h2>
+<p>{SOCIAL_LINKS}. Код і повідомлення про помилки — на {a(REPO, "GitHub")}.</p>
+<h2>Як допомогти за пару хвилин</h2>
+<ul>
+<li>Покажіть AURA тому, хто постійно перенабирає слова.</li>
+<li>Оцініть її в {a(STORE, "Microsoft Store")} або залиште відгук на {a(A2, "AlternativeTo")}.</li>
+<li>Поставте зірку на {a(REPO, "GitHub")}.</li>
+<li>Напишіть про помилку: пункт «Повідомити про проблему…» є прямо в меню.</li>
+<li>Підтримайте {a("https://donatello.to/aura-switcher", "донатом")}, якщо хочеться. Це нічого не відкриває, програма й так повна.</li>
+</ul>"""
+    return f"""
+<p>AURA is a small project with no advertising budget. People mostly hear of it because someone told them.</p>
+<h2>Where to follow</h2>
+<p>{SOCIAL_LINKS}. Code and bug reports are on {a(REPO, "GitHub")}.</p>
+<h2>How to help in a couple of minutes</h2>
+<ul>
+<li>Show AURA to someone who keeps retyping words.</li>
+<li>Rate it in the {a(STORE, "Microsoft Store")} or leave a review on {a(A2, "AlternativeTo")}.</li>
+<li>Star it on {a(REPO, "GitHub")}.</li>
+<li>Report a bug: “Report a problem…” is right in the menu.</li>
+<li>Support it with a {a("https://donatello.to/aura-switcher", "donation")} if you like. It unlocks nothing; the program is already complete.</li>
+</ul>"""
+
 DATE = "2026-12-25"
 POSTS = [
   {"slug": {"uk": "chym-zaminyty-punto-switcher", "en": "punto-switcher-replacements"}, "body": _punto,
@@ -164,6 +302,18 @@ POSTS = [
   {"slug": {"uk": "aura-u-microsoft-store", "en": "aura-in-microsoft-store"}, "body": _store,
    "uk": ("AURA Switcher у Microsoft Store: чим відрізняється від файла з GitHub", "Встановлення, оновлення, автозапуск і коли який варіант обрати."),
    "en": ("AURA Switcher in the Microsoft Store: how it differs from the GitHub file", "Install, updates, start-up, and which one to pick.")},
+  {"slug": {"uk": "shlyakh-aura", "en": "aura-progress"}, "body": _progress,
+   "uk": ("AURA від першої бети: що змінилося", "Головні зміни з кінця жовтня до версії 0.14."),
+   "en": ("AURA since the first beta: what has changed", "The main changes from late October to version 0.14.")},
+  {"slug": {"uk": "chy-bezpechnyi-peremykach", "en": "is-your-layout-switcher-safe"}, "body": _safe,
+   "uk": ("Чи безпечний ваш перемикач розкладки? Як перевірити", "Шість запитань, які варто поставити будь-якій програмі, що читає клавіатуру."),
+   "en": ("Is your layout switcher safe? How to check", "Six questions to ask any program that reads your keyboard.")},
+  {"slug": {"uk": "navishcho-peremykach", "en": "why-layout-switchers"}, "body": _need,
+   "uk": ("Навіщо досі потрібен перемикач розкладки", "Кому це болить і чому нові такі програми з’являються далі."),
+   "en": ("Why people still need a layout switcher", "Who feels the problem and why new tools keep appearing.")},
+  {"slug": {"uk": "aura-v-sotsmerezhakh", "en": "follow-aura"}, "body": _social,
+   "uk": ("Де стежити за AURA і як допомогти", "Соцмережі, відгуки і дрібниці, які справді допомагають."),
+   "en": ("Where to follow AURA and how to help", "Social pages, reviews and small things that really help.")},
 ]
 
 def url(lang, post=None): return f"{BASE}{lang}/blog/" + (f"{post['slug'][lang]}/" if post else "")
