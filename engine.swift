@@ -1229,17 +1229,29 @@ final class Engine {
         select(dst)
         // not selected again here: the tap only listens, so the next letter typed would replace the selection before
         // AURA sees it. The next double ⇧ selects it (convertAgain)
-        selInPlace = out
+        selInPlace = out; seenInPlace = nil
+        // what the app itself shows there, once it has the text: it may capitalize it or count characters its own way
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { if self.selInPlace == out { self.seenInPlace = self.textBeforeCaret(out.utf16.count) } }
     }
 
     /// the text AURA put in place of a selection, while the caret is still right after it: any key, click or app
     /// switch forgets it
-    var selInPlace: String?
+    var selInPlace: String?, seenInPlace: String?
+
+    /// is the text still before the caret? `seen` is what the app shows there now (nil = it doesn't say), `then` what it showed
+    /// right after the conversion
+    static func stillInPlace(_ put: String, seen: String?, then: String?) -> Bool {
+        guard let seen else { return true }
+        return seen.lowercased() == put.lowercased() || seen == then
+    }
 
     /// double ⇧ again: selects that text (⇧← moves by character) and converts it, as if the user had selected it
     func convertAgain(_ put: String, selected: String?) -> Bool {
         if selected == put { return false }   // selected already
-        if let seen = textBeforeCaret(put.utf16.count), seen != put { return false }
+        if !Engine.stillInPlace(put, seen: textBeforeCaret(put.utf16.count), then: seenInPlace) {
+            auraLog.notice("double ⇧ again: the text is not before the caret in \(self.frontBundle, privacy: .public)")
+            return false
+        }
         // browsers (Google's search field, the address bar) add a suggestion after the typed text, selected after the caret:
         // ⇧← would then shrink that selection instead of selecting the text. Drop the completion first
         if Engine.reselectDropsCompletion(selectedLength: selectedRangeLength(), outCount: put.count) { postKey(117) }  // Forward Delete
