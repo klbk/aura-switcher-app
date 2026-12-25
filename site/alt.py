@@ -90,15 +90,55 @@ _PUNTO = {
     "ctaH": "Try AURA today", "ctaP": "A free beta for macOS and Windows.",
     "made": "Made in Ukraine", "foot": "AURA: think about the text, not the layout.", "donate": "Support",
   },
+  # Russian: one landing at /ru/, reachable from search only (no link from the main page or its language picker)
+  "ru": {
+    "slug": "", "name": "Русский", "home": "Главная",
+    "title": "Аналог Punto Switcher для Mac и Windows — бесплатно, с открытым кодом | AURA Switcher",
+    "desc": "Набрали «ghbdtn» вместо «привет»? AURA Switcher исправит после пробела и переключит раскладку. Бесплатный переключатель раскладки с открытым кодом для Mac и Windows.",
+    "h1": "Аналог Punto Switcher для Mac и Windows",
+    "lead": "AURA Switcher — автоматический переключатель раскладки: набрали «ghbdtn» вместо «привет» — после пробела слово исправится, а раскладка переключится. Бесплатно, с открытым кодом и без отправки статистики.",
+    "badge": "Бесплатно · открытый код · без регистрации",
+    "dlMac": "Скачать для Mac", "dlWin": "Для Windows · Microsoft Store", "exe": "Без Store:",
+    "whyH": "Чем AURA похожа на Punto Switcher",
+    "why": [("Автоисправление после пробела", "Слово, набранное не в той раскладке, становится правильным, а раскладка переключается сама."),
+            ("Исправление клавишей", "Дважды нажмите Shift — последнее слово или выделенный текст переведётся в другую раскладку."),
+            ("Исключения для программ", "В терминале или игре AURA можно выключить, а отдельной программе задать свой язык.")],
+    "diffH": "Чем AURA отличается",
+    "diff": [("Открытый код", "Код под GPL-3.0 на GitHub: каждый может проверить, что делает программа. У Punto Switcher код закрыт."),
+             ("Ничего не отправляет", "AURA выходит в интернет, только когда вы сами нажали «Проверить обновления». Punto Switcher, согласно его странице, отправляет статистику использования."),
+             ("49 языков", "Все раскладки вашей системы, а не только английская и русская."),
+             ("Mac и Windows", "macOS 13 и новее и Windows 10/11, на Windows — ещё и через Microsoft Store.")],
+    "cmpH": "AURA Switcher и Punto Switcher: сравнение",
+    "cmpCols": ("AURA Switcher", "Punto Switcher"),
+    "cmpRows": [("macOS", "13+", Y), ("Windows", "10, 11 · Microsoft Store", Y),
+                ("Автоисправление", Y, Y), ("Исправить слово или выделенное клавишей", "⇧⇧", "Shift+Break"),
+                ("Языки", "49", "EN, RU"), ("Правила для программ и исключения", Y, D),
+                ("Сеть и данные", "Сеть только для обновлений по вашему нажатию", "Отправляет статистику"),
+                ("Открытый код", "GPL-3.0", N), ("Цена", "Бесплатно", "Бесплатно для личного")],
+    "cmpNote": "По официальным страницам программ, декабрь 2026. «—» — там не указано. Названия — торговые марки их владельцев.",
+    "stepsH": "Как перейти за минуту",
+    "steps": [("Скачайте", "Распакуйте архив. На Mac перетащите AURA в «Программы», на Windows запустите AURA.exe или установите из Microsoft Store."),
+              ("Разрешите", "На Mac: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ и Мониторинг ввода → AURA."),
+              ("Пишите", "Код языка появится вверху (Mac) или в трее (Windows). Дальше AURA работает сама.")],
+    "faqH": "Частые вопросы",
+    "faq": [("Есть ли аналог Punto Switcher для Mac?", "Да. AURA Switcher работает на macOS 13 и новее и на Windows 10/11, бесплатно."),
+            ("Бесплатна ли AURA?", "Да, без рекламы и регистрации. Код открыт (GPL-3.0). Поддержать автора можно добровольно, это ничего не открывает."),
+            ("Отправляет ли AURA мой текст куда-нибудь?", "Нет. Набранный текст не сохраняется, не пишется в журналы и никуда не отправляется.")],
+    "ctaH": "Попробуйте AURA сегодня", "ctaP": "Бесплатная бета для macOS и Windows.",
+    "made": "Сделано в Украине", "foot": "AURA — чтобы думать о тексте, а не о раскладке.", "donate": "Поддержать",
+    "helpText": "Уже набрали не в той раскладке? Переведите текст онлайн →",
+  },
 }
 
 from alt_caramba import CARAMBA
-from alt_more import EVERYLANG, MAHOU
-PAGES = {"punto": _PUNTO, "caramba": CARAMBA, "everylang": EVERYLANG, "mahou": MAHOU}   # competitor -> language -> texts
-NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher", "everylang": "EveryLang", "mahou": "Mahou"}
+from alt_more import EVERYLANG, MAHOU, LANGSWITCHER, BOOMKEY
+PAGES = {"punto": _PUNTO, "caramba": CARAMBA, "everylang": EVERYLANG, "mahou": MAHOU, "langswitcher": LANGSWITCHER, "boomkey": BOOMKEY}   # competitor -> language -> texts
+NAMES = {"punto": "Punto Switcher", "caramba": "Caramba Switcher", "everylang": "EveryLang", "mahou": "Mahou", "langswitcher": "Lang Switcher", "boomkey": "Boomkey"}
 OTHER = {"uk": "Порівняйте також:", "en": "Also compare:"}
 
-def url(comp, lang): return f"{BASE}{lang}/{PAGES[comp][lang]['slug']}/"
+def url(comp, lang):
+    slug = PAGES[comp][lang]["slug"]
+    return f"{BASE}{lang}/{slug}/" if slug else f"{BASE}{lang}/"
 
 def cells(a, b): return f"<td>{a}</td><td>{b}</td>"
 
@@ -117,7 +157,9 @@ def render(comp, lang, css):
            "description": p["desc"], "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 13+, Windows 10/11",
            "downloadUrl": "https://github.com/klbk/aura-switcher/releases/latest", "license": "https://www.gnu.org/licenses/gpl-3.0.html",
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]
-    others = " · ".join(f'<a href="{url(c, lang)}">{NAMES[c]}</a>' for c in PAGES if c != comp)
+    others = " · ".join(f'<a href="{url(c, lang)}">{NAMES[c]}</a>' for c in PAGES if c != comp and lang in PAGES[c])
+    up = "../../" if p["slug"] else "../"
+    also = f'<p class="cmpnote">{OTHER[lang]} {others}</p>' if lang in OTHER else f'<p class="cmpnote"><a href="ne-ta-raskladka/">{e(p["helpText"])}</a></p>'
     ldjs = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
     extra = ("body{overflow-x:hidden} .page{padding:72px 0 0} .page h1{font-size:clamp(34px,5.5vw,60px);max-width:860px;margin:20px auto 0;text-align:center}"
              " .lead{max-width:720px;margin:20px auto 28px;text-align:center;color:var(--muted);font-size:18px} .center{text-align:center}"
@@ -128,7 +170,7 @@ def render(comp, lang, css):
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(p["title"])}</title><meta name="description" content="{e(p["desc"])}">
-<link rel="icon" href="../../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="canonical" href="{canonical}">{hreflang}
 <meta property="og:type" content="website"><meta property="og:url" content="{canonical}"><meta property="og:title" content="{e(p["title"])}"><meta property="og:description" content="{e(p["desc"])}">
 <meta property="og:image" content="{BASE}og.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -138,7 +180,7 @@ def render(comp, lang, css):
 <body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <nav><div class="wrap">
-  <a class="brand" href="{home}"><img src="../../icon.svg" alt="">AURA Switcher</a>
+  <a class="brand" href="{home}"><img src="{up}icon.svg" alt="">AURA Switcher</a>
   <div class="navr"><a class="btn ghost sm" href="{home}">{e(p["home"])}</a><a class="btn light sm" href="{DL_MAC}">{e(p["dlMac"])}</a></div>
 </div></nav>
 <main class="page"><div class="wrap">
@@ -153,7 +195,7 @@ def render(comp, lang, css):
   <p class="cmpnote">{p["cmpNote"].format(home=home)}</p>
   <h2 class="h2">{e(p["stepsH"])}</h2><div class="cards3">{steps}</div>
   <h2 class="h2">{e(p["faqH"])}</h2><div class="safe">{faq}</div>
-  <p class="cmpnote">{OTHER[lang]} {others}</p>
+  {also}
   <div class="final"><h2>{e(p["ctaH"])}</h2><p>{e(p["ctaP"])}</p>
     <div class="cta"><a class="btn light" href="{DL_MAC}">{e(p["dlMac"])}</a><a class="btn ghost" href="{STORE}" target="_blank" rel="noopener">⊞ {e(p["dlWin"])}</a><a class="btn coffee" href="{DONATE}" target="_blank" rel="noopener">☕ {e(p["donate"])}</a></div>
     <p class="arm">{e(p["exe"])} <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-x64.exe">x64</a> · <a href="https://github.com/klbk/aura-switcher/releases/latest/download/AURA-Switcher-windows-arm64.exe">ARM64</a></p>
