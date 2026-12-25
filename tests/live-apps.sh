@@ -65,7 +65,10 @@ close_app() {
               if [[ "$n" == (Untitled*|Без*) ]]; then osascript -e "tell application \"TextEdit\" to close window id $WID saving no" >/dev/null 2>&1
               else echo "(TextEdit: window $WID is not untitled any more — left open)" >&2; fi
               [[ $TEWAS == 0 ]] && pkill -x TextEdit ;;   # TextEdit was not running before: it only holds our test window (a quit can be refused by a pending dialog)
-    Chrome|Code) [[ -n $APPPID ]] && pkill -f -- "--user-data-dir=$T/${1:l}" ;;   # the test copy only (its own profile dir in the command line)
+    Chrome|Code) [[ -n $APPPID ]] || return 0   # the test copy only: its main process first — killing its helpers with it makes VS Code show «The window terminated unexpectedly»
+                 kill $APPPID 2>/dev/null
+                 for i in {1..40}; do kill -0 $APPPID 2>/dev/null || break; sleep 0.25; done
+                 pkill -f -- "--user-data-dir=$T/${1:l}" ;;   # what is left of it (its own profile dir in the command line)
   esac; }
 (( $# )) || set -- TextEdit Chrome Code   # the default must be three words, not one
 for app in "$@"; do
