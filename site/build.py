@@ -6,6 +6,7 @@ Usage: python3 build.py <out-dir>   (out-dir = clone of klbk/aura-switcher)"""
 import html, json, os, re, shutil, subprocess, sys, tempfile
 import howto  # «typed in the wrong layout» help pages with a converter (howto.py)
 import alt   # «Punto Switcher alternative» pages (alt.py)
+import blog  # blog list and posts (blog.py)
 from pathlib import Path
 
 BASE = "https://klbk.github.io/aura-switcher/"
@@ -82,6 +83,7 @@ for l in langs:
 (out / "index.html").write_text(finish(render(src), BASE, False))
 alt_urls = alt.build(out, SRC)   # static landing pages for "Punto Switcher alternative" searches
 alt_urls["howto"] = howto.build(out, re.search(r"<style>(.*?)</style>", src, re.S).group(1))
+alt_urls.update(blog.build(out, re.search(r"<style>(.*?)</style>", src, re.S).group(1)))
 today = __import__("datetime").date.today().isoformat()
 alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{BASE}{l}/"/>' for l in langs) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}"/>'
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
