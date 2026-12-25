@@ -47,7 +47,7 @@ def _punto(lang):
 <p>Програма від Яндекса для Windows і Mac, з автоперемиканням для англійської та російської. Безкоштовна для особистого некомерційного використання, код закритий. За ліцензійною угодою, надсилає анонімну статистику використання. Якщо пишете лише цими двома мовами і вас це влаштовує, міняти її не обов’язково.</p>
 <p>{more("punto")}</p>
 <h2>Caramba Switcher</h2>
-<p>Проста програма, яка перемикає сама, для Mac і Windows. <b>Чим сильна:</b> Pro-версія ще й виправляє одруківки та ставить «ё». Pro платна (підписка на рік, є 3 дні проби), для Windows є безкоштовна Classic з базовими функціями. Працює з англійською та російською розкладками.</p>
+<p>Проста програма, яка перемикає сама, для Mac і Windows. <b>Чим сильна:</b> Pro-версія ще й виправляє одруківки та ставить «ё», перемикає одним Shift і подає звукові сигнали. Pro платна (підписка на рік, є 3 дні проби), для Windows є безкоштовна Classic з базовими функціями. Працює з англійською та російською розкладками.</p>
 <p>{more("caramba")}</p>
 <h2>EveryLang</h2>
 <p>Комбайн для Windows: переклад, перевірка правопису, історія буфера, сніпети, розпізнавання тексту й перемикач розкладки. <b>Чим сильна:</b> замінює кілька програм одразу. Без ліцензії доступні перекладач і перевірка правопису, а керування розкладкою платне.</p>
@@ -56,7 +56,7 @@ def _punto(lang):
 <p>Застосунок для Mac з App Store. <b>Чим сильна:</b> працює й на старих macOS, від 10.15. Є покупки в застосунку: річні підписки й довічний доступ.</p>
 <p>{more("langswitcher")}</p>
 <h2>Boomkey</h2>
-<p>Нативна програма для Mac з разовою оплатою і 7 днями проби. Виправляє подвійним Shift, автовиправлення після пробілу поки в беті. <b>Чим сильна:</b> платите один раз, є пари з арабською та івритом.</p>
+<p>Нативна програма для Mac з разовою оплатою і 7 днями проби. Виправляє подвійним Shift, автовиправлення після пробілу поки в беті, а в редакторах коду й терміналах вимкнений з самого початку. <b>Чим сильна:</b> платите один раз, є пари з арабською та івритом.</p>
 <p>{more("boomkey")}</p>
 <h2>Mahou</h2>
 <p>Безкоштовна програма з відкритим кодом (GPL) для Windows. <b>Чим сильна:</b> багато гарячих клавіш і налаштувань, сніпети, автоперемикання за словником, який можна завантажити.</p>
@@ -66,6 +66,7 @@ def _punto(lang):
 <p><b>Коли AURA не підійде:</b> вона не виправляє одруківки, не перекладає, не має сніпетів та історії буфера. На Mac потрібна macOS 13 або новіша і два дозволи в налаштуваннях. На Windows вона не бачить натискань у програмах, запущених від імені адміністратора. Це ще бета.</p>
 <p>{a(f"{BASE}uk/", "Сайт AURA Switcher")} · {a(STORE, "Microsoft Store")}</p>
 <h2>Інші варіанти</h2>
+<p>Якщо в AURA бракує чогось із того, що є в інших, напишіть нам.</p>
 <p>Ще більше перемикачів є на AlternativeTo. Там же можна залишити відгук про AURA, чи подобається вона вам чи ні: {a(A2, "AURA Switcher на AlternativeTo")}.</p>
 <p class="cmpnote">Дані з офіційних сторінок програм, перевірені 25 грудня 2026. «Не заявлено» означає, що на цих сторінках ми цього не знайшли. Ціни й можливості могли змінитися. Назви — торгові марки їхніх власників.</p>"""
     return f"""
@@ -91,7 +92,7 @@ def _punto(lang):
 <p>Yandex’s program for Windows and Mac with auto-switching for English and Russian. Free for personal non-commercial use, closed source. According to its licence agreement it sends anonymous usage statistics. If you only write in these two languages and that suits you, there is no need to change.</p>
 <p>{more("punto")}</p>
 <h2>Caramba Switcher</h2>
-<p>A simple automatic switcher for Mac and Windows. <b>Where it is stronger:</b> the Pro version also fixes typos and adds “ё”. Pro is paid (yearly, with a 3-day trial); there is a free Classic version with the basics for Windows. It works with English and Russian layouts.</p>
+<p>A simple automatic switcher for Mac and Windows. <b>Where it is stronger:</b> the Pro version also fixes typos and adds “ё”, switches on a single Shift and has sound cues. Pro is paid (yearly, with a 3-day trial); there is a free Classic version with the basics for Windows. It works with English and Russian layouts.</p>
 <p>{more("caramba")}</p>
 <h2>EveryLang</h2>
 <p>An all-in-one tool for Windows: translation, spell check, clipboard history, snippets, text recognition and a layout switcher. <b>Where it is stronger:</b> it replaces several programs. Without a licence you get the translator and spell checker; layout management is paid.</p>
@@ -100,7 +101,7 @@ def _punto(lang):
 <p>A Mac app from the App Store. <b>Where it is stronger:</b> it runs on older macOS, from 10.15. It has in-app purchases: yearly plans and lifetime access.</p>
 <p>{more("langswitcher")}</p>
 <h2>Boomkey</h2>
-<p>A native Mac app with a one-time price and a 7-day trial. It fixes text on double Shift; auto-fix after Space is in beta. <b>Where it is stronger:</b> you pay once, and it has Arabic and Hebrew pairs.</p>
+<p>A native Mac app with a one-time price and a 7-day trial. It fixes text on double Shift; auto-fix after Space is in beta, and it is off in code editors and terminals from the start. <b>Where it is stronger:</b> you pay once, and it has Arabic and Hebrew pairs.</p>
 <p>{more("boomkey")}</p>
 <h2>Mahou</h2>
 <p>A free, open-source (GPL) program for Windows. <b>Where it is stronger:</b> many hotkeys and settings, snippets, and auto-switching with a downloadable dictionary.</p>
@@ -110,6 +111,7 @@ def _punto(lang):
 <p><b>When AURA is not for you:</b> it doesn’t fix typos, translate, or keep snippets or clipboard history. On Mac it needs macOS 13 or later and two permissions. On Windows it can’t see keys in programs run as administrator. It is still a beta.</p>
 <p>{a(f"{BASE}en/", "AURA Switcher website")} · {a(STORE, "Microsoft Store")}</p>
 <h2>More options</h2>
+<p>If AURA lacks something others have, tell us.</p>
 <p>AlternativeTo lists more switchers. You can also leave a review of AURA there, whether you like it or not: {a(A2, "AURA Switcher on AlternativeTo")}.</p>
 <p class="cmpnote">Facts from the products’ official pages, checked on 25 December 2026. “Not stated” means we did not find it there. Prices and features may have changed. Names are trademarks of their owners.</p>"""
 
@@ -240,60 +242,6 @@ def _safe(lang):
 <p>The code is {a(REPO, "open (GPL-3.0)")}. AURA goes online only when you click “Check for updates”. Typed text is not stored or sent. On Windows it does nothing in a password field; on Mac it doesn’t read or edit secure fields. {a(BASE + "privacy/", "Privacy policy")}.</p>
 <p>Open code doesn’t make a program safe by itself, but it lets you check.</p>"""
 
-def _need(lang):
-    if lang == "uk":
-        return f"""
-<p>«ghbdsn» замість «привіт» знає кожен, хто пише двома мовами. Система дає перемкнути розкладку, але вже набране за вас не перепише.</p>
-<h2>Кому це болить найбільше</h2>
-<ul>
-<li>Тим, хто цілий день стрибає між чатом українською і кодом, листами чи документами англійською.</li>
-<li>Тим, хто перейшов з Windows на Mac і шукає звичний автоперемикач.</li>
-<li>Тим, хто друкує наосліп і помічає помилку аж у кінці речення.</li>
-</ul>
-<h2>Попит видно по програмах</h2>
-<p>Крім давно відомих Punto, Caramba чи Mahou, з’являються нові: Boomkey та інші, список є на {a(A2, "AlternativeTo")}. Частина з них платні, і за них платять разово або щороку.</p>
-<h2>Що з цим робимо ми</h2>
-<p>AURA безкоштовна, працює на Mac і Windows, з українською. Виправляє слово після пробілу, а вже набране — подвійним Shift. Якщо ставити нічого не хочеться, є {a(BASE + "uk/ne-ta-rozkladka/", "конвертер у браузері")}.</p>"""
-    return f"""
-<p>Anyone who types in two languages knows “ghbdsn” instead of «привіт». The system lets you switch the layout, but it won’t rewrite what you have already typed.</p>
-<h2>Who feels it most</h2>
-<ul>
-<li>People who jump all day between a chat in one language and code, mail or documents in English.</li>
-<li>People who moved from Windows to Mac and miss their auto-switcher.</li>
-<li>Touch typists who notice the mistake only at the end of the sentence.</li>
-</ul>
-<h2>The demand shows in the software</h2>
-<p>Besides long-known Punto, Caramba or Mahou, new ones keep appearing: Boomkey and others, listed on {a(A2, "AlternativeTo")}. Some are paid, once or yearly.</p>
-<h2>What we do about it</h2>
-<p>AURA is free, runs on Mac and Windows and handles Ukrainian. It fixes a word after Space, and already typed text on double Shift. If you would rather install nothing, there is a {a(BASE + "en/wrong-keyboard-layout/", "converter in the browser")}.</p>"""
-
-def _social(lang):
-    if lang == "uk":
-        return f"""
-<p>AURA — маленький проєкт без рекламного бюджету. Про неї дізнаються здебільшого тоді, коли хтось розповів.</p>
-<h2>Де за нами стежити</h2>
-<p>{SOCIAL_LINKS}. Код і повідомлення про помилки — на {a(REPO, "GitHub")}.</p>
-<h2>Як допомогти за пару хвилин</h2>
-<ul>
-<li>Покажіть AURA тому, хто постійно перенабирає слова.</li>
-<li>Оцініть її в {a(STORE, "Microsoft Store")} або залиште відгук на {a(A2, "AlternativeTo")}.</li>
-<li>Поставте зірку на {a(REPO, "GitHub")}.</li>
-<li>Напишіть про помилку: пункт «Повідомити про проблему…» є прямо в меню.</li>
-<li>Підтримайте {a("https://donatello.to/aura-switcher", "донатом")}, якщо хочеться. Це нічого не відкриває, програма й так повна.</li>
-</ul>"""
-    return f"""
-<p>AURA is a small project with no advertising budget. People mostly hear of it because someone told them.</p>
-<h2>Where to follow</h2>
-<p>{SOCIAL_LINKS}. Code and bug reports are on {a(REPO, "GitHub")}.</p>
-<h2>How to help in a couple of minutes</h2>
-<ul>
-<li>Show AURA to someone who keeps retyping words.</li>
-<li>Rate it in the {a(STORE, "Microsoft Store")} or leave a review on {a(A2, "AlternativeTo")}.</li>
-<li>Star it on {a(REPO, "GitHub")}.</li>
-<li>Report a bug: “Report a problem…” is right in the menu.</li>
-<li>Support it with a {a("https://donatello.to/aura-switcher", "donation")} if you like. It unlocks nothing; the program is already complete.</li>
-</ul>"""
-
 def _engine(lang):
     if lang == "uk":
         return f"""
@@ -320,39 +268,6 @@ def _engine(lang):
 <p>The comma key on an English keyboard is «б» on a Ukrainian one. So AURA first checks everything typed, then the word without the signs at its edges. Two-letter words have their own list, otherwise the :D emoticon would turn into letters.</p>
 <h2>When it gets it wrong</h2>
 <p>It happens: short words and rare names are the hardest. Double Shift puts it back, and after you undo the same word twice AURA offers to leave it alone. All of this happens on your computer, and the code is {a(REPO, "open")}.</p>"""
-
-def _others(lang):
-    if lang == "uk":
-        return f"""
-<p>Ми робимо свій перемикач, але в інших є речі, яких у AURA немає. Якщо вам потрібне саме це, беріть їх.</p>
-<h2>Виправляти одруківки і ставити «ё»</h2>
-<p>Caramba Switcher у версії Pro. Там же є перемикання одним Shift і звукові підказки про одруківки.</p>
-<h2>Перекладати, шукати в буфері, розпізнавати текст</h2>
-<p>EveryLang: переклад, перевірка правопису, історія буфера, сніпети, розпізнавання тексту з картинок.</p>
-<h2>Підставляти заготовлені фрази</h2>
-<p>Mahou на Windows: сніпети й багато гарячих клавіш.</p>
-<h2>Працювати на старому Mac</h2>
-<p>Lang Switcher підтримує macOS від 10.15, а AURA — від 13.</p>
-<h2>Заплатити один раз за нативну програму для Mac</h2>
-<p>Boomkey: разова оплата, а в редакторах коду й терміналах він вимкнений з самого початку.</p>
-<h2>А що тоді в AURA?</h2>
-<p>Розкладка, безкоштовно, на Mac і Windows, з українською та відкритим кодом. Якщо вам чогось із цього списку бракує в AURA, напишіть, нам це корисно знати.</p>
-<p class="cmpnote">За офіційними сторінками програм, 25 грудня 2026. Назви — торгові марки їхніх власників.</p>"""
-    return f"""
-<p>We make our own switcher, but others do things AURA doesn’t. If that is what you need, use them.</p>
-<h2>Fix typos and add “ё”</h2>
-<p>Caramba Switcher Pro. It also switches on a single Shift and has sound cues for typos.</p>
-<h2>Translate, search the clipboard, recognise text</h2>
-<p>EveryLang: translation, spell check, clipboard history, snippets, text recognition from images.</p>
-<h2>Insert prepared phrases</h2>
-<p>Mahou on Windows: snippets and many hotkeys.</p>
-<h2>Run on an older Mac</h2>
-<p>Lang Switcher supports macOS from 10.15; AURA needs 13.</p>
-<h2>Pay once for a native Mac app</h2>
-<p>Boomkey: a one-time price, and it is off in code editors and terminals from the start.</p>
-<h2>So what is AURA for?</h2>
-<p>The layout, free, on Mac and Windows, with Ukrainian and open code. If you miss something from this list in AURA, tell us: it is useful to know.</p>
-<p class="cmpnote">From the products’ official pages, 25 December 2026. Names are trademarks of their owners.</p>"""
 
 def _systems(lang):
     if lang == "uk":
@@ -409,18 +324,9 @@ POSTS = [
   {"slug": {"uk": "chy-bezpechnyi-peremykach", "en": "is-your-layout-switcher-safe"}, "body": _safe,
    "uk": ("Чи безпечний ваш перемикач розкладки? Як перевірити", "Шість запитань, які варто поставити будь-якій програмі, що читає клавіатуру."),
    "en": ("Is your layout switcher safe? How to check", "Six questions to ask any program that reads your keyboard.")},
-  {"slug": {"uk": "navishcho-peremykach", "en": "why-layout-switchers"}, "body": _need,
-   "uk": ("Навіщо досі потрібен перемикач розкладки", "Кому це болить і чому нові такі програми з’являються далі."),
-   "en": ("Why people still need a layout switcher", "Who feels the problem and why new tools keep appearing.")},
-  {"slug": {"uk": "aura-v-sotsmerezhakh", "en": "follow-aura"}, "body": _social,
-   "uk": ("Де стежити за AURA і як допомогти", "Соцмережі, відгуки і дрібниці, які справді допомагають."),
-   "en": ("Where to follow AURA and how to help", "Social pages, reviews and small things that really help.")},
   {"slug": {"uk": "yak-aura-rozpiznaie", "en": "how-aura-decides"}, "body": _engine,
    "uk": ("Як AURA розуміє, що ви пишете не тією розкладкою", "Які перевірки відбуваються після пробілу і чому «git» лишається «git»."),
    "en": ("How AURA knows you are typing in the wrong layout", "What happens after Space, and why “git” stays “git”.")},
-  {"slug": {"uk": "shcho-vmiiut-inshi-peremykachi", "en": "what-other-switchers-do-better"}, "body": _others,
-   "uk": ("Що вміють інші перемикачі, а AURA — ні", "Коли краще взяти Caramba, EveryLang, Mahou чи інший."),
-   "en": ("What other switchers do that AURA doesn’t", "When to pick Caramba, EveryLang, Mahou or another one.")},
   {"slug": {"uk": "aura-na-mac-i-windows", "en": "aura-on-mac-and-windows"}, "body": _systems,
    "uk": ("AURA на Mac і Windows: що однакове, а що різне", "Дозволи, словники, Enter та інші відмінності між системами."),
    "en": ("AURA on Mac and Windows: what is the same and what differs", "Permissions, dictionaries, Enter and other differences between the systems.")},
@@ -439,7 +345,7 @@ def render(lang, css, post=None):
                 + f'<p class="ask">{u["ask"]} <a href="mailto:auraswitcher@gmail.com">{u["write"]}</a></p>')
     else:
         main = f'<h1>{e(title)}</h1><p>{e(desc)}</p>' + "".join(
-            f'<a class="card post" href="{url(lang, p)}"><h3>{e(p[lang][0])}</h3><p>{e(p[lang][1])}</p></a>' for p in POSTS)
+            f'<a class="card post" href="{url(lang, p)}"><h3>{e(p[lang][0])}</h3><p>{e(p[lang][1])}</p></a>' for p in POSTS) + f'<p class="ask">{SOCIAL_LINKS} · <a href="{GH}">GitHub</a></p>'
     ld = {"@context": "https://schema.org", "@type": "BlogPosting" if post else "Blog", "headline": title, "description": desc,
           "url": canonical, "inLanguage": lang, **({"datePublished": DATE} if post else {})}
     extra = ("body{overflow-x:hidden} article{max-width:760px;margin:0 auto;padding:56px 0 40px} article h1{font-size:clamp(30px,4.5vw,46px);margin:12px 0}"
