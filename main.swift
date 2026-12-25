@@ -98,27 +98,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    /// a small button under the menu-bar item: never correct this word again. Takes no focus, goes away by itself
-    let popover = NSPopover()
+    /// a small button under the menu-bar item: never correct this word again. Goes away by itself. A panel that cannot
+    /// become key: an NSPopover took the keyboard, and the word being taken back never reached the text
+    var suggestion: NSPanel?
     func suggestWord(_ w: String) {
-        guard let button = item.button else { return }
+        guard let anchor = item.button?.window else { return }
         let b = NSButton(title: L("neverFix").replacingOccurrences(of: "{w}", with: w), target: self, action: #selector(neverFix(_:)))
         b.identifier = NSUserInterfaceItemIdentifier(w)
         b.sizeToFit()
-        let v = NSView(frame: NSRect(x: 0, y: 0, width: b.frame.width + 24, height: b.frame.height + 20))
+        let size = NSSize(width: b.frame.width + 24, height: b.frame.height + 20)
+        var x = anchor.frame.midX - size.width / 2
+        if let area = anchor.screen?.visibleFrame { x = min(max(x, area.minX + 4), area.maxX - size.width - 4) }
+        let p = NSPanel(contentRect: NSRect(origin: NSPoint(x: x, y: anchor.frame.minY - size.height - 4), size: size),
+                        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        p.isReleasedWhenClosed = false
+        p.level = .popUpMenu
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        p.isOpaque = false; p.backgroundColor = .clear
+        let v = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        v.material = .popover; v.state = .active
+        v.wantsLayer = true; v.layer?.cornerRadius = 10
         b.setFrameOrigin(NSPoint(x: 12, y: 10))
         v.addSubview(b)
-        let c = NSViewController(); c.view = v
-        popover.close()
-        popover.contentViewController = c
-        popover.contentSize = v.frame.size
-        popover.behavior = .applicationDefined
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { if self.popover.contentViewController === c { self.popover.close() } }
+        p.contentView = v
+        suggestion?.close()
+        suggestion = p
+        p.orderFrontRegardless()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { p.close() }
     }
     @objc func neverFix(_ b: NSButton) {
         if let w = b.identifier?.rawValue, !s.words.contains(w) { s.words.append(w) }
-        popover.close()
+        suggestion?.close()
     }
 
     func updateTitle() {
