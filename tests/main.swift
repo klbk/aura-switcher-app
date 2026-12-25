@@ -266,8 +266,14 @@ do {
     _ = enL
 }
 
-// handsOff: Backspace/Delete on an emptied field must not leave the next word unchecked (audit P1 №1)
+// the converted selection is forgotten by the first key typed: the next double ⇧ must not select it again
 func press(_ code: CGKeyCode) { engine.handleKey(CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true)!) }
+for code in [CGKeyCode(0), 49, 51, 123] {
+    engine.selInPlace = "привіт"; press(code)
+    if engine.selInPlace != nil { mustFail += 1; print("MUST FAIL: selInPlace kept after key \(code)") }
+}
+
+// handsOff: Backspace/Delete on an emptied field must not leave the next word unchecked (audit P1 №1)
 for (name, code, empty, want) in [("backspace, field empty", CGKeyCode(51), Bool?.some(true), false),
                                   ("forward delete, field empty", 117, true, false),
                                   ("backspace, text left", 51, false, true),
