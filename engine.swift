@@ -366,7 +366,7 @@ final class Engine {
 
     var active: Bool { settings.enabled && !frontIsGame && !settings.excluded.contains(frontBundle) }
 
-    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; onScreen = nil; handsOff = false }
+    func reset() { word = []; lastWord = []; trailing = 0; before = []; lastCycled = []; lastCycledLang = nil; onScreen = nil; handsOff = false; lastFix = nil }
     /// the user went back into the text (Backspace over a space, arrows) or switched the layout in the middle of a
     /// word: until the next space AURA neither checks nor converts what is typed — it's the user's own word
     var handsOff = false
@@ -558,7 +558,7 @@ final class Engine {
             if codes.contains(code) { typedCount += 1 } else { typedCount = 0; typedUnknown = false }  // Return, Tab…: the field starts over
             if handsOff { if codes.contains(code) { word.append(key(e, code)) } else { reset() }; return }  // Return, Tab…: over
             if codes.contains(code) {
-                if word.isEmpty { before = (1...2).contains(lastWord.count) && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil; onScreen = nil
+                if word.isEmpty { before = (1...2).contains(lastWord.count) && trailing == 1 ? lastWord : []; lastCycled = []; lastCycledLang = nil; onScreen = nil; lastFix = nil
                                   wordStartLang = ownLang ?? currentLang() }
                 if trailing > 0 || !lastWord.isEmpty { lastWord = []; trailing = 0 }
                 word.append(key(e, code))

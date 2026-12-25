@@ -89,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func welcome() {
         guard UserDefaults.standard.bool(forKey: "welcome") else { return }
         UserDefaults.standard.removeObject(forKey: "welcome")
-        DispatchQueue.main.async {
+        RunLoop.main.perform {   // not a main-queue block: the alert's loop would hold the queue, and auto-correction with it
             let a = NSAlert()
             a.messageText = "AURA Switcher"
             a.informativeText = L("firstRunMac") + "\n\n" + L("hint")

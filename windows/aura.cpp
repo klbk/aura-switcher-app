@@ -405,7 +405,7 @@ static unsigned onScreenSeq = ~0u; static int onScreenLen = 0;
 static wstring offerWord;  // the last double-⇧ result, the menu offers it for «My words»; memory only
 // the last auto-correction: double ⇧ back to fixedFrom takes it back. The same word taken back twice is offered
 // for «My words» in a notification (suggestWord); counts are kept in memory only (engine.swift noteRevert)
-static vector<Key> fixedKeys;
+static unsigned fixedSeq = ~0u;   // the key counter at the fix: any real key since then means another word
 static wstring fixedFrom, suggested;
 static std::map<wstring, int> reverts;
 
@@ -1501,9 +1501,9 @@ static int uiaSelectionState() {
     return state;
 }
 static void suggestWord(const wstring& w);
-static void noteRevert(const vector<Key>& keys, const wstring& locale) {
-    if (fixedKeys.empty() || fixedKeys != keys || locale != fixedFrom) return;
-    fixedKeys.clear();
+static void noteRevert(unsigned at, const wstring& locale) {
+    if (at != fixedSeq || locale != fixedFrom) return;
+    fixedSeq = ~0u;
     if (!offerWord.empty() && !S.isUserWord(offerWord) && ++reverts[offerWord] == 2) suggestWord(offerWord);
 }
 
@@ -1542,7 +1542,7 @@ static void onDoubleShift(Snapshot* s) {
         while (!core.empty() && !IsCharAlphaW(core.back())) core.pop_back();
         while (!core.empty() && !IsCharAlphaW(core.front())) core.erase(0, 1);
         offerWord = core.size() >= 2 && core.find(L' ') == wstring::npos ? lower(core) : L"";
-        noteRevert(s->keys, n.locale);
+        noteRevert(s->seq, n.locale);
         int shown = s->seq == onScreenSeq ? onScreenLen : int(cur.text(s->keys).size());
         onScreenSeq = ~0u;
         replaceIn(shown + s->trailing, textKeepingEdges(s->keys, orig, n, lead, tail) + wstring(s->trailing, L' '), n);
@@ -1657,7 +1657,7 @@ static void applyFix(int j, Snapshot* s, int trailing, int lead = 0, int tail = 
     else if (out != cur.text(s->keys)) replaceIn(shown + trailing, out + sp, layouts[j]);
     else selectLayout(layouts[j]);
     onScreenSeq = s->seq; onScreenLen = int(out.size());
-    fixedKeys = s->keys; fixedFrom = cur.locale;
+    fixedSeq = s->seq; fixedFrom = cur.locale;
     playSound(sndAuto);
 }
 
@@ -2504,7 +2504,6 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_TRAY:
         if (LOWORD(lp) == WM_RBUTTONUP || LOWORD(lp) == WM_LBUTTONUP) showMenu();
         if (LOWORD(lp) == NIN_BALLOONUSERCLICK && !suggested.empty() && !hasWord(suggested)) { S.words.push_back(suggested); S.save(); suggested.clear(); }
-        if (LOWORD(lp) == NIN_BALLOONTIMEOUT) suggested.clear();
         return 0;
     case WM_AUTO: { auto* s = (Snapshot*)lp; if (active) onAuto(s); delete s; releaseKeys(); return 0; }
     case WM_DSHIFT: { auto* s = (Snapshot*)lp; if (active) onDoubleShift(s); delete s; releaseKeys(); return 0; }
