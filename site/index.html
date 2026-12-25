@@ -84,6 +84,19 @@ h1 .hl { background:linear-gradient(90deg,var(--blue),var(--yellow)); -webkit-ba
 #demoStatus { color:var(--muted); font-size:14px; margin-top:10px; min-height:22px; }
 
 section { padding:76px 0 0; }
+/* «try it» field (demo.js) */
+.try { max-width:760px; margin:0 auto; }
+.try .h2 { margin-bottom:12px; }
+.tryhint { color:var(--muted); text-align:center; margin-bottom:24px; }
+.try .window { margin:0; }
+#tryBox { display:block; width:100%; min-height:132px; resize:none; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:26px; font-weight:600; line-height:1.4; padding:20px 24px 8px; text-align:left; }
+#tryBox::placeholder { color:#6b7192; }
+.trybar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:0 16px 16px; }
+.trybar button { font:inherit; font-size:14px; font-weight:600; color:var(--text); background:linear-gradient(180deg,#2b2f44,#1b1e2d); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:8px 14px; cursor:pointer; }
+.trybar .ss { margin-inline-start:auto; color:var(--yellow); }
+.window:focus-within { border-color:rgba(59,140,255,.55); }
+#tryStatus { min-height:20px; font-size:13px; color:var(--muted); }
+.trynote { color:var(--muted); font-size:13px; text-align:center; margin-top:12px; }
 .h2 { font-size:clamp(30px,4vw,46px); letter-spacing:-.03em; line-height:1.1; font-weight:750; text-align:center; max-width:700px; margin:0 auto 32px; }
 
 /* bento */
@@ -205,6 +218,17 @@ footer strong { color:var(--text); }
   </div>
 </header>
 
+<section id="try"><div class="wrap try">
+  <h2 class="h2" data-demo="0"></h2>
+  <p class="tryhint" data-demo="1"></p>
+  <div class="window">
+    <div class="menubar"><span id="tryStatus" aria-live="polite"></span><span class="chip" id="tryChip">EN</span></div>
+    <textarea id="tryBox" dir="ltr" rows="3" placeholder="ghbdsn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="trybar" dir="ltr"><button type="button" data-ex="ghbdsn cdsn">ghbdsn cdsn</button><button type="button" data-ex="руддщ цщкдв">руддщ цщкдв</button><button type="button" class="ss" id="tryShift">⇧ ⇧</button></div>
+  </div>
+  <p class="trynote" data-demo="2"></p>
+</div></section>
+
 <section><div class="wrap">
   <h2 class="h2" data-t="fTitle"></h2>
   <div class="bento">
@@ -283,5 +307,6 @@ footer strong { color:var(--text); }
 <script src="i18n-more.js"></script>
 <script src="seo.js"></script>
 <script src="shared.js"></script>
+<script src="demo.js"></script>
 </body>
 </html>
