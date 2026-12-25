@@ -63,7 +63,9 @@ def finish(dom, canonical, rel):
     return dom
 
 for a in ASSETS: shutil.copy(SRC / a, out)
-shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True)  # language flags (Twemoji, CC-BY 4.0)
+# language flags (Twemoji, CC-BY 4.0). shutil.copy, not the default copy2: old file dates make macOS's nightly
+# $TMPDIR cleanup delete them from the publish clone in the middle of a build (lost that way in 0.14)
+shutil.copytree(SRC / "flags", out / "flags", dirs_exist_ok=True, copy_function=shutil.copy)
 for f in ("update.json", "update.sig"):   # «Check for updates» in the apps (tools/update_manifest.py); .sig — its signature
     if (SRC / f).exists(): shutil.copy(SRC / f, out)
 (out / "update").mkdir(exist_ok=True)  # update page (opened from the app's menu): not pre-rendered, not in the sitemap
