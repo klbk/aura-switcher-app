@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "runAdmin", "adminFail", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2336,6 +2336,44 @@ NEW["ukG"] = {
     "fr": "Ukrainien : mettre ґ où il faut (ґрунт)",
     "it": "Ucraino: usa ґ dove serve (ґрунт)",
 }
+NEW["runAdmin"] = {
+    "en": "Run as administrator",
+    "uk": "Запускати від адміністратора",
+    "pl": "Uruchamiaj jako administrator",
+    "de": "Als Administrator ausführen",
+    "es": "Ejecutar como administrador",
+    "fr": "Exécuter en tant qu’administrateur",
+    "it": "Esegui come amministratore",
+    "pt": "Executar como administrador",
+    "tr": "Yönetici olarak çalıştır",
+    "nl": "Als administrator uitvoeren",
+    "cs": "Spouštět jako správce",
+    "sv": "Kör som administratör",
+    "fi": "Suorita järjestelmänvalvojana",
+    "ro": "Rulează ca administrator",
+    "hu": "Futtatás rendszergazdaként",
+    "el": "Εκτέλεση ως διαχειριστής",
+    "bg": "Изпълнявай като администратор",
+    "he": "הפעלה כמנהל מערכת",
+    "ar": "التشغيل كمسؤول",
+    "hi": "व्यवस्थापक के रूप में चलाएँ",
+    "ko": "관리자 권한으로 실행",
+    "be": "Запускаць ад імя адміністратара",
+    "sk": "Spúšťať ako správca",
+    "hr": "Pokreći kao administrator",
+    "sl": "Zaženi kot skrbnik",
+    "lt": "Vykdyti administratoriaus teisėmis",
+    "lv": "Palaist kā administratoram",
+    "et": "Käivita administraatorina",
+    "da": "Kør som administrator",
+    "nb": "Kjør som administrator",
+    "sr": "Покрећи као администратор",
+    "vi": "Chạy với quyền quản trị viên",
+}
+NEW["adminFail"] = {
+    "en": "Couldn't turn this on. Your Windows account needs administrator rights.",
+    "uk": "Не вдалося увімкнути. Обліковому запису Windows потрібні права адміністратора.",
+}
 NEW["newWord"] = {
     "en": "New word",
     "uk": "Нове слово",
@@ -2496,11 +2534,11 @@ langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 14, (code, len(lines))
+    assert len(lines) == len(KEYS) - 16, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
-    lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG")]
+    lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG", "runAdmin", "adminFail")]
     lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))

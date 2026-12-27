@@ -238,10 +238,21 @@ static int iconTest(const std::string& dir) {
     return bad ? 1 : 0;
 }
 
+// «Run as administrator»: the task definition must be accepted by Task Scheduler. CI runs elevated.
+static int adminTest() {
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (!elevated()) { printf("admin task: skipped, not elevated\n"); return 0; }
+    bool reg = registerTask(L"C:\\Windows\\System32\\whoami.exe", true), run = reg && runTask();
+    bool others = deleteTask(), gone = !runTask();
+    printf("admin task: registered %d, started %d, deleted %d\n", reg, run, !others && gone);
+    return reg && run && !others && gone ? 0 : 1;
+}
+
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) { printf("usage: aura-test <repo> [--update] [-v]\n"); return 2; }
     root = argv[1];
     for (int i = 2; i + 1 < argc; i++) if (wstring(argv[i]) == L"--icons") return iconTest(utf8(argv[i + 1]));
+    for (int i = 2; i < argc; i++) if (wstring(argv[i]) == L"--admin") return adminTest();
     bool update = false, verbose = false;  // -v: print every result line (by default only what got worse)
     for (int i = 2; i < argc; i++) { update |= wstring(argv[i]) == L"--update"; verbose |= wstring(argv[i]) == L"-v"; }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);

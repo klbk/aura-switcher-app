@@ -17,6 +17,9 @@
 #include <winhttp.h>
 #include <bcrypt.h>
 #include <shellapi.h>
+#include <shlobj.h>
+#include <sddl.h>
+#include <taskschd.h>
 #include <objbase.h>
 #include <spellcheck.h>
 #include <mmsystem.h>
@@ -52,7 +55,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK, WM_CAPS };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_IND_LETTERS, ID_IND_FLAG, ID_IND_ICON, ID_UKAPOS, ID_UKG,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_ADMIN, ID_IND_LETTERS, ID_IND_FLAG, ID_IND_ICON, ID_UKAPOS, ID_UKG,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -199,6 +202,8 @@ static const wchar_t* const UI_STR[][UI_N] = { // row: English first, then the o
     {L"Keep first word after manual layout switch", L"Не виправляти перше слово після ручної зміни мови", L"Nie poprawiaj pierwszego słowa po ręcznej zmianie układu", L"Erstes Wort nach manuellem Layoutwechsel nicht ändern", L"No corregir la primera palabra tras cambiar el teclado a mano", L"Ne pas corriger le premier mot après un changement manuel de disposition", L"Non correggere la prima parola dopo un cambio manuale di layout", L"Não corrigir a primeira palavra após mudar o layout manualmente", L"Manuel düzen değişikliğinden sonraki ilk kelimeyi düzeltme", L"Eerste woord na handmatig wisselen van indeling niet corrigeren", L"Neopravovat první slovo po ručním přepnutí rozložení", L"Rätta inte första ordet efter manuellt byte av layout", L"Älä korjaa ensimmäistä sanaa manuaalisen asettelun vaihdon jälkeen", L"Nu corecta primul cuvânt după schimbarea manuală a layout-ului", L"Az első szó ne javuljon kézi billentyűzetkiosztás-váltás után", L"Να μη διορθώνεται η πρώτη λέξη μετά από χειροκίνητη αλλαγή διάταξης", L"Да не се поправя първата дума след ръчна смяна на езика", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Не исправљај прву реч после ручне промене распореда", L"Keep first word after manual layout switch", L"Neopravovať prvé slovo po ručnom prepnutí rozloženia", L"Ne ispravljaj prvu riječ nakon ručne promjene rasporeda", L"Ne popravljaj prve besede po ročni spremembi postavitve", L"Nekeisti pirmo žodžio po rankinio išdėstymo perjungimo", L"Nelabot pirmo vārdu pēc manuālas izkārtojuma maiņas", L"Ära paranda esimest sõna pärast käsitsi paigutuse vahetamist", L"Ret ikke første ord efter manuel skift af layout", L"Ikke rett første ord etter manuell bytte av layout", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch", L"Keep first word after manual layout switch"},
     {L"Ukrainian: add the apostrophe (м'ясо)", L"Автоапостроф (м'ясо)", L"Ukraiński: dodawaj apostrof (м'ясо)", L"Ukrainisch: Apostroph ergänzen (м'ясо)", L"Ucraniano: añadir el apóstrofo (м'ясо)", L"Ukrainien : ajouter l'apostrophe (м'ясо)", L"Ucraino: aggiungi l'apostrofo (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrajinština: doplňovat apostrof (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Украински: добавяй апостроф (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Украінская: дадаваць апостраф (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)", L"Ukrainian: add the apostrophe (м'ясо)"},
     {L"Ukrainian: use ґ where needed (ґрунт)", L"Ґ там, де треба (ґрунт)", L"Ukraiński: wstawiaj ґ tam, gdzie trzeba (ґрунт)", L"Ukrainisch: ґ setzen, wo nötig (ґрунт)", L"Ucraniano: usar ґ donde haga falta (ґрунт)", L"Ukrainien : mettre ґ où il faut (ґрунт)", L"Ucraino: usa ґ dove serve (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrajinština: psát ґ, kde je třeba (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Украински: слагай ґ, където трябва (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Украінская: ставіць ґ, дзе трэба (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)", L"Ukrainian: use ґ where needed (ґрунт)"},
+    {L"Run as administrator", L"Запускати від адміністратора", L"Uruchamiaj jako administrator", L"Als Administrator ausführen", L"Ejecutar como administrador", L"Exécuter en tant qu’administrateur", L"Esegui come amministratore", L"Executar como administrador", L"Yönetici olarak çalıştır", L"Als administrator uitvoeren", L"Spouštět jako správce", L"Kör som administratör", L"Suorita järjestelmänvalvojana", L"Rulează ca administrator", L"Futtatás rendszergazdaként", L"Εκτέλεση ως διαχειριστής", L"Изпълнявай като администратор", L"הפעלה כמנהל מערכת", L"التشغيل كمسؤول", L"व्यवस्थापक के रूप में चलाएँ", L"관리자 권한으로 실행", L"Запускаць ад імя адміністратара", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Покрећи као администратор", L"Run as administrator", L"Spúšťať ako správca", L"Pokreći kao administrator", L"Zaženi kot skrbnik", L"Vykdyti administratoriaus teisėmis", L"Palaist kā administratoram", L"Käivita administraatorina", L"Kør som administrator", L"Kjør som administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Chạy với quyền quản trị viên", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator", L"Run as administrator"},
+    {L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Не вдалося увімкнути. Обліковому запису Windows потрібні права адміністратора.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights.", L"Couldn't turn this on. Your Windows account needs administrator rights."},
     {L"Double {k}", L"Подвійний {k}", L"Podwójny {k}", L"Doppeltes {k}", L"Doble {k}", L"Double {k}", L"Doppio {k}", L"{k} duplo", L"Çift {k}", L"Dubbel {k}", L"Dvojitý {k}", L"Dubbel {k}", L"Kaksois-{k}", L"{k} dublu", L"Dupla {k}", L"Διπλό {k}", L"Двоен {k}", L"{k} כפול", L"{k} مزدوج", L"डबल {k}", L"{k} 두 번", L"Падвойны {k}", L"Қос {k}", L"Кош {k}", L"ორმაგი {k}", L"Կրկնակի {k}", L"İkiqat {k}", L"Двоструки {k}", L"Двоен {k}", L"Dvojitý {k}", L"Dvostruki {k}", L"Dvojni {k}", L"Dvigubas {k}", L"Dubults {k}", L"Topelt-{k}", L"Dobbelt {k}", L"Dobbel {k}", L"Tvöfalt {k}", L"{k} i dyfishtë", L"دو بار {k}", L"{k} hai lần", L"{k}-и дукарата", L"Давхар {k}", L"Икеле {k}", L"Ikki marta {k}", L"{k} faoi dhó", L"{k} doppju", L"{k} dwbl"},
     {L"New word", L"Нове слово", L"Nowe słowo", L"Neues Wort", L"Nueva palabra", L"Nouveau mot", L"Nuova parola", L"Nova palavra", L"Yeni kelime", L"Nieuw woord", L"Nové slovo", L"Nytt ord", L"Uusi sana", L"Cuvânt nou", L"Új szó", L"Νέα λέξη", L"Нова дума", L"מילה חדשה", L"كلمة جديدة", L"नया शब्द", L"새 단어", L"Новае слова", L"Жаңа сөз", L"Жаңы сөз", L"ახალი სიტყვა", L"Նոր բառ", L"Yeni söz", L"Нова реч", L"Нов збор", L"Nové slovo", L"Nova riječ", L"Nova beseda", L"Naujas žodis", L"Jauns vārds", L"Uus sõna", L"Nyt ord", L"Nytt ord", L"Nýtt orð", L"Fjalë e re", L"واژهٔ جدید", L"Từ mới", L"Калимаи нав", L"Шинэ үг", L"Яңа сүз", L"Yangi soʻz", L"Focal nua", L"Kelma ġdida", L"Gair newydd"},
     {L"Indicator", L"Індикатор", L"Wskaźnik", L"Anzeige", L"Indicador", L"Indicateur", L"Indicatore", L"Indicador", L"Gösterge", L"Aanduiding", L"Indikátor", L"Indikator", L"Ilmaisin", L"Indicator", L"Jelző", L"Ένδειξη", L"Индикатор", L"מחוון", L"المؤشر", L"संकेतक", L"표시", L"Індыкатар", L"Көрсеткіш", L"Көрсөткүч", L"ინდიკატორი", L"Ցուցիչ", L"Göstərici", L"Показивач", L"Индикатор", L"Indikátor", L"Pokazatelj", L"Kazalnik", L"Indikatorius", L"Indikators", L"Näidik", L"Indikator", L"Indikator", L"Vísir", L"Treguesi", L"نشانگر", L"Chỉ báo", L"Нишондиҳанда", L"Заагч", L"Күрсәткеч", L"Ko‘rsatkich", L"Táscaire", L"Indikatur", L"Dangosydd"},
@@ -1931,15 +1936,18 @@ static void updateTray(bool force = false) {
 
 static const wchar_t* kRunKey = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 static bool loginEnabled() { return RegGetValueW(HKEY_CURRENT_USER, kRunKey, L"AURA", RRF_RT_REG_SZ, nullptr, nullptr, nullptr) == ERROR_SUCCESS; }
-static void setLogin(bool on) {
+static void setLoginPath(const wstring& path) {   // empty: no start at login
     HKEY k;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, kRunKey, 0, KEY_SET_VALUE, &k) != ERROR_SUCCESS) return;
-    if (on) {
-        wchar_t path[MAX_PATH]; GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (!path.empty()) {
         wstring v = L"\"" + wstring(path) + L"\"";
         RegSetValueExW(k, L"AURA", 0, REG_SZ, (const BYTE*)v.c_str(), DWORD((v.size() + 1) * sizeof(wchar_t)));
     } else RegDeleteValueW(k, L"AURA");
     RegCloseKey(k);
+}
+static void setLogin(bool on) {
+    wchar_t path[MAX_PATH]; GetModuleFileNameW(nullptr, path, MAX_PATH);
+    setLoginPath(on ? path : L"");
 }
 
 // MARK: - Update in one click
@@ -2041,9 +2049,10 @@ static DWORD WINAPI updateDownloadThread(LPVOID p) {
     PostMessageW(hwndMain, WM_UPDATE_READY, 0, (LPARAM)u);
     return 0;
 }
+static void openLink(const wstring& url);   // admin.h
 static void openUpdatePage() {
     wstring url = wstring(L"https://klbk.github.io/aura-switcher/update/?v=" APP_VERSION L"&l=") + UI_LANGS[uiIndex()];
-    ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    openLink(url);
 }
 static int askButtons(const wstring& text, std::initializer_list<const wchar_t*> buttons) {
     std::vector<TASKDIALOG_BUTTON> b; int id = 100; for (auto t : buttons) b.push_back({id++, t});
@@ -2107,6 +2116,8 @@ static DWORD WINAPI deleteOldExe(LPVOID) {
         if (!DeleteFileW(old.c_str())) Sleep(1000);
     return 0;
 }
+
+#include "admin.h"
 
 // MARK: - Menu
 
@@ -2235,7 +2246,7 @@ static void reportProblem() {
     wstring body = wstring(L_(L"What happened and in which app:", L"Що сталося і в якій програмі:")) +
                    L"\n\n\n---\nAURA Switcher " APP_VERSION L" · Windows build " + build + L" · " + codes;
     wstring url = L"mailto:auraswitcher@gmail.com?subject=" + urlEncode(L"AURA Switcher " APP_VERSION L" — Windows") + L"&body=" + urlEncode(body);
-    ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    openLink(url);
 }
 
 static void toggleExcluded(const wstring& exe) {
@@ -2315,7 +2326,8 @@ static void showMenu() {
     item(im, ID_IND_FLAG, L_(L"Flag", L"Прапор"), S.indicator == L"flag");
     item(im, ID_IND_ICON, L_(L"Icon", L"Значок"), S.indicator == L"icon");
     AppendMenuW(sm, MF_POPUP, (UINT_PTR)im, L_(L"Indicator", L"Індикатор"));
-    tog(sm, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || loginEnabled());
+    tog(sm, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || atLogin());
+    if (!packaged()) tog(sm, ID_ADMIN, L_(L"Run as administrator", L"Запускати від адміністратора"), adminMode());
     AppendMenuW(sm, MF_SEPARATOR, 0, nullptr);
     HMENU em = CreatePopupMenu(); menuExDel = S.excluded;
     if (menuExDel.empty()) item(em, 0, emptyHint(L_(L"Don't work in this app", L"Не працювати в цій програмі")), false, false);
@@ -2389,8 +2401,9 @@ static void showMenu() {
     else if (cmd >= ID_BDDEL0 && cmd < ID_BDDEL0 + menuBdDel.size()) S.bindings.erase(menuBdDel[cmd - ID_BDDEL0]);
     else if (cmd == ID_LOGIN) {
         if (packaged()) ShellExecuteW(nullptr, L"open", L"ms-settings:startupapps", nullptr, nullptr, SW_SHOWNORMAL);
-        else setLogin(!loginEnabled());
+        else toggleLogin();
     }
+    else if (cmd == ID_ADMIN) { if (adminMode()) adminOff(); else adminOn(); }
     else if (cmd == ID_WORDS) editWords();
     else if (cmd == ID_ADDWORD && !offerWord.empty() && !hasWord(offerWord)) S.words.push_back(offerWord);
     else if (cmd == ID_REPORT) reportProblem();
@@ -2400,8 +2413,8 @@ static void showMenu() {
         updateChecked = (long long)time(nullptr); regSet(L"updateChecked", std::to_wstring(updateChecked));
         CloseHandle(CreateThread(nullptr, 0, updateCheckThread, nullptr, 0, nullptr));
     }
-    else if (cmd == ID_SITE) ShellExecuteW(nullptr, L"open", L"https://klbk.github.io/aura-switcher/", nullptr, nullptr, SW_SHOWNORMAL);
-    else if (cmd == ID_DONATE) ShellExecuteW(nullptr, L"open", L"https://donatello.to/aura-switcher", nullptr, nullptr, SW_SHOWNORMAL);
+    else if (cmd == ID_SITE) openLink(L"https://klbk.github.io/aura-switcher/");
+    else if (cmd == ID_DONATE) openLink(L"https://donatello.to/aura-switcher");
     else if (cmd >= ID_HK0 && cmd < ID_HK0 + 4) S.hotkey = hkKeys[cmd - ID_HK0];
     else if (cmd == ID_UI_SYS) S.uiLang = L"";
     else if (cmd >= ID_UI0 && cmd < ID_UI0 + UI_N) S.uiLang = UI_LANGS[cmd - ID_UI0];
@@ -2524,19 +2537,23 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 #ifndef AURA_TEST  // tests/windows.cpp includes this file with its own main
-int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
+int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int) {
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (!wcsncmp(args, L"--admin-on ", 11)) return adminSetup(args);
+    if (!wcsncmp(args, L"--admin-back ", 13)) return adminBack(args + 13);
+    if (!packaged() && handOverToAdmin()) return 0;
     // single instance: a second copy would double every correction
     instanceMutex = CreateMutexW(nullptr, TRUE, L"Local\\AURA-single-instance");
-    if (GetLastError() == ERROR_ALREADY_EXISTS) return 0;
+    if (!instanceMutex || GetLastError() == ERROR_ALREADY_EXISTS) return 0;   // none: an elevated copy holds it
     CloseHandle(CreateThread(nullptr, 0, deleteOldExe, nullptr, 0, nullptr));   // left over from an update
 
-    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     CoCreateInstance(__uuidof(SpellCheckerFactory), nullptr, CLSCTX_INPROC_SERVER, __uuidof(ISpellCheckerFactory), (void**)&factory);
 
     WM_TASKBARCREATED = RegisterWindowMessageW(L"TaskbarCreated");
     WNDCLASSW wc = {}; wc.lpfnWndProc = wndProc; wc.hInstance = inst; wc.lpszClassName = L"AURA";
     RegisterClassW(&wc);
     hwndMain = CreateWindowW(L"AURA", L"AURA", 0, 0, 0, 0, 0, nullptr, nullptr, inst, nullptr);
+    ChangeWindowMessageFilterEx(hwndMain, WM_TASKBARCREATED, MSGFLT_ALLOW, nullptr);   // elevated: still hear Explorer restart
     if (!ownHkl) ownHkl = fgLayout();  // baseline: the first user switch is detected too
 
     layouts = loadLayouts();

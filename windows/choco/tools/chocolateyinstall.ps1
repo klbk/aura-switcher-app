@@ -14,3 +14,6 @@ Get-ChocolateyWebFile -PackageName $env:ChocolateyPackageName -FileFullPath $exe
 # GUI program: the shim must not wait for it
 Set-Content -Path "$exe.gui" -Value ''
 Install-ChocolateyShortcut -ShortcutFilePath (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'AURA Switcher.lnk') -TargetPath $exe
+# «Run as administrator» keeps its own copy in Program Files: update it too
+$admin = Join-Path $env:ProgramFiles 'AURA Switcher\AURA Switcher.exe'
+if (Test-Path $admin) { Copy-Item $exe $admin -Force }
