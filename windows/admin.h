@@ -104,11 +104,30 @@ static int adminSetup(const wchar_t* args) {
     wchar_t sid[200] = L""; int login = 0;
     if (swscanf(args, L"--admin-on %199ls %d", sid, &login) != 2 || !elevated() || userSid() != sid) return 1;
     wstring self = selfPath(), exe = adminExe();
+    bool fresh = GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES;
     if (_wcsicmp(self.c_str(), exe.c_str())) {
         CreateDirectoryW(adminDir().c_str(), nullptr);
         if (!CopyFileW(self.c_str(), exe.c_str(), FALSE)) return 1;   // e.g. another user's copy is running
     }
-    return registerTask(exe, login != 0) ? 0 : 1;
+    if (registerTask(exe, login != 0)) return 0;
+    if (fresh) { DeleteFileW(exe.c_str()); RemoveDirectoryW(adminDir().c_str()); }   // no task: leave no copy behind
+    return 1;
+}
+static std::string fileBytes(const wstring& path) {
+    std::string d; HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return d;
+    char buf[65536]; DWORD n; while (ReadFile(f, buf, sizeof(buf), &n, nullptr) && n) d.append(buf, n);
+    CloseHandle(f); return d;
+}
+static wstring fileHash(const std::string& d) { std::string h = sha256hex(d); return wstring(h.begin(), h.end()); }
+// «--admin-back <exe>», run with ordinary rights after turning the mode off: updates made while elevated went
+// to the Program Files copy only, so put this newer exe back where the user's one was, then start that.
+static int adminBack(wstring to) {
+    if (to.size() > 1 && to.front() == L'"') to = to.substr(1, to.size() - 2);
+    CopyFileW(selfPath().c_str(), to.c_str(), FALSE);   // a read-only place (Chocolatey's) updates itself
+    STARTUPINFOW si = {sizeof(si)}; PROCESS_INFORMATION pi;
+    if (!CreateProcessW(to.c_str(), nullptr, nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) return 1;
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess); return 0;
 }
 static void quitAndRelease() {
     if (instanceMutex) { CloseHandle(instanceMutex); instanceMutex = nullptr; }   // let the next copy start
@@ -126,7 +145,7 @@ static void adminOn() {
     if (!ShellExecuteExW(&se) || !se.hProcess) return;   // the UAC prompt was declined
     DWORD code = 1; WaitForSingleObject(se.hProcess, 30000); GetExitCodeProcess(se.hProcess, &code); CloseHandle(se.hProcess);
     if (code != 0) return adminFailed();
-    regSet(L"adminFrom", self); regSet(L"adminLogin", login ? L"1" : L"0"); regSet(L"adminVer", APP_VERSION);
+    regSet(L"adminFrom", self); regSet(L"adminFromHash", fileHash(fileBytes(self))); regSet(L"adminLogin", login ? L"1" : L"0"); regSet(L"adminVer", APP_VERSION);
     setLogin(false);   // the task starts it at login now
     if (instanceMutex) { CloseHandle(instanceMutex); instanceMutex = nullptr; }
     if (runTask()) return PostQuitMessage(0);
@@ -139,24 +158,22 @@ static void adminOff() {   // in the elevated copy, so no second prompt
     regSet(L"adminVer", L"");
     if (from.empty() || !_wcsicmp(from.c_str(), exe.c_str()) || GetFileAttributesW(from.c_str()) == INVALID_FILE_ATTRIBUTES) { from = exe; keep = true; }   // the only copy left
     if (regGet(L"adminLogin", L"") == L"1") setLoginPath(from);
+    std::string mine = fileBytes(exe), theirs = fileBytes(from);
+    // only a file untouched since turning on: one the user replaced meanwhile stays as it is
+    bool restore = _wcsicmp(from.c_str(), exe.c_str()) && theirs != mine && fileHash(theirs) == regGet(L"adminFromHash", L"");
+    wstring helper = exe;
     if (!keep) {   // a running exe can be renamed; Windows deletes the renamed file at the next restart
         wstring gone = exe + L".off" + std::to_wstring(GetTickCount());
-        if (MoveFileExW(exe.c_str(), gone.c_str(), 0)) { MoveFileExW(gone.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT); MoveFileExW(adminDir().c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT); }
+        if (MoveFileExW(exe.c_str(), gone.c_str(), 0)) { helper = gone; MoveFileExW(gone.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT); MoveFileExW(adminDir().c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT); }
     }
     quitAndRelease();
-    runUnelevated(L"\"" + from + L"\"");
+    runUnelevated(restore ? L"\"" + helper + L"\" --admin-back \"" + from + L"\"" : L"\"" + from + L"\"");
 }
 static bool atLogin() { return adminMode() ? regGet(L"adminLogin", L"") == L"1" : loginEnabled(); }
 static void toggleLogin() {
     if (!adminMode()) return setLogin(!loginEnabled());
     bool on = !atLogin();
     if (registerTask(adminExe(), on)) regSet(L"adminLogin", on ? L"1" : L"0");
-}
-static std::string fileBytes(const wstring& path) {
-    std::string d; HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (f == INVALID_HANDLE_VALUE) return d;
-    char buf[65536]; DWORD n; while (ReadFile(f, buf, sizeof(buf), &n, nullptr) && n) d.append(buf, n);
-    CloseHandle(f); return d;
 }
 // At start-up: true when the elevated copy takes over and this process should exit. A newer exe than the
 // copy (downloaded by hand) keeps running itself, so that turning the item on again installs it.

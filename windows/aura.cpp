@@ -2540,6 +2540,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int) {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     if (!wcsncmp(args, L"--admin-on ", 11)) return adminSetup(args);
+    if (!wcsncmp(args, L"--admin-back ", 13)) return adminBack(args + 13);
     if (!packaged() && handOverToAdmin()) return 0;
     // single instance: a second copy would double every correction
     instanceMutex = CreateMutexW(nullptr, TRUE, L"Local\\AURA-single-instance");
