@@ -1,1 +1,1 @@
-Get-Process -Name 'aura-switcher' -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process -Name 'aura-switcher', 'AURA Switcher' -ErrorAction SilentlyContinue | Stop-Process -Force

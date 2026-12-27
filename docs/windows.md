@@ -14,6 +14,6 @@
 - No permissions needed. Autostart via registry (`HKCU\…\Run`), settings in `HKCU\Software\AURA`.
 - Word checking uses the built-in Windows spell checker; works for languages installed in Windows (Settings → Time & language → Language).
 - Selected text is read only via Ctrl+C (clipboard is restored). A short converted selection is typed back; one longer than 100 characters or with line breaks (and any in VS Code) is pasted with Ctrl+V, so that Enter never sends a chat message (clipboard restored, nothing left in Win+V history).
-- Can't see keystrokes in apps running as administrator (a Windows restriction).
+- Can't see keystrokes in apps running as administrator (a Windows restriction) — unless AURA runs elevated too: Settings → **Run as administrator** (not in the Store version). One UAC prompt copies AURA to `Program Files\AURA Switcher` and adds a Task Scheduler task that starts it without further prompts; turning it off removes both. The Windows account needs administrator rights.
 - Windows SmartScreen warns about an unknown publisher: "More info" → "Run anyway". Only code signing removes it.
 - How it works: `windows/aura.cpp`, a single C++/Win32 file. The keyboard hook runs on its own thread and only records keystrokes; checking and replacement happen on the main thread, so typing never lags.

@@ -12,4 +12,5 @@ mkdir -p build
 ROOT="$(pwd -W 2>/dev/null || pwd)"
 mkdir -p build/icons
 build/aura-test.exe "$ROOT" --icons build/icons   # tray icon at all tray sizes: build/icons/*.bmp (CI uploads them)
+build/aura-test.exe "$ROOT" --admin
 build/aura-test.exe "$ROOT" "$@"
