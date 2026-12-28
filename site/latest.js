@@ -1,9 +1,12 @@
 // The latest release, for the update page (/update/). Edit on every release: version + what's new.
 // Notes: Ukrainian and English; other languages show the English notes.
 const LATEST = {
-  version: "0.14",
+  version: "0.15",
   notes: {
-    uk: ["0.14 — якщо ви двічі повернули подвійним Shift автовиправлення того самого слова, AURA запропонує більше його не виправляти (Mac — кнопка під значком, Windows — сповіщення, на яке треба клацнути).",
+    uk: ["0.15 — після подвійного Shift на виділенні курсор стає в кінці тексту і виділення знімається: можна одразу друкувати далі. Ще раз подвійний Shift, поки нічого не натиснуто, — повертається початковий текст (Mac і Windows).",
+         "0.15, Windows — новий пункт «Запускати від адміністратора» (Налаштування, типово вимкнено): AURA працює і в програмах, запущених від адміністратора. Windows спитає дозвіл один раз, далі AURA запускається без запитів. Потрібен обліковий запис із правами адміністратора; у версії з Microsoft Store цього пункту немає.",
+         "0.15, Windows — в адресному рядку браузера з підказкою подвійний Shift замінює слово повністю, перша літера більше не лишається.",
+         "0.14 — якщо ви двічі повернули подвійним Shift автовиправлення того самого слова, AURA запропонує більше його не виправляти (Mac — кнопка під значком, Windows — сповіщення, на яке треба клацнути).",
          "0.14, Mac — після першого запуску підказка, де значок і що робить подвійний Shift; попередження про доступ відкриває саме той дозвіл, якого бракує.",
          "0.14 — українські пункти «Автоапостроф» і «Ґ» видно лише з українською розкладкою.",
          "0.13 — подвійний Shift на виділенні, набраному в різних розкладках, переводить кожне слово окремо: «Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»; ще раз — повертається початковий текст (Mac і Windows). Українська: з увімкненим «Автоапострофом» слово, набране в англійській розкладці, одразу стає правильним: «vzcj» → «мʼясо».",
@@ -24,7 +27,10 @@ const LATEST = {
          "Виправлення: зайві Backspace після видалення слова більше не ламають наступне слово; пароль-поля не чіпаються (Mac і Windows).",
          "Оновлення Windows вручну: спершу закрийте стару AURA, потім запустіть нову.",
          "Якщо у вас 0.9 або новіша — «Перевірити оновлення» → «Оновити»."],
-    en: ["0.14 — if you take back the auto-correction of the same word twice with double Shift, AURA offers to stop correcting it (Mac: a button under the menu-bar icon; Windows: a notification you click).",
+    en: ["0.15 — after double Shift on a selection the caret goes to the end of the text and nothing stays selected, so you can type on at once. Double Shift again, before any other key, brings the original text back (Mac and Windows).",
+         "0.15, Windows — new item «Run as administrator» (Settings, off by default): AURA also works in programs run as administrator. Windows asks for permission once, after that AURA starts without a prompt. Needs an account with administrator rights; not available in the Microsoft Store version.",
+         "0.15, Windows — in a browser's address bar with a suggestion, double Shift replaces the whole word; the first letter no longer stays behind.",
+         "0.14 — if you take back the auto-correction of the same word twice with double Shift, AURA offers to stop correcting it (Mac: a button under the menu-bar icon; Windows: a notification you click).",
          "0.14, Mac — after the first launch a note shows where the icon is and what double Shift does; the access warning opens the permission that is missing.",
          "0.14 — the Ukrainian items «Auto apostrophe» and «Ґ» are shown only with a Ukrainian layout.",
          "0.13 — double Shift on a selection typed in different layouts converts every word on its own: «Dxjhf Лумшт ghb][fd» → «Вчора Kevin приїхав»; press again to get the original text back (Mac and Windows). Ukrainian: with «Auto apostrophe» on, a word typed in the English layout comes out right at once: «vzcj» → «мʼясо».",

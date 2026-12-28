@@ -63,7 +63,7 @@ def _punto(lang):
 <p>{more("mahou")}</p>
 <h2>AURA Switcher</h2>
 <p>Наша програма: безкоштовна, з відкритим кодом (GPL-3.0), для macOS 13+ і Windows 10/11. Виправляє слово після пробілу або подвійним Shift, знає 49 мов, уміє ставити український апостроф і ґ. В мережу виходить, лише коли ви самі перевіряєте оновлення.</p>
-<p><b>Коли AURA не підійде:</b> вона не виправляє одруківки, не перекладає, не має сніпетів та історії буфера. На Mac потрібна macOS 13 або новіша і два дозволи в налаштуваннях. На Windows вона не бачить натискань у програмах, запущених від імені адміністратора. Це ще бета.</p>
+<p><b>Коли AURA не підійде:</b> вона не виправляє одруківки, не перекладає, не має сніпетів та історії буфера. На Mac потрібна macOS 13 або новіша і два дозволи в налаштуваннях. На Windows у програмах, запущених від імені адміністратора, вона бачить натискання лише з увімкненим «Запускати від адміністратора» (Налаштування; немає у версії з Microsoft Store). Це ще бета.</p>
 <p>{a(f"{BASE}uk/", "Сайт AURA Switcher")} · {a(STORE, "Microsoft Store")}</p>
 <h2>Інші варіанти</h2>
 <p>Якщо в AURA бракує чогось із того, що є в інших, напишіть нам.</p>
@@ -108,7 +108,7 @@ def _punto(lang):
 <p>{more("mahou")}</p>
 <h2>AURA Switcher</h2>
 <p>Our program: free, open source (GPL-3.0), for macOS 13+ and Windows 10/11. It fixes a word after Space or on double Shift, knows 49 languages and can add the Ukrainian apostrophe and ґ. It goes online only when you check for updates yourself.</p>
-<p><b>When AURA is not for you:</b> it doesn’t fix typos, translate, or keep snippets or clipboard history. On Mac it needs macOS 13 or later and two permissions. On Windows it can’t see keys in programs run as administrator. It is still a beta.</p>
+<p><b>When AURA is not for you:</b> it doesn’t fix typos, translate, or keep snippets or clipboard history. On Mac it needs macOS 13 or later and two permissions. On Windows it sees keys in programs run as administrator only with «Run as administrator» turned on (Settings; not in the Microsoft Store version). It is still a beta.</p>
 <p>{a(f"{BASE}en/", "AURA Switcher website")} · {a(STORE, "Microsoft Store")}</p>
 <h2>More options</h2>
 <p>If AURA lacks something others have, tell us.</p>
@@ -134,7 +134,7 @@ def _store(lang):
 <li>Хочете нову версію одразу: у Store вона з’являється після перевірки Microsoft, тобто іноді пізніше.</li>
 </ul>
 <h2>Що однаково в обох</h2>
-<p>Та сама перевірка слів і те саме меню. Набраний текст не зберігається й нікуди не надсилається. Слова перевіряються вбудованою перевіркою правопису Windows, тому потрібні мови мають бути додані в «Параметри → Час і мова». У програмах, запущених від імені адміністратора, AURA натискань не бачить.</p>
+<p>Та сама перевірка слів і те саме меню. Набраний текст не зберігається й нікуди не надсилається. Слова перевіряються вбудованою перевіркою правопису Windows, тому потрібні мови мають бути додані в «Параметри → Час і мова». У програмах, запущених від імені адміністратора, AURA бачить натискання лише з увімкненим «Запускати від адміністратора» (Налаштування; немає у версії з Microsoft Store).</p>
 <p>Потрібна Windows 10 (версія 1809 або новіша) чи Windows 11.</p>
 <p>{a(STORE, "Встановити з Microsoft Store")}. Якщо AURA стане в пригоді, оцініть її там: для маленького проєкту це справді допомагає.</p>"""
     return f"""
@@ -154,7 +154,7 @@ def _store(lang):
 <li>You want a new version right away: in the Store it appears after Microsoft’s review, so sometimes later.</li>
 </ul>
 <h2>What is the same</h2>
-<p>The same word checking and the same menu. Typed text is never stored or sent anywhere. Words are checked with the Windows spell checker, so the languages you need must be added in Settings → Time &amp; language. AURA can’t see keys in programs run as administrator.</p>
+<p>The same word checking and the same menu. Typed text is never stored or sent anywhere. Words are checked with the Windows spell checker, so the languages you need must be added in Settings → Time &amp; language. AURA sees keys in programs run as administrator only with «Run as administrator» turned on (Settings; not in the Microsoft Store version).</p>
 <p>It needs Windows 10 (version 1809 or later) or Windows 11.</p>
 <p>{a(STORE, "Get it from the Microsoft Store")}. If AURA helps you, rate it there: it really helps a small project.</p>"""
 
@@ -288,7 +288,7 @@ def _systems(lang):
 <li>Дозволів не треба. Можна взяти з {a(STORE, "Microsoft Store")} або файлом із {a(EXE, "GitHub")}.</li>
 <li>Слова перевіряє перевірка правопису Windows: додайте потрібні мови в «Параметри → Час і мова».</li>
 <li>Виправляє й слово перед Enter.</li>
-<li>Не бачить натискань у програмах, запущених від імені адміністратора.</li>
+<li>У програмах, запущених від імені адміністратора, бачить натискання лише з увімкненим «Запускати від адміністратора» (Налаштування; немає у версії з Microsoft Store).</li>
 </ul>"""
     return f"""
 <p>AURA Switcher runs on macOS and Windows. Features and menu are the same, but the systems let programs reach the keyboard in different ways, so there are differences.</p>
@@ -307,7 +307,7 @@ def _systems(lang):
 <li>No permissions needed. Get it from the {a(STORE, "Microsoft Store")} or as a file from {a(EXE, "GitHub")}.</li>
 <li>Words are checked with the Windows spell checker: add the languages you need in Settings → Time &amp; language.</li>
 <li>The word before Enter is fixed too.</li>
-<li>It can’t see keys in programs run as administrator.</li>
+<li>It sees keys in programs run as administrator only with «Run as administrator» turned on (Settings; not in the Microsoft Store version).</li>
 </ul>"""
 
 DATE = "2026-12-25"
