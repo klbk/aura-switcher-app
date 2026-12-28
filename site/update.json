@@ -1,12 +1,12 @@
 {
- "version": "0.15",
- "mac": "https://github.com/klbk/aura-switcher/releases/download/v0.15-beta/AURA-Switcher-mac.zip",
+ "version": "0.15.1",
+ "mac": "https://github.com/klbk/aura-switcher/releases/download/v0.15.1-beta/AURA-Switcher-mac.zip",
  "win-x64": {
-  "url": "https://github.com/klbk/aura-switcher/releases/download/v0.15-beta/AURA-Switcher-windows-x64.exe",
-  "sha256": "db517a529197462cbee3edb65bf3742e1b2dc21a76bd13eec6331474ac782f93"
+  "url": "https://github.com/klbk/aura-switcher/releases/download/v0.15.1-beta/AURA-Switcher-windows-x64.exe",
+  "sha256": "85216f1b0e2ce8da41b1b0f8bdcce8a82562727dd135ff2c871014efd242736c"
  },
  "win-arm64": {
-  "url": "https://github.com/klbk/aura-switcher/releases/download/v0.15-beta/AURA-Switcher-windows-arm64.exe",
-  "sha256": "d6c7057d99d0956699c26a3474deee3a13ba5dadddf71dc5ca8d0dc0f07f4a82"
+  "url": "https://github.com/klbk/aura-switcher/releases/download/v0.15.1-beta/AURA-Switcher-windows-arm64.exe",
+  "sha256": "e2f26e6721ae48a041af63d042749dd6f20dc6a2a89014a2844569ba3b2c385a"
  }
 }

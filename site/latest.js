@@ -1,9 +1,11 @@
 // The latest release, for the update page (/update/). Edit on every release: version + what's new.
 // Notes: Ukrainian and English; other languages show the English notes.
 const LATEST = {
-  version: "0.15",
+  version: "0.15.1",
   notes: {
-    uk: ["0.15 — після подвійного Shift на виділенні курсор стає в кінці тексту і виділення знімається: можна одразу друкувати далі. Ще раз подвійний Shift, поки нічого не натиснуто, — повертається початковий текст (Mac і Windows).",
+    uk: ["0.15.1, Mac — AURA більше не навантажує процесор у спокої: значок у рядку меню перемальовується лише тоді, коли змінюється.",
+         "0.15.1, Windows — «Мої слова» спрацьовують і тоді, коли слово кирилицею набрано з великої літери.",
+         "0.15 — після подвійного Shift на виділенні курсор стає в кінці тексту і виділення знімається: можна одразу друкувати далі. Ще раз подвійний Shift, поки нічого не натиснуто, — повертається початковий текст (Mac і Windows).",
          "0.15, Windows — новий пункт «Запускати від адміністратора» (Налаштування, типово вимкнено): AURA працює і в програмах, запущених від адміністратора. Windows спитає дозвіл один раз, далі AURA запускається без запитів. Потрібен обліковий запис із правами адміністратора; у версії з Microsoft Store цього пункту немає.",
          "0.15, Windows — в адресному рядку браузера з підказкою подвійний Shift замінює слово повністю, перша літера більше не лишається.",
          "0.14 — якщо ви двічі повернули подвійним Shift автовиправлення того самого слова, AURA запропонує більше його не виправляти (Mac — кнопка під значком, Windows — сповіщення, на яке треба клацнути).",
@@ -27,7 +29,9 @@ const LATEST = {
          "Виправлення: зайві Backspace після видалення слова більше не ламають наступне слово; пароль-поля не чіпаються (Mac і Windows).",
          "Оновлення Windows вручну: спершу закрийте стару AURA, потім запустіть нову.",
          "Якщо у вас 0.9 або новіша — «Перевірити оновлення» → «Оновити»."],
-    en: ["0.15 — after double Shift on a selection the caret goes to the end of the text and nothing stays selected, so you can type on at once. Double Shift again, before any other key, brings the original text back (Mac and Windows).",
+    en: ["0.15.1, Mac — AURA no longer uses the processor while idle: the menu-bar icon is redrawn only when it changes.",
+         "0.15.1, Windows — «My words» now also match a Cyrillic word typed with a capital letter.",
+         "0.15 — after double Shift on a selection the caret goes to the end of the text and nothing stays selected, so you can type on at once. Double Shift again, before any other key, brings the original text back (Mac and Windows).",
          "0.15, Windows — new item «Run as administrator» (Settings, off by default): AURA also works in programs run as administrator. Windows asks for permission once, after that AURA starts without a prompt. Needs an account with administrator rights; not available in the Microsoft Store version.",
          "0.15, Windows — in a browser's address bar with a suggestion, double Shift replaces the whole word; the first letter no longer stays behind.",
          "0.14 — if you take back the auto-correction of the same word twice with double Shift, AURA offers to stop correcting it (Mac: a button under the menu-bar icon; Windows: a notification you click).",
