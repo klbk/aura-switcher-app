@@ -146,7 +146,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let l = displayCode(lang)
         let letters = item.button?.image == nil ? (off ? l.lowercased() : l) : ""   // also when there is no flag or picture
         let title = letters + (updateDue() ? "•" : "")
-        item.button?.imagePosition = item.button?.image == nil ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
+        let position: NSControl.ImagePosition = item.button?.image == nil ? .noImage : title.isEmpty ? .imageOnly : .imageLeft
+        // setting even the same position redraws the item on every display: 8 % of a CPU at four times a second
+        if item.button?.imagePosition != position { item.button?.imagePosition = position }
         if item.button?.title != title { item.button?.title = title }
         // a flag or picture has no text: VoiceOver would read only "status menu" (issue 15)
         let label = "AURA Switcher, " + l
