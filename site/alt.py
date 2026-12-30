@@ -208,7 +208,13 @@ def render(comp, lang, css):
 </html>
 """
 
-COUNTER = '<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+# visits, and clicks on the download links as events (download-mac, download-store, download-win-x64, download-win-arm64)
+COUNTER = '''<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.addEventListener("click", e => {
+  const a = e.target.closest("a[href]"), h = a ? a.href : "";
+  const t = /AURA-Switcher-mac\\.zip$/.test(h) ? "mac" : /apps\\.microsoft\\.com\\/detail\\/9PP3MK8CFCJK/.test(h) ? "store" : (h.match(/AURA-Switcher-windows-(x64|arm64)\\.exe$/) || [])[1];
+  if (t && window.goatcounter && goatcounter.count) goatcounter.count({ path: "download-" + (/64$/.test(t) ? "win-" + t : t), title: "download " + t, event: true });
+});</script>'''
 
 def build(out, src_dir):
     """Write /<lang>/<slug>/index.html for every competitor and language; return {competitor: {lang: url}} (for the sitemap)."""

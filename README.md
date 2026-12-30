@@ -22,7 +22,7 @@ Follow — [YouTube](https://www.youtube.com/@AURASwitcher) · [Instagram](https
 
 ## Features
 
-- **Auto-correction.** Typed a word in the wrong layout and pressed Space — AURA erases the word, retypes it in the right layout and switches the layout.
+- **Auto-correction.** Typed a word in the wrong layout and pressed Space — AURA erases the word, retypes it in the right layout and switches the layout. On Mac a word followed straight away by Return stays as typed: press Space or double ⇧ before Return (on Windows it is corrected too).
 - **Double ⇧** (two quick Shift taps, left or right; the key is configurable — menu → "Correction key": ⇧⇧ Shift (default), ⌃⌃ Ctrl, ⌥⌥ Option/Alt or off. Shift is the safest: double Ctrl is taken in JetBrains IDEs, and a lone Alt tap opens the menu bar of some programs):
   - text selected — converts it to the layout where its words are real ones (press again for the next layout, in a cycle);
   - the selection is typed in several layouts (you switched mid-text) — every word goes on its own: “ghbdsn, Лумшт” → “привіт, Kevin”; press again to get the original back;

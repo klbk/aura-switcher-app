@@ -11,7 +11,7 @@ from pathlib import Path
 
 BASE = "https://klbk.github.io/aura-switcher/"
 # visit counter (GoatCounter: no cookies, no personal data); added only to published pages, not while rendering
-COUNTER = '<script data-goatcounter="https://aura-switcher.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
+COUNTER = alt.COUNTER
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 SRC = Path(__file__).resolve().parent
 ASSETS = ["icon.svg", "favicon-48.png", "favicon-96.png", "favicon-192.png", "apple-touch-icon.png", "og.jpg", "latest.js", "i18n-more.js", "seo.js", "shared.js", "demo.js", "shot-uk.jpg", "shot-en.jpg", "google8a7be41a4753a620.html", "f9834e666c1005df874f5c53d176ecc3.txt"]  # last two: Search Console + IndexNow (Bing) keys, keep

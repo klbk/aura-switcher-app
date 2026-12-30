@@ -14,7 +14,7 @@ const T = {
     f3h: "Мова для програми", f3p: "Terminal — завжди EN, Telegram — УК. А в програмах-винятках AURA просто мовчить.",
     f4h: "Приватно", f4p: "Нічого не надсилає в інтернет. Усе працює на вашому пристрої.",
     f5h: "Мови: 21", f5p: "Усі розкладки вашої системи.",
-    f6h: "Легка", f6p: "Менше 1 МБ, не гальмує набір і не підвішує систему.",
+    f6h: "Легка", f6p: "Менше 5 МБ, не гальмує набір і не підвішує систему.",
     pTitle: "Mac і Windows — однакові звички",
     pMac: "<li>Apple Silicon і Intel</li><li>Код мови в рядку меню: EN, УК, РУ…</li><li>macOS 13 і новіші</li>",
     pWin: "<li>x64 і ARM64, без встановлення</li><li>Код мови в треї</li><li>Ті самі клавіші, що й на Mac</li>",
@@ -38,7 +38,7 @@ const T = {
     f3h: "Per-app language", f3p: "Terminal — always EN, Telegram — УК. In excluded apps AURA simply stays quiet.",
     f4h: "Private", f4p: "Sends nothing online. Everything runs on your device.",
     f5h: "21 languages", f5p: "Every layout on your system.",
-    f6h: "Lightweight", f6p: "Under 1 MB, never slows down your typing or freezes the system.",
+    f6h: "Lightweight", f6p: "Under 5 MB, never slows down your typing or freezes the system.",
     pTitle: "Mac and Windows — same habits",
     pMac: "<li>Apple Silicon and Intel</li><li>Language code in the menu bar: EN, УК, DE…</li><li>macOS 13 and later</li>",
     pWin: "<li>x64 and ARM64, no installer</li><li>Language code in the tray</li><li>Same keys as on Mac</li>",
@@ -62,7 +62,7 @@ const T = {
     f3h: "Język dla aplikacji", f3p: "Terminal — zawsze EN, Telegram — УК. W wykluczonych aplikacjach AURA po prostu milczy.",
     f4h: "Prywatnie", f4p: "Niczego nie wysyła do internetu. Wszystko działa na Twoim urządzeniu.",
     f5h: "21 języków", f5p: "Każdy układ w Twoim systemie.",
-    f6h: "Lekka", f6p: "Poniżej 1 MB, nie spowalnia pisania i nie zawiesza systemu.",
+    f6h: "Lekka", f6p: "Poniżej 5 MB, nie spowalnia pisania i nie zawiesza systemu.",
     pTitle: "Mac i Windows — te same nawyki",
     pMac: "<li>Apple Silicon i Intel</li><li>Kod języka na pasku menu: EN, УК, PL…</li><li>macOS 13 i nowsze</li>",
     pWin: "<li>x64 i ARM64, bez instalacji</li><li>Kod języka w zasobniku</li><li>Te same klawisze co na Macu</li>",
@@ -86,7 +86,7 @@ const T = {
     f3h: "Sprache pro App", f3p: "Terminal — immer EN, Telegram — УК. In ausgeschlossenen Apps bleibt AURA einfach still.",
     f4h: "Privat", f4p: "Sendet nichts ins Internet. Alles läuft auf deinem Gerät.",
     f5h: "21 Sprachen", f5p: "Jedes Layout deines Systems.",
-    f6h: "Leicht", f6p: "Unter 1 MB, bremst dein Tippen nicht und friert das System nie ein.",
+    f6h: "Leicht", f6p: "Unter 5 MB, bremst dein Tippen nicht und friert das System nie ein.",
     pTitle: "Mac und Windows — gleiche Gewohnheiten",
     pMac: "<li>Apple Silicon und Intel</li><li>Sprachcode in der Menüleiste: EN, УК, DE…</li><li>macOS 13 und neuer</li>",
     pWin: "<li>x64 und ARM64, ohne Installation</li><li>Sprachcode im Infobereich</li><li>Dieselben Tasten wie auf dem Mac</li>",
@@ -110,7 +110,7 @@ const T = {
     f3h: "Idioma por app", f3p: "Terminal — siempre EN, Telegram — УК. En las apps excluidas AURA no hace nada.",
     f4h: "Privada", f4p: "No envía nada a internet. Todo funciona en tu dispositivo.",
     f5h: "21 idiomas", f5p: "Todas las distribuciones de tu sistema.",
-    f6h: "Ligera", f6p: "Menos de 1 MB, nunca ralentiza la escritura ni bloquea el sistema.",
+    f6h: "Ligera", f6p: "Menos de 5 MB, nunca ralentiza la escritura ni bloquea el sistema.",
     pTitle: "Mac y Windows — los mismos hábitos",
     pMac: "<li>Apple Silicon e Intel</li><li>Código de idioma en la barra de menús: EN, УК, ES…</li><li>macOS 13 o posterior</li>",
     pWin: "<li>x64 y ARM64, sin instalación</li><li>Código de idioma en la bandeja</li><li>Las mismas teclas que en Mac</li>",
@@ -134,7 +134,7 @@ const T = {
     f3h: "Langue par app", f3p: "Terminal — toujours EN, Telegram — УК. Dans les apps exclues, AURA ne fait rien.",
     f4h: "Privée", f4p: "N’envoie rien sur Internet. Tout fonctionne sur votre appareil.",
     f5h: "21 langues", f5p: "Toutes les dispositions de votre système.",
-    f6h: "Légère", f6p: "Moins de 1 Mo, ne ralentit jamais la frappe ni le système.",
+    f6h: "Légère", f6p: "Moins de 5 Mo, ne ralentit jamais la frappe ni le système.",
     pTitle: "Mac et Windows — les mêmes habitudes",
     pMac: "<li>Apple Silicon et Intel</li><li>Code de langue dans la barre des menus : EN, УК, FR…</li><li>macOS 13 et plus récent</li>",
     pWin: "<li>x64 et ARM64, sans installation</li><li>Code de langue dans la zone de notification</li><li>Les mêmes touches que sur Mac</li>",
@@ -371,7 +371,7 @@ const FAQ = {
        "Чи працює вона в терміналі й редакторах коду?", "Так, AURA працює всюди, і в терміналі теж: там пишуть і звичайний текст будь-якою мовою. Команди й назви на кшталт <code>ls</code>, <code>git</code> чи <code>userName</code> вона не чіпає. Якщо в якійсь програмі заважає — меню → «Не працювати в цій програмі». На Windows у терміналі (і в терміналі VS Code) подвійний ⇧ без набраного слова лише перемикає розкладку й не перериває команду.",
        "Чи надсилає AURA мій текст кудись?", `Ні. Набраний текст не зберігається, не пишеться в журнали й нікуди не надсилається. В інтернет AURA виходить лише тоді, коли ви натискаєте «Перевірити оновлення…». Код відкритий на ${GH}, тож це може перевірити кожен. Докладно — ${PRIVACY}політика конфіденційності</a>.`,
        "А якщо я навмисно пишу латиницею?", "AURA виправляє слово, лише коли в поточній розкладці це не слово, а в іншій — слово. Тож <code>userName</code>, <code>git</code> чи <code>ls</code> лишаються як є. Іноді коротке латинське слово збігається зі словом іншою мовою (<code>rjl</code> → «код»): подвійний ⇧ одразу поверне його назад, а меню → «Мої слова…» назавжди вбереже від виправлення.",
-       "Як виправити текст, набраний не тією розкладкою?", "Увімкнена AURA виправляє слово сама після пробілу. Якщо текст уже набраний, виділіть його й двічі натисніть Shift.",
+       "Як виправити текст, набраний не тією розкладкою?", "Увімкнена AURA виправляє слово сама після пробілу. Якщо текст уже набраний, виділіть його й двічі натисніть Shift. На Mac слово, одразу після якого ви натиснули Enter, лишається як є: поставте перед Enter пробіл або двічі натисніть Shift. На Windows виправляється і таке слово.",
        "Чи є аналог Punto Switcher для Mac?", "Так. AURA Switcher працює на macOS 13 і новіших та на Windows 10/11, безкоштовно.",
        "Чи ставить AURA апостроф і літеру ґ?", "Так, якщо ввімкнути в меню → «Налаштування»: «Автоапостроф (м'ясо)» і «Ґ там, де треба (ґрунт)». Типово вимкнено. AURA перевіряє слово за словником: «мясо» → «мʼясо», «грунт» → «ґрунт». Якщо слово вірне в обох написаннях, воно лишається як є."],
   en: ["FAQ",
@@ -379,7 +379,7 @@ const FAQ = {
        "Does it work in terminals and code editors?", "Yes, AURA works everywhere, terminals included: people type plain text there too, in any language. Commands and names like <code>ls</code>, <code>git</code> or <code>userName</code> are left alone. If it gets in the way in some app, Menu → “Don't work in this app”. On Windows, in a terminal (the VS Code one too) double ⇧ with no word typed only switches the layout and doesn't interrupt the command.",
        "Does AURA send my text anywhere?", `No. Typed text is never stored, logged or sent anywhere. AURA goes online only when you click “Check for updates…”. The code is open on ${GH}, so anyone can check. Details: the ${PRIVACY}privacy policy</a>.`,
        "What if I type Latin on purpose?", "AURA fixes a word only when it isn't a word in the current layout but is one in another. So <code>userName</code>, <code>git</code> or <code>ls</code> stay as typed. Sometimes a short Latin word matches a word in another language (<code>rjl</code> → “код”): double ⇧ turns it straight back, and Menu → “My words…” keeps it from being fixed for good.",
-       "How do I fix text typed in the wrong keyboard layout?", "With AURA on, the word is fixed after Space. For text already typed, select it and press Shift twice.",
+       "How do I fix text typed in the wrong keyboard layout?", "With AURA on, the word is fixed after Space. For text already typed, select it and press Shift twice. On Mac a word followed straight away by Return stays as typed: press Space or double Shift before Return. On Windows that word is fixed too.",
        "Is there a Punto Switcher alternative for Mac?", "Yes. AURA Switcher runs on macOS 13 or later and Windows 10/11, free of charge.",
        "Does AURA add the Ukrainian apostrophe and ґ?", "Yes, if you turn it on in Menu → Settings: “Ukrainian: add the apostrophe (м'ясо)” and “Ukrainian: use ґ where needed (ґрунт)”. Both are off by default. AURA checks the word against the dictionary: «мясо» → «мʼясо», «грунт» → «ґрунт». A word that is correct both ways is left as typed."],
 };
@@ -561,7 +561,12 @@ if (picker) {
 }
 // visitors on Windows get the Windows download first (pre-rendered pages are Mac-first)
 if (/Windows/.test(navigator.userAgent)) {
-  const W = "https://apps.microsoft.com/detail/9PP3MK8CFCJK";
+  const W = "https://apps.microsoft.com/detail/9PP3MK8CFCJK", store = `<a href="${W}" target="_blank" rel="noopener" style="color:var(--blue)">Microsoft Store</a>`;
+  // the steps: install from the Store, no Mac permissions (step 2)
+  const s1 = { uk: `Встановіть AURA Switcher із ${store}. Без Store: завантажте exe за посиланням під кнопками й запустіть.`,
+               en: `Install AURA Switcher from the ${store}. Without the Store: download the exe from the link under the buttons and run it.` };
+  for (const k in T) T[k].s1p = s1[k] || `${store} → AURA Switcher`;
+  const s2 = document.querySelector('.steps [data-t="s2h"]'); if (s2) { s2.parentElement.parentElement.style.gridTemplateColumns = "repeat(auto-fit,minmax(280px,1fr))"; s2.parentElement.remove(); }
   document.querySelectorAll('a[href$="AURA-Switcher-mac.zip"]').forEach(a => {
     const w = a.parentElement.querySelector(`a[href="${W}"]`);
     if (w) { a.before(w); w.classList.replace("ghost", "light"); a.classList.replace("light", "ghost"); }
