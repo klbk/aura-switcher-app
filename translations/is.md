@@ -67,6 +67,9 @@ indFlag = Fáni
 indIcon = Táknmynd
 firstRunMac = AURA Switcher er í gangi. Smelltu á táknið í valmyndastikunni til að opna valmyndina
 neverFix = Ekki leiðrétta „{w}“ framar
+weekly = Athuga með uppfærslur einu sinni í viku
+rate = Gefa AURA einkunn í Microsoft Store
+secure = Kveikt er á vörðum innslætti, AURA sér ekki það sem þú skrifar
 ```
 
 ## Website

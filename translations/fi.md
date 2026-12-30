@@ -67,6 +67,9 @@ indFlag = Lippu
 indIcon = Kuvake
 firstRunMac = AURA Switcher on käynnissä. Avaa valikko napsauttamalla kuvaketta valikkorivillä
 neverFix = Älä enää korjaa sanaa ”{w}”
+weekly = Tarkista päivitykset kerran viikossa
+rate = Arvioi AURA Microsoft Storessa
+secure = Suojattu syöttö on käytössä, AURA ei näe kirjoitusta
 ```
 
 ## Website

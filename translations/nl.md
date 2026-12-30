@@ -67,6 +67,9 @@ indFlag = Vlag
 indIcon = Symbool
 firstRunMac = AURA Switcher is actief. Klik op het symbool in de menubalk om het menu te openen
 neverFix = “{w}” niet meer corrigeren
+weekly = Eén keer per week naar updates zoeken
+rate = AURA beoordelen in de Microsoft Store
+secure = Beveiligde invoer staat aan, AURA ziet het typen niet
 ```
 
 ## Website

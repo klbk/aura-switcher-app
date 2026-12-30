@@ -67,6 +67,9 @@ indFlag = Cờ
 indIcon = Biểu tượng
 firstRunMac = AURA Switcher đang chạy. Bấm vào biểu tượng trên thanh menu để mở menu
 neverFix = Không sửa “{w}” nữa
+weekly = Kiểm tra cập nhật mỗi tuần một lần
+rate = Đánh giá AURA trên Microsoft Store
+secure = Chế độ nhập được bảo vệ đang bật, AURA không thấy nội dung gõ
 ```
 
 ## Website

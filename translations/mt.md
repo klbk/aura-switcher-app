@@ -67,6 +67,9 @@ indFlag = Bandiera
 indIcon = Ikona
 firstRunMac = AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ il-menu
 neverFix = Tikkoreġix “{w}” aktar
+weekly = Iċċekkja għal aġġornamenti darba fil-ġimgħa
+rate = Agħti klassifikazzjoni lil AURA fil-Microsoft Store
+secure = L-input protett huwa mixgħul, AURA ma jarax dak li tittajpja
 ```
 
 ## Website

@@ -67,6 +67,9 @@ indFlag = Застава
 indIcon = Икона
 firstRunMac = AURA Switcher ради. Кликните на икону у траци менија да бисте отворили мени
 neverFix = Не исправљај више „{w}“
+weekly = Проверавај ажурирања једном недељно
+rate = Оцени AURA у Microsoft Store-у
+secure = Заштићени унос је укључен, AURA не види куцање
 ```
 
 ## Website

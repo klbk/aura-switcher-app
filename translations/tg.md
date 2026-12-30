@@ -67,6 +67,9 @@ indFlag = Парчам
 indIcon = Нишона
 firstRunMac = AURA Switcher кор мекунад. Барои кушодани меню нишонаи онро дар навори меню пахш кунед
 neverFix = «{w}»-ро дигар ислоҳ накунед
+weekly = Санҷиши навсозиҳо ҳафтае як бор
+rate = Баҳо додан ба AURA дар Microsoft Store
+secure = Вуруди ҳифзшуда фаъол аст, AURA навиштанро намебинад
 ```
 
 ## Website

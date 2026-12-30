@@ -67,6 +67,9 @@ indFlag = Bayraq
 indIcon = İkona
 firstRunMac = AURA Switcher işləyir. Menyunu açmaq üçün menyu zolağındakı ikonasına klikləyin
 neverFix = “{w}” bir daha düzəldilməsin
+weekly = Yeniləmələri həftədə bir dəfə yoxla
+rate = AURA-nı Microsoft Store-da qiymətləndir
+secure = Qorunan daxiletmə aktivdir, AURA yazılanı görmür
 ```
 
 ## Website

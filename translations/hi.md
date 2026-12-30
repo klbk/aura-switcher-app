@@ -67,6 +67,9 @@ indFlag = झंडा
 indIcon = आइकन
 firstRunMac = AURA Switcher चल रहा है। मेनू खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें
 neverFix = “{w}” को अब ठीक न करें
+weekly = सप्ताह में एक बार अपडेट जाँचें
+rate = Microsoft Store में AURA को रेट करें
+secure = सुरक्षित इनपुट चालू है, AURA टाइपिंग नहीं देख सकता
 ```
 
 ## Website

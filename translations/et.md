@@ -67,6 +67,9 @@ indFlag = Lipp
 indIcon = Ikoon
 firstRunMac = AURA Switcher töötab. Menüü avamiseks klõpsake menüüribal selle ikooni
 neverFix = Ära enam paranda „{w}“
+weekly = Otsi uuendusi kord nädalas
+rate = Hinda AURA-t Microsoft Store'is
+secure = Kaitstud sisestus on sees, AURA ei näe tippimist
 ```
 
 ## Website

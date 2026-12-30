@@ -67,6 +67,9 @@ indFlag = علم
 indIcon = أيقونة
 firstRunMac = ‏AURA Switcher قيد التشغيل. انقر على أيقونته في شريط القوائم لفتح القائمة
 neverFix = لا تصحّح «{w}» بعد الآن
+weekly = التحقق من التحديثات مرة في الأسبوع
+rate = قيّم AURA في Microsoft Store
+secure = الإدخال المحمي مفعّل، ولا يرى AURA الكتابة
 ```
 
 ## Website

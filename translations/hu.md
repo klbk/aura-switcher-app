@@ -67,6 +67,9 @@ indFlag = Zászló
 indIcon = Ikon
 firstRunMac = Az AURA Switcher fut. A menü megnyitásához kattintson az ikonjára a menüsorban
 neverFix = Ne javítsa többé: „{w}”
+weekly = Frissítések keresése hetente egyszer
+rate = Az AURA értékelése a Microsoft Store-ban
+secure = A védett bevitel be van kapcsolva, az AURA nem látja a gépelést
 ```
 
 ## Website

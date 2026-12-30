@@ -67,6 +67,9 @@ indFlag = Ту
 indIcon = Белгіше
 firstRunMac = AURA Switcher жұмыс істеп тұр. Мәзірді ашу үшін мәзір жолағындағы белгішесін басыңыз
 neverFix = «{w}» сөзін енді түзетпеу
+weekly = Жаңартуларды аптасына бір рет тексеру
+rate = AURA-ны Microsoft Store-да бағалау
+secure = Қорғалған енгізу қосулы, AURA теруді көрмейді
 ```
 
 ## Website

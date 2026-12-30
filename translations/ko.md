@@ -67,6 +67,9 @@ indFlag = 국기
 indIcon = 아이콘
 firstRunMac = AURA Switcher가 실행 중입니다. 메뉴 막대의 아이콘을 클릭하면 메뉴가 열립니다
 neverFix = “{w}” 더 이상 고치지 않기
+weekly = 일주일에 한 번 업데이트 확인
+rate = Microsoft Store에서 AURA 평가하기
+secure = 보호된 입력이 켜져 있어 AURA가 입력을 볼 수 없습니다
 ```
 
 ## Website

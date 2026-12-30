@@ -67,6 +67,9 @@ indFlag = დროშა
 indIcon = ხატულა
 firstRunMac = AURA Switcher გაშვებულია. მენიუს გასახსნელად დააწკაპუნეთ მის ხატულაზე მენიუს ზოლში
 neverFix = აღარ გაასწორო „{w}“
+weekly = განახლებების შემოწმება კვირაში ერთხელ
+rate = შეაფასეთ AURA Microsoft Store-ში
+secure = დაცული შეყვანა ჩართულია, AURA ვერ ხედავს აკრეფას
 ```
 
 ## Website

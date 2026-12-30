@@ -107,7 +107,7 @@ def _punto(lang):
 <p>A free, open-source (GPL) program for Windows. <b>Where it is stronger:</b> many hotkeys and settings, snippets, and auto-switching with a downloadable dictionary.</p>
 <p>{more("mahou")}</p>
 <h2>AURA Switcher</h2>
-<p>Our program: free, open source (GPL-3.0), for macOS 13+ and Windows 10/11. It fixes a word after Space or on double Shift, knows 49 languages and can add the Ukrainian apostrophe and ґ. It goes online only when you check for updates yourself.</p>
+<p>Our program: free, open source (GPL-3.0), for macOS 13+ and Windows 10/11. It fixes a word after Space or on double Shift, knows 49 languages and can add the Ukrainian apostrophe and ґ. It goes online only to check for updates: when you click, or once a week if you turn that on.</p>
 <p><b>When AURA is not for you:</b> it doesn’t fix typos, translate, or keep snippets or clipboard history. On Mac it needs macOS 13 or later and two permissions. On Windows it sees keys in programs run as administrator only with «Run as administrator» turned on (Settings; not in the Microsoft Store version). It is still a beta.</p>
 <p>{a(f"{BASE}en/", "AURA Switcher website")} · {a(STORE, "Microsoft Store")}</p>
 <h2>More options</h2>
@@ -225,7 +225,7 @@ def _safe(lang):
 <li><b>Що з паролями?</b> Програма не має чіпати поля паролів.</li>
 </ul>
 <h2>Відповіді про AURA</h2>
-<p>Код {a(REPO, "відкритий (GPL-3.0)")}. В мережу AURA виходить, лише коли ви натискаєте «Перевірити оновлення». Набраний текст не зберігається й не надсилається. На Windows вона нічого не робить у полі пароля, на Mac не читає й не змінює захищені поля. {a(BASE + "privacy/", "Політика приватності")}.</p>
+<p>Код {a(REPO, "відкритий (GPL-3.0)")}. В мережу AURA виходить, лише коли ви натискаєте «Перевірити оновлення» або ввімкнули перевірку раз на тиждень (типово вимкнено). Набраний текст не зберігається й не надсилається. На Windows вона нічого не робить у полі пароля, на Mac не читає й не змінює захищені поля. {a(BASE + "privacy/", "Політика приватності")}.</p>
 <p>Відкритий код не гарантує безпеку сам по собі, але дає змогу її перевірити.</p>"""
     return f"""
 <p>A layout switcher sees everything you type: it can’t work otherwise. So before installing any of them, ours included, spend five minutes.</p>
@@ -239,7 +239,7 @@ def _safe(lang):
 <li><b>What about passwords?</b> It should leave password fields alone.</li>
 </ul>
 <h2>The answers for AURA</h2>
-<p>The code is {a(REPO, "open (GPL-3.0)")}. AURA goes online only when you click “Check for updates”. Typed text is not stored or sent. On Windows it does nothing in a password field; on Mac it doesn’t read or edit secure fields. {a(BASE + "privacy/", "Privacy policy")}.</p>
+<p>The code is {a(REPO, "open (GPL-3.0)")}. AURA goes online only when you click “Check for updates” or have turned on the weekly check (off by default). Typed text is not stored or sent. On Windows it does nothing in a password field; on Mac it doesn’t read or edit secure fields. {a(BASE + "privacy/", "Privacy policy")}.</p>
 <p>Open code doesn’t make a program safe by itself, but it lets you check.</p>"""
 
 def _engine(lang):

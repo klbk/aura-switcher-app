@@ -67,6 +67,9 @@ indFlag = Флаг
 indIcon = Иконка
 firstRunMac = AURA Switcher эшли. Менюны ачу өчен меню юлындагы билгесенә басыгыз
 neverFix = «{w}» сүзен бүтән төзәтмәскә
+weekly = Яңартуларны атнага бер тапкыр тикшерү
+rate = AURA'ны Microsoft Store'да бәяләү
+secure = Сакланган кертү кабызылган, AURA язганны күрми
 ```
 
 ## Website

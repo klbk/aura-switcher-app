@@ -67,6 +67,9 @@ indFlag = Bratach
 indIcon = Deilbhín
 firstRunMac = Tá AURA Switcher ag rith. Cliceáil a dheilbhín sa bharra roghchláir chun an roghchlár a oscailt
 neverFix = Ná ceartaigh “{w}” níos mó
+weekly = Seiceáil le haghaidh nuashonruithe uair sa tseachtain
+rate = Tabhair rátáil do AURA sa Microsoft Store
+secure = Tá ionchur cosanta ar siúl, ní fheiceann AURA an chlóscríbhneoireacht
 ```
 
 ## Website

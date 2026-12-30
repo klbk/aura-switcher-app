@@ -67,6 +67,9 @@ indFlag = Flag
 indIcon = Symbol
 firstRunMac = AURA Switcher kører. Klik på symbolet i menulinjen for at åbne menuen
 neverFix = Ret ikke “{w}” mere
+weekly = Søg efter opdateringer en gang om ugen
+rate = Bedøm AURA i Microsoft Store
+secure = Beskyttet input er slået til, AURA kan ikke se det, du skriver
 ```
 
 ## Website

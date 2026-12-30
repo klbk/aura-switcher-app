@@ -67,6 +67,9 @@ indFlag = דגל
 indIcon = סמל
 firstRunMac = AURA Switcher פועלת. לחצו על הסמל בשורת התפריטים כדי לפתוח את התפריט
 neverFix = לא לתקן יותר את „{w}”
+weekly = בדיקת עדכונים פעם בשבוע
+rate = דירוג AURA ב-Microsoft Store
+secure = קלט מוגן פעיל, AURA לא רואה את ההקלדה
 ```
 
 ## Website

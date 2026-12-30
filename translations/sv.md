@@ -67,6 +67,9 @@ indFlag = Flagga
 indIcon = Symbol
 firstRunMac = AURA Switcher körs. Klicka på symbolen i menyraden för att öppna menyn
 neverFix = Rätta inte ”{w}” längre
+weekly = Sök efter uppdateringar en gång i veckan
+rate = Betygsätt AURA i Microsoft Store
+secure = Skyddad inmatning är på, AURA ser inte det du skriver
 ```
 
 ## Website

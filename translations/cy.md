@@ -67,6 +67,9 @@ indFlag = Baner
 indIcon = Eicon
 firstRunMac = Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen
 neverFix = Peidio â chywiro “{w}” mwyach
+weekly = Gwirio am ddiweddariadau unwaith yr wythnos
+rate = Rhoi sgôr i AURA yn y Microsoft Store
+secure = Mae mewnbwn gwarchodedig ymlaen, nid yw AURA yn gweld y teipio
 ```
 
 ## Website

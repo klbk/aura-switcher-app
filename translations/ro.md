@@ -67,6 +67,9 @@ indFlag = Steag
 indIcon = Pictogramă
 firstRunMac = AURA Switcher rulează. Faceți clic pe pictograma din bara de meniu pentru a deschide meniul
 neverFix = Nu mai corecta „{w}”
+weekly = Caută actualizări o dată pe săptămână
+rate = Evaluează AURA în Microsoft Store
+secure = Introducerea protejată este activă, AURA nu vede ce scrii
 ```
 
 ## Website

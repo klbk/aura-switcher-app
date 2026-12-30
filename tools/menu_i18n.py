@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "runAdmin", "adminFail", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "runAdmin", "adminFail", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix", "weekly", "rate", "secure"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2530,16 +2530,68 @@ mt|AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ 
 cy|Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen|Peidio â chywiro “{w}” mwyach
 """
 mac = {r.split("|")[0]: r.split("|")[1:] for r in MAC.strip().split("\n")}
+# code | the weekly update check | rate in the Store | Mac: another app turned Secure Input on (the app's name is added after a colon)
+MORE = """
+en|Check for updates once a week|Rate AURA in Microsoft Store|Protected input is on, AURA can't see typing
+uk|Перевіряти оновлення раз на тиждень|Оцінити AURA в Microsoft Store|Увімкнено захищене введення, AURA не бачить набору
+pl|Sprawdzaj aktualizacje raz w tygodniu|Oceń AURA w Microsoft Store|Włączono chronione wprowadzanie, AURA nie widzi pisania
+de|Einmal pro Woche nach Updates suchen|AURA im Microsoft Store bewerten|Geschützte Eingabe ist aktiv, AURA sieht das Tippen nicht
+es|Buscar actualizaciones una vez por semana|Valorar AURA en Microsoft Store|La entrada protegida está activa, AURA no ve lo que escribes
+fr|Rechercher les mises à jour une fois par semaine|Noter AURA dans le Microsoft Store|La saisie protégée est active, AURA ne voit pas la frappe
+it|Controlla gli aggiornamenti una volta a settimana|Valuta AURA nel Microsoft Store|L'inserimento protetto è attivo, AURA non vede la digitazione
+pt|Procurar atualizações uma vez por semana|Avaliar o AURA na Microsoft Store|A entrada protegida está ativa, o AURA não vê o que escreve
+tr|Güncellemeleri haftada bir denetle|AURA'yı Microsoft Store'da değerlendir|Korumalı giriş açık, AURA yazılanları göremiyor
+nl|Eén keer per week naar updates zoeken|AURA beoordelen in de Microsoft Store|Beveiligde invoer staat aan, AURA ziet het typen niet
+cs|Kontrolovat aktualizace jednou týdně|Ohodnotit AURA v Microsoft Store|Je zapnuto chráněné zadávání, AURA nevidí psaní
+sv|Sök efter uppdateringar en gång i veckan|Betygsätt AURA i Microsoft Store|Skyddad inmatning är på, AURA ser inte det du skriver
+fi|Tarkista päivitykset kerran viikossa|Arvioi AURA Microsoft Storessa|Suojattu syöttö on käytössä, AURA ei näe kirjoitusta
+ro|Caută actualizări o dată pe săptămână|Evaluează AURA în Microsoft Store|Introducerea protejată este activă, AURA nu vede ce scrii
+hu|Frissítések keresése hetente egyszer|Az AURA értékelése a Microsoft Store-ban|A védett bevitel be van kapcsolva, az AURA nem látja a gépelést
+el|Έλεγχος για ενημερώσεις μία φορά την εβδομάδα|Βαθμολογήστε το AURA στο Microsoft Store|Η προστατευμένη εισαγωγή είναι ενεργή, το AURA δεν βλέπει την πληκτρολόγηση
+bg|Проверка за актуализации веднъж седмично|Оценете AURA в Microsoft Store|Включено е защитено въвеждане, AURA не вижда писането
+he|בדיקת עדכונים פעם בשבוע|דירוג AURA ב-Microsoft Store|קלט מוגן פעיל, AURA לא רואה את ההקלדה
+ar|التحقق من التحديثات مرة في الأسبوع|قيّم AURA في Microsoft Store|الإدخال المحمي مفعّل، ولا يرى AURA الكتابة
+hi|सप्ताह में एक बार अपडेट जाँचें|Microsoft Store में AURA को रेट करें|सुरक्षित इनपुट चालू है, AURA टाइपिंग नहीं देख सकता
+ko|일주일에 한 번 업데이트 확인|Microsoft Store에서 AURA 평가하기|보호된 입력이 켜져 있어 AURA가 입력을 볼 수 없습니다
+be|Правяраць абнаўленні раз на тыдзень|Ацаніць AURA ў Microsoft Store|Уключаны абаронены ўвод, AURA не бачыць набору
+kk|Жаңартуларды аптасына бір рет тексеру|AURA-ны Microsoft Store-да бағалау|Қорғалған енгізу қосулы, AURA теруді көрмейді
+ky|Жаңыртууларды жумасына бир жолу текшерүү|AURA'ны Microsoft Store'до баалоо|Корголгон киргизүү күйгүзүлгөн, AURA терүүнү көрбөйт
+ka|განახლებების შემოწმება კვირაში ერთხელ|შეაფასეთ AURA Microsoft Store-ში|დაცული შეყვანა ჩართულია, AURA ვერ ხედავს აკრეფას
+hy|Ստուգել թարմացումները շաբաթը մեկ անգամ|Գնահատել AURA-ն Microsoft Store-ում|Պաշտպանված մուտքագրումը միացված է, AURA-ն չի տեսնում տպելը
+az|Yeniləmələri həftədə bir dəfə yoxla|AURA-nı Microsoft Store-da qiymətləndir|Qorunan daxiletmə aktivdir, AURA yazılanı görmür
+sr|Проверавај ажурирања једном недељно|Оцени AURA у Microsoft Store-у|Заштићени унос је укључен, AURA не види куцање
+mk|Проверувај ажурирања еднаш неделно|Оцени ја AURA во Microsoft Store|Вклучен е заштитен внес, AURA не го гледа пишувањето
+sk|Kontrolovať aktualizácie raz týždenne|Ohodnotiť AURA v Microsoft Store|Je zapnuté chránené zadávanie, AURA nevidí písanie
+hr|Provjeravaj ažuriranja jednom tjedno|Ocijeni AURA u Microsoft Storeu|Zaštićeni unos je uključen, AURA ne vidi tipkanje
+sl|Preveri posodobitve enkrat na teden|Oceni AURA v trgovini Microsoft Store|Zaščiten vnos je vklopljen, AURA ne vidi tipkanja
+lt|Tikrinti naujinimus kartą per savaitę|Įvertinti AURA „Microsoft Store“|Įjungta apsaugota įvestis, AURA nemato rašymo
+lv|Meklēt atjauninājumus reizi nedēļā|Novērtēt AURA Microsoft Store|Ieslēgta aizsargātā ievade, AURA neredz rakstīto
+et|Otsi uuendusi kord nädalas|Hinda AURA-t Microsoft Store'is|Kaitstud sisestus on sees, AURA ei näe tippimist
+da|Søg efter opdateringer en gang om ugen|Bedøm AURA i Microsoft Store|Beskyttet input er slået til, AURA kan ikke se det, du skriver
+nb|Se etter oppdateringer én gang i uken|Vurder AURA i Microsoft Store|Beskyttet inndata er på, AURA ser ikke det du skriver
+is|Athuga með uppfærslur einu sinni í viku|Gefa AURA einkunn í Microsoft Store|Kveikt er á vörðum innslætti, AURA sér ekki það sem þú skrifar
+sq|Kontrollo për përditësime një herë në javë|Vlerëso AURA në Microsoft Store|Hyrja e mbrojtur është aktive, AURA nuk e sheh shtypjen
+fa|بررسی به‌روزرسانی هفته‌ای یک بار|امتیاز به AURA در Microsoft Store|ورودی محافظت‌شده روشن است، AURA تایپ را نمی‌بیند
+vi|Kiểm tra cập nhật mỗi tuần một lần|Đánh giá AURA trên Microsoft Store|Chế độ nhập được bảo vệ đang bật, AURA không thấy nội dung gõ
+tg|Санҷиши навсозиҳо ҳафтае як бор|Баҳо додан ба AURA дар Microsoft Store|Вуруди ҳифзшуда фаъол аст, AURA навиштанро намебинад
+mn|Шинэчлэлтийг долоо хоногт нэг удаа шалгах|AURA-г Microsoft Store дээр үнэлэх|Хамгаалалттай оролт асаалттай, AURA бичихийг харахгүй байна
+tt|Яңартуларны атнага бер тапкыр тикшерү|AURA'ны Microsoft Store'да бәяләү|Сакланган кертү кабызылган, AURA язганны күрми
+uz|Yangilanishlarni haftada bir marta tekshirish|AURA’ni Microsoft Store’da baholash|Himoyalangan kiritish yoqilgan, AURA yozuvni ko‘rmaydi
+ga|Seiceáil le haghaidh nuashonruithe uair sa tseachtain|Tabhair rátáil do AURA sa Microsoft Store|Tá ionchur cosanta ar siúl, ní fheiceann AURA an chlóscríbhneoireacht
+mt|Iċċekkja għal aġġornamenti darba fil-ġimgħa|Agħti klassifikazzjoni lil AURA fil-Microsoft Store|L-input protett huwa mixgħul, AURA ma jarax dak li tittajpja
+cy|Gwirio am ddiweddariadau unwaith yr wythnos|Rhoi sgôr i AURA yn y Microsoft Store|Mae mewnbwn gwarchodedig ymlaen, nid yw AURA yn gweld y teipio
+"""
+more = {r.split("|")[0]: r.split("|")[1:] for r in MORE.strip().split("\n")}
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 16, (code, len(lines))
+    assert len(lines) == len(KEYS) - 19, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
     lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG", "runAdmin", "adminFail")]
-    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code]
+    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code] + more[code]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 

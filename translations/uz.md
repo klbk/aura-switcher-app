@@ -67,6 +67,9 @@ indFlag = Bayroq
 indIcon = Belgi
 firstRunMac = AURA Switcher ishlayapti. Menyuni ochish uchun menyu qatoridagi belgisini bosing
 neverFix = “{w}” boshqa tuzatilmasin
+weekly = Yangilanishlarni haftada bir marta tekshirish
+rate = AURA’ni Microsoft Store’da baholash
+secure = Himoyalangan kiritish yoqilgan, AURA yozuvni ko‘rmaydi
 ```
 
 ## Website

@@ -50,7 +50,7 @@ EVERYLANG = {
                 ("Відкритий код", "GPL-3.0", D), ("Ціна", "Безкоштовно", "Платна ліцензія")],
     "faq": [("Чи є безкоштовний аналог EveryLang?", "Для перемикання розкладки — так: AURA Switcher безкоштовна. Переклад, історії буфера й OCR в AURA немає."),
             ("Чи є EveryLang для Mac?", "За таблицею на нашому сайті, EveryLang працює на Windows. AURA Switcher працює на macOS 13 і новіших та на Windows 10/11."),
-            ("Чи надсилає AURA мій текст кудись?", "Ні. Набраний текст не зберігається, не пишеться в журнали й нікуди не надсилається. В інтернет AURA виходить лише тоді, коли ви натискаєте «Перевірити оновлення…»."),
+            ("Чи надсилає AURA мій текст кудись?", "Ні. Набраний текст не зберігається, не пишеться в журнали й нікуди не надсилається. В інтернет AURA виходить лише тоді, коли ви натискаєте «Перевірити оновлення…» або самі ввімкнули перевірку раз на тиждень (типово вимкнено)."),
             ("Чи виправляє AURA українську?", "Так. Окрім розкладки, AURA вміє ставити апостроф і літеру ґ, якщо ввімкнути це в меню → «Налаштування». Типово вимкнено.")]},
   "en": {**_COMMON_EN, "slug": "everylang-alternative",
     "title": "EveryLang alternative for Mac and Windows: a free layout switcher | AURA Switcher",
@@ -74,7 +74,7 @@ EVERYLANG = {
                 ("Open source", "GPL-3.0", D), ("Price", "Free", "Paid licence")],
     "faq": [("Is there a free EveryLang alternative?", "For switching the layout, yes: AURA Switcher is free. AURA has no translation, clipboard history or OCR."),
             ("Is there EveryLang for Mac?", "According to the table on our site, EveryLang runs on Windows. AURA Switcher runs on macOS 13 or later and on Windows 10/11."),
-            ("Does AURA send my text anywhere?", "No. Typed text is never stored, logged or sent anywhere. AURA goes online only when you click “Check for updates…”."),
+            ("Does AURA send my text anywhere?", "No. Typed text is never stored, logged or sent anywhere. AURA goes online only when you click “Check for updates…” or have turned on the weekly check (off by default)."),
             ("Does AURA fix Ukrainian?", "Yes. Besides the layout, AURA can add the apostrophe and ґ if you turn it on in Menu → Settings. Both are off by default.")]},
 }
 
@@ -101,7 +101,7 @@ MAHOU = {
                 ("Відкритий код", "GPL-3.0", "GPL-2.0+"), ("Ціна", "Безкоштовно", "Безкоштовно")],
     "faq": [("Чи є аналог Mahou для Mac?", "Так. AURA Switcher працює на macOS 13 і новіших та на Windows 10/11, безкоштовно. За README, Mahou написана для Windows."),
             ("Чи є в AURA сніпети, як у Mahou?", "Ні. AURA виправляє розкладку й не підставляє заготовлені фрази. Якщо вам потрібні сніпети, Mahou їх має."),
-            ("Чи надсилає AURA мій текст кудись?", "Ні. Набраний текст не зберігається, не пишеться в журнали й нікуди не надсилається. В інтернет AURA виходить лише тоді, коли ви натискаєте «Перевірити оновлення…»."),
+            ("Чи надсилає AURA мій текст кудись?", "Ні. Набраний текст не зберігається, не пишеться в журнали й нікуди не надсилається. В інтернет AURA виходить лише тоді, коли ви натискаєте «Перевірити оновлення…» або самі ввімкнули перевірку раз на тиждень (типово вимкнено)."),
             ("Чи відкритий код AURA?", "Так, GPL-3.0, на GitHub. Mahou теж відкрита, під GPL v2+.")]},
   "en": {**_COMMON_EN, "slug": "mahou-alternative",
     "title": "Mahou alternative for Mac and Windows: a layout switcher with auto-correction | AURA Switcher",
@@ -125,7 +125,7 @@ MAHOU = {
                 ("Open source", "GPL-3.0", "GPL-2.0+"), ("Price", "Free", "Free")],
     "faq": [("Is there a Mahou alternative for Mac?", "Yes. AURA Switcher runs on macOS 13 or later and Windows 10/11, free of charge. According to its README, Mahou is built for Windows."),
             ("Does AURA have snippets like Mahou?", "No. AURA fixes the layout and doesn’t insert prepared phrases. If you need snippets, Mahou has them."),
-            ("Does AURA send my text anywhere?", "No. Typed text is never stored, logged or sent anywhere. AURA goes online only when you click “Check for updates…”."),
+            ("Does AURA send my text anywhere?", "No. Typed text is never stored, logged or sent anywhere. AURA goes online only when you click “Check for updates…” or have turned on the weekly check (off by default)."),
             ("Is AURA open source?", "Yes, GPL-3.0, on GitHub. Mahou is open source too, under GPL v2+.")]},
 }
 
@@ -142,7 +142,7 @@ LANGSWITCHER = {
             ("Живе в меню Mac", "Обидві працюють у фоні й не заважають набирати.")],
     "diff": [("Безкоштовно", "AURA безкоштовна, без реклами й реєстрації. Lang Switcher, за його сторінкою в App Store, має покупки в застосунку: річні підписки й довічний доступ."),
              ("Відкритий код", "Код AURA під GPL-3.0 на GitHub: кожен може перевірити, що програма робить із клавіатурою."),
-             ("Дані", "AURA виходить в інтернет лише коли ви самі натиснули «Перевірити оновлення». Lang Switcher, за App Store, збирає дані про покупки, використання й діагностику, не прив'язані до вас."),
+             ("Дані", "AURA виходить в інтернет лише коли ви самі натиснули «Перевірити оновлення» або ввімкнули перевірку раз на тиждень (типово вимкнено). Lang Switcher, за App Store, збирає дані про покупки, використання й діагностику, не прив'язані до вас."),
              ("Mac і Windows", "AURA працює на macOS 13+ і Windows 10/11. Lang Switcher — лише на Mac, зате підтримує й старіші macOS, від 10.15."),
              ("49 мов", "AURA підтримує 49 мов і всі розкладки вашої системи.")],
     "cmpH": "AURA Switcher і Lang Switcher: порівняння", "cmpCols": ("AURA Switcher", "Lang Switcher"),
@@ -166,7 +166,7 @@ LANGSWITCHER = {
             ("Lives in the Mac menu bar", "Both run in the background while you type.")],
     "diff": [("Free", "AURA is free, with no ads and no sign-up. Lang Switcher, according to its App Store page, has in-app purchases: yearly plans and lifetime access."),
              ("Open source", "AURA’s code is GPL-3.0 on GitHub, so anyone can check what the program does with the keyboard."),
-             ("Data", "AURA goes online only when you click “Check for updates”. Lang Switcher, per the App Store, collects purchase, usage and diagnostic data not linked to you."),
+             ("Data", "AURA goes online only when you click “Check for updates” or have turned on the weekly check (off by default). Lang Switcher, per the App Store, collects purchase, usage and diagnostic data not linked to you."),
              ("Mac and Windows", "AURA runs on macOS 13+ and Windows 10/11. Lang Switcher is Mac only, though it also supports older macOS, from 10.15."),
              ("49 languages", "AURA supports 49 languages and every layout your system has.")],
     "cmpH": "AURA Switcher vs Lang Switcher", "cmpCols": ("AURA Switcher", "Lang Switcher"),

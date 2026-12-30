@@ -67,6 +67,9 @@ indFlag = پرچم
 indIcon = نماد
 firstRunMac = ‏AURA Switcher در حال اجراست. برای باز کردن منو روی نماد آن در نوار منو کلیک کنید
 neverFix = دیگر «{w}» اصلاح نشود
+weekly = بررسی به‌روزرسانی هفته‌ای یک بار
+rate = امتیاز به AURA در Microsoft Store
+secure = ورودی محافظت‌شده روشن است، AURA تایپ را نمی‌بیند
 ```
 
 ## Website

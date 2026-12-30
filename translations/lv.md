@@ -67,6 +67,9 @@ indFlag = Karogs
 indIcon = Ikona
 firstRunMac = AURA Switcher darbojas. Lai atvērtu izvēlni, noklikšķiniet uz ikonas izvēļņu joslā
 neverFix = Vairs nelabot „{w}”
+weekly = Meklēt atjauninājumus reizi nedēļā
+rate = Novērtēt AURA Microsoft Store
+secure = Ieslēgta aizsargātā ievade, AURA neredz rakstīto
 ```
 
 ## Website

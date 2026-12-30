@@ -67,6 +67,9 @@ indFlag = Vėliava
 indIcon = Piktograma
 firstRunMac = AURA Switcher veikia. Norėdami atidaryti meniu, spustelėkite piktogramą meniu juostoje
 neverFix = Daugiau netaisyti „{w}“
+weekly = Tikrinti naujinimus kartą per savaitę
+rate = Įvertinti AURA „Microsoft Store“
+secure = Įjungta apsaugota įvestis, AURA nemato rašymo
 ```
 
 ## Website

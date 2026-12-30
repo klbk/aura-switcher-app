@@ -67,6 +67,9 @@ indFlag = Flamur
 indIcon = Ikonë
 firstRunMac = AURA Switcher po punon. Klikoni ikonën në shiritin e menyve për të hapur menynë
 neverFix = Mos e korrigjo më “{w}”
+weekly = Kontrollo për përditësime një herë në javë
+rate = Vlerëso AURA në Microsoft Store
+secure = Hyrja e mbrojtur është aktive, AURA nuk e sheh shtypjen
 ```
 
 ## Website
