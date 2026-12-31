@@ -1,9 +1,12 @@
 // The latest release, for the update page (/update/). Edit on every release: version + what's new.
 // Notes: Ukrainian and English; other languages show the English notes.
 const LATEST = {
-  version: "0.15.1",
+  version: "0.16",
   notes: {
-    uk: ["0.15.1, Mac — AURA більше не навантажує процесор у спокої: значок у рядку меню перемальовується лише тоді, коли змінюється.",
+    uk: ["0.16 — новий пункт «Перевіряти оновлення раз на тиждень» (Налаштування, типово вимкнено): коли виходить нова версія, біля значка зʼявляється крапка, а в меню — рядок про неї. Без вікон, сама нічого не встановлює. Версія з Microsoft Store оновлюється через Store.",
+         "0.16, Mac — якщо поле пароля або інша програма ввімкнула захищене введення і AURA не бачить набору, значок стає як на паузі, а меню пояснює чому.",
+         "0.16, Windows — червона крапка про оновлення видна і тоді, коли індикатор — прапор, значок або ваша картинка, а не лише літери.",
+         "0.15.1, Mac — AURA більше не навантажує процесор у спокої: значок у рядку меню перемальовується лише тоді, коли змінюється.",
          "0.15.1, Windows — «Мої слова» спрацьовують і тоді, коли слово кирилицею набрано з великої літери.",
          "0.15 — після подвійного Shift на виділенні курсор стає в кінці тексту і виділення знімається: можна одразу друкувати далі. Ще раз подвійний Shift, поки нічого не натиснуто, — повертається початковий текст (Mac і Windows).",
          "0.15, Windows — новий пункт «Запускати від адміністратора» (Налаштування, типово вимкнено): AURA працює і в програмах, запущених від адміністратора. Windows спитає дозвіл один раз, далі AURA запускається без запитів. Потрібен обліковий запис із правами адміністратора; у версії з Microsoft Store цього пункту немає.",
@@ -29,7 +32,10 @@ const LATEST = {
          "Виправлення: зайві Backspace після видалення слова більше не ламають наступне слово; пароль-поля не чіпаються (Mac і Windows).",
          "Оновлення Windows вручну: спершу закрийте стару AURA, потім запустіть нову.",
          "Якщо у вас 0.9 або новіша — «Перевірити оновлення» → «Оновити»."],
-    en: ["0.15.1, Mac — AURA no longer uses the processor while idle: the menu-bar icon is redrawn only when it changes.",
+    en: ["0.16 — new item «Check for updates once a week» (Settings, off by default): when a new version is out, a dot appears at the icon and a line about it in the menu. No windows, and nothing is installed by itself. The Microsoft Store version updates through the Store.",
+         "0.16, Mac — if a password field or another app has turned on protected input and AURA can't see the typing, the icon looks as when paused and the menu says why.",
+         "0.16, Windows — the red update dot is also shown when the indicator is a flag, the icon or your own picture, not only letters.",
+         "0.15.1, Mac — AURA no longer uses the processor while idle: the menu-bar icon is redrawn only when it changes.",
          "0.15.1, Windows — «My words» now also match a Cyrillic word typed with a capital letter.",
          "0.15 — after double Shift on a selection the caret goes to the end of the text and nothing stays selected, so you can type on at once. Double Shift again, before any other key, brings the original text back (Mac and Windows).",
          "0.15, Windows — new item «Run as administrator» (Settings, off by default): AURA also works in programs run as administrator. Windows asks for permission once, after that AURA starts without a prompt. Needs an account with administrator rights; not available in the Microsoft Store version.",

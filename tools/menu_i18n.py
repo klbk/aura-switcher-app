@@ -2530,7 +2530,7 @@ mt|AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ 
 cy|Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen|Peidio â chywiro “{w}” mwyach
 """
 mac = {r.split("|")[0]: r.split("|")[1:] for r in MAC.strip().split("\n")}
-# code | the weekly update check | rate in the Store | Mac: another app turned Secure Input on (the app's name is added after a colon)
+# code | the weekly update check | rate in the Store | Mac: another app turned Secure Input on
 MORE = """
 en|Check for updates once a week|Rate AURA in Microsoft Store|Protected input is on, AURA can't see typing
 uk|Перевіряти оновлення раз на тиждень|Оцінити AURA в Microsoft Store|Увімкнено захищене введення, AURA не бачить набору

@@ -62,7 +62,7 @@
 #include <vector>
 
 #ifndef APP_VERSION   // build.sh passes the version
-#define APP_VERSION L"0.11.4"
+#define APP_VERSION L"0.16"
 #endif
 
 using std::wstring;
