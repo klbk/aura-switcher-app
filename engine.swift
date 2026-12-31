@@ -1259,7 +1259,7 @@ final class Engine {
         guard lines else { convertSelection(put); return true }
         // several lines: a rich-text editor may show «\n\n» as one step of the caret, then ⇧← went too far to the left.
         // What is selected is read first, the characters too many are given back with ⇧→
-        clipboardSelection { sel in
+        clipboardSelection(keys: put.count) { sel in
             guard let sel, let extra = Engine.extraSelected(sel, put: put) else {
                 self.postKey(124)   // not our text: the caret back to its end, nothing changed
                 self.selInPlace = nil; self.cycleLayout(); return
@@ -1344,13 +1344,14 @@ final class Engine {
 
     /// Copies the selection with ⌘C and puts the user's clipboard back exactly as it was
     /// (every item and type: images, files, rich text — not only plain text).
-    func clipboardSelection(_ done: @escaping (String?) -> Void) {
+    /// `keys`: how many key presses the app still has to handle before the ⌘C (convertAgain selects a long text by ⇧←)
+    func clipboardSelection(keys: Int = 0, _ done: @escaping (String?) -> Void) {
         let pb = NSPasteboard.general
         let saved = clipboardItems()
         let count = pb.changeCount
         func restore() { pb.clearContents(); if !saved.isEmpty { pb.writeObjects(saved) } }
         postKey(8, flags: .maskCommand) // ⌘C
-        // slow apps may copy late: wait up to 0.4 s, and if the copy lands even later, still restore
+        // slow apps may copy late: wait up to 0.4 s (and 5 ms for every key before), and if the copy lands even later, still restore
         func poll(_ left: Int) {
             if pb.changeCount != count {
                 let s = pb.string(forType: .string); restore(); done(s); return
@@ -1359,7 +1360,7 @@ final class Engine {
             done(nil)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if pb.changeCount == count + 1 { restore() } }
         }
-        poll(20)
+        poll(20 + keys / 4)
     }
 
     /// while the text to paste is on the clipboard: the user's clipboard, still to be put back
