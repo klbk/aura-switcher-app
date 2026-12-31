@@ -2,7 +2,6 @@ import Cocoa
 import Carbon
 import ServiceManagement
 import ApplicationServices
-import IOKit
 
 // single instance: a second copy would double every correction. Two copies started at the same moment
 // (login item + manual launch) see each other — the earliest launched (then the lowest pid) stays.
@@ -140,15 +139,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var secureTicks = 0
     var secureInput: Bool { secureTicks >= 3 }
     func checkSecureInput() { secureTicks = IsSecureEventInputEnabled() ? min(secureTicks + 1, 3) : 0 }
-    /// the app that turned it on, as the window server reports it
-    func secureInputApp() -> String? {
-        let root = IORegistryGetRootEntry(kIOMainPortDefault)
-        defer { IOObjectRelease(root) }
-        guard let users = IORegistryEntryCreateCFProperty(root, "IOConsoleUsers" as CFString, nil, 0)?.takeRetainedValue() as? [[String: Any]],
-              let pid = users.first(where: { $0["kCGSSessionOnConsoleKey"] as? Bool == true })?["kCGSSessionSecureInputPID"] as? Int
-        else { return nil }
-        return NSRunningApplication(processIdentifier: pid_t(pid))?.localizedName
-    }
+    // No app name in the menu: macOS records the app that was in front at that moment, not the one that turned it on.
 
     func updateTitle() {
         guard engine.tap != nil else { return }
@@ -238,7 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ m: NSMenu) {
         m.removeAllItems()
         if IsSecureEventInputEnabled() {
-            add(m, L("secure") + (secureInputApp().map { ": " + $0 } ?? ""))
+            add(m, L("secure"))
             m.addItem(.separator())
         }
         toggle(m, L("enabled"), s.enabled) { self.s.enabled.toggle(); self.updateTitle() }

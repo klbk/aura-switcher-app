@@ -80,7 +80,7 @@ Archive for other Macs: `./build.sh --release` → `dist/AURA-Switcher-<version>
 ## Troubleshooting
 
 - **Doesn't correct, icon shows `⚠︎`** — no access, see step 2 (both permissions). If access is on but nothing works: toggle AURA off and on in the Accessibility and Input Monitoring lists.
-- **Mac: doesn't correct, the menu says "Protected input is on"** — a password field or an app (named there) has turned on macOS Secure Input, and macOS hides typing from every other app. Leave the password field; if the line stays, quit that app or turn off "Secure Keyboard Entry" in the terminal's menu.
+- **Mac: doesn't correct, the menu says "Protected input is on"** — a password field or an app has turned on macOS Secure Input, and macOS hides typing from every other app. Leave the password field; if the line stays, turn off "Secure Keyboard Entry" in the terminal's menu or quit apps one by one (password managers, terminals): macOS doesn't say reliably which one it was.
 - **Wrong correction** — add the app to exclusions or turn auto-correction off; double ⇧ brings the word back.
 - **Something hangs** — icon → "Quit", or `pkill "AURA Switcher"` in Terminal.
 - **Uninstall** — "Quit", uncheck "Launch at login", delete `/Applications/AURA Switcher.app`.
