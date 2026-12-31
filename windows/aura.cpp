@@ -1883,9 +1883,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     SelectObject(dc, old); DeleteObject(hb); DeleteDC(dc);
 }
 
-static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
-    const int sz = trayIconSize();
-    std::vector<DWORD> px; renderTrayIcon(text, on, dot, sz, px);
+static HICON iconFromPixels(const std::vector<DWORD>& px, int sz) {
     BITMAPINFO si = {}; si.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
     HDC dc = CreateCompatibleDC(nullptr);
     void* dst; HBITMAP color = CreateDIBSection(dc, &si, DIB_RGB_COLORS, &dst, nullptr, 0);
@@ -1896,6 +1894,43 @@ static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
     HICON icon = CreateIconIndirect(&ii);
     DeleteObject(mask); DeleteObject(color);
     return icon;
+}
+static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
+    const int sz = trayIconSize();
+    std::vector<DWORD> px; renderTrayIcon(text, on, dot, sz, px);
+    return iconFromPixels(px, sz);
+}
+// The same update reminder on a flag, the AURA mark or the user's own icon: the red dot with a clear ring around it.
+// Takes over the icon it is given; an icon Windows can't read stays as it is.
+static HICON withDot(HICON icon, int sz) {
+    ICONINFO ii = {};
+    if (!GetIconInfo(icon, &ii)) return icon;
+    BITMAPINFO bi = {}; bi.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
+    std::vector<DWORD> px(size_t(sz) * sz), mask(px.size());
+    HDC dc = CreateCompatibleDC(nullptr);
+    bool ok = ii.hbmColor && GetDIBits(dc, ii.hbmColor, 0, sz, px.data(), &bi, DIB_RGB_COLORS) == sz
+        && GetDIBits(dc, ii.hbmMask, 0, sz, mask.data(), &bi, DIB_RGB_COLORS) == sz;
+    DeleteDC(dc); DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask);
+    if (!ok) return icon;
+    if (std::all_of(px.begin(), px.end(), [](DWORD p) { return !(p >> 24); }))   // an old icon without alpha: the mask says what is clear
+        for (size_t i = 0; i < px.size(); i++) px[i] = mask[i] & 0xffffff ? 0 : px[i] | 0xff000000;
+    const int k = 4;
+    for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+        int ring = 0, red = 0;   // of the k×k points of this pixel
+        for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) {
+            double dx = (x + (i + 0.5) / k) / sz - 0.78, dy = (y + (j + 0.5) / k) / sz - 0.22, d = dx * dx + dy * dy;
+            ring += d <= 0.19 * 0.19; red += d <= 0.13 * 0.13;
+        }
+        if (!ring) continue;
+        DWORD& p = px[size_t(y) * sz + x];
+        const int n = k * k, was = int(p >> 24) * (n - ring) / n, dot = 255 * red / n, a = was + dot;
+        auto mix = [&](int shift, int c) { return a ? DWORD((int((p >> shift) & 255) * was + c * dot) / a) << shift : 0; };
+        p = DWORD(a) << 24 | mix(16, 0xff) | mix(8, 0x3b) | mix(0, 0x30);
+    }
+    HICON out = iconFromPixels(px, sz);
+    if (!out) return icon;
+    DestroyIcon(icon);
+    return out;
 }
 
 // The user's own icon instead of the letters: <dir>\\<language>.ico, e.g. uk.ico or en.ico (ua.ico too).
@@ -1933,6 +1968,7 @@ static void updateTray(bool force = false) {
         if (!own && S.indicator == L"flag") own = flagIcon(locale, trayIconSize());
         if (!own && S.indicator == L"icon") own = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, trayIconSize(), trayIconSize(), 0);
     }
+    if (own && due) own = withDot(own, trayIconSize());
     nid.hIcon = own ? own : makeTextIcon(code, active, due);
     if (S.tip) swprintf_s(nid.szTip, L"%ls", code.c_str()); else nid.szTip[0] = 0;   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
