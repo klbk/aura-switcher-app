@@ -244,6 +244,14 @@ for (len, letters, want) in [(Int?.some(27), 6, true), (Int?.some(0), 6, false),
 for (len, n, want) in [(Int?.some(12), 6, true), (Int?.some(0), 6, false), (nil, 6, false), (Int?.some(12), 0, false)] {
     if Engine.reselectDropsCompletion(selectedLength: len, outCount: n) != want { mustFail += 1; print("MUST FAIL: reselectDropsCompletion(\(len.map(String.init) ?? "nil"), \(n))") }
 }
+// a selection of several lines goes in with ⌘V; double ⇧ again must select exactly that text: caret steps too far to the left
+for (text, want) in [("привіт", false), ("привіт, як справи?", false), ("раз\nдва", true), ("раз\r\nдва", true)] {
+    if Engine.needsPaste(text) != want { mustFail += 1; print("MUST FAIL: needsPaste(\(text.debugDescription))") }
+}
+for (sel, put, want) in [("раз\n\nдва", "раз\n\nдва", 0), ("раз\nдва", "раз\n\nдва", 0), ("а раз\n\nдва", "раз\n\nдва", 2), ("а\n\nраз\n\nдва", "раз\n\nдва", 2),
+                         ("\n\nраз\n\nдва", "раз\n\nдва", 1), ("раз\n\nдв", "раз\n\nдва", nil), ("", "раз\nдва", nil)] as [(String, String, Int?)] {
+    if Engine.extraSelected(sel, put: put) != want { mustFail += 1; print("MUST FAIL: extraSelected(\(sel.debugDescription))") }
+}
 
 // same keys give a frequent Russian word and a rare Ukrainian one («было» / «біло»): the frequent one wins
 engine.layouts = [layout(US), layout("com.apple.keylayout.Ukrainian-PC"), layout("com.apple.keylayout.RussianWin")]; engine.reliable = [:]

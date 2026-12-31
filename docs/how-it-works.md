@@ -9,5 +9,5 @@
 - Where there is no working dictionary, AURA uses its own language models (`lang/`, built by `tools/langmodel.py`): frequent words and letter trigrams. Data: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and Belarusian Wikipedia, both CC BY-SA 4.0.
 - Website language flags (`site/flags/`): [Twemoji](https://github.com/jdecked/twemoji) graphics, © Twitter, Inc. and other contributors, CC-BY 4.0.
 - Replacement uses synthetic keystrokes: Backspace × word length, then the corrected text.
-- Selected text comes from the Accessibility API, or via ⌘C with clipboard restore if the app doesn't expose it.
+- Selected text comes from the Accessibility API, or via ⌘C with clipboard restore if the app doesn't expose it. The converted text is typed; several lines go in with ⌘V, then the clipboard is put back.
 - Settings are stored in `UserDefaults` (`com.chernov.aura`).
