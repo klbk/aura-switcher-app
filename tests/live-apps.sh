@@ -47,7 +47,8 @@ text() { # current text of the test document / page (never reads anything else)
   case $1 in
     TextEdit) sleep 0.5   # no key here: after any key double ⇧ no longer takes the converted selection back
               osascript -e "tell application \"TextEdit\" to get text of document of window id $WID" ;;
-    Chrome) osascript -e "tell application \"System Events\" to get name of front window of (first process whose unix id is $APPPID)" | sed 's/ - Google Chrome.*//;s/ — .*//' ;;
+    # a plain window: after a layout change macOS shows a small nameless one over it for a moment, and the test read "" there
+    Chrome) osascript -e "tell application \"System Events\" to get name of (first window of (first process whose unix id is $APPPID) whose subrole is \"AXStandardWindow\")" | sed 's/ - Google Chrome.*//;s/ — .*//' ;;
     *) echo "(not readable)" ;;
   esac; }
 MIXED=$'Ghbdsn, Лумшт!\nPfdnhf ьууештп' MIXEDOK=$'Привіт, Kevin!\nЗавтра meeting'
