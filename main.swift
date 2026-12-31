@@ -70,6 +70,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if engine.tap != nil, !AXIsProcessTrusted() { engine.dropTap(); return }
             self.updateTitle()
         }
+        if !Updater.newer(s.updateFound, than: Updater.current) { s.updateFound = "" }   // updated since
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in self.checkSecureInput() }
+        Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { _ in Updater.checkWeekly() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { engine.warmUpDictionaries() }
     }
 
@@ -131,9 +134,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         suggestion?.close()
     }
 
+    /// Secure Input (password fields, «Secure Keyboard Entry» in a terminal, sometimes left on by an app): macOS shows the
+    /// typing to nobody else, so AURA is silent. After a few seconds of it the icon looks as when paused, and the menu says why.
+    var secureTicks = 0
+    var secureInput: Bool { secureTicks >= 3 }
+    func checkSecureInput() { secureTicks = IsSecureEventInputEnabled() ? min(secureTicks + 1, 3) : 0 }
+    // No app name in the menu: macOS records the app that was in front at that moment, not the one that turned it on.
+
     func updateTitle() {
         guard engine.tap != nil else { return }
-        let lang = currentLang(), off = !engine.active, style = s.indicator
+        let lang = currentLang(), off = !engine.active || secureInput, style = s.indicator
         // the user's own picture for this language wins over every style (not while AURA is off)
         let own = off ? nil : lang.flatMap { ownIconFile(lang: $0) }
         var flag: String? = nil
@@ -218,6 +228,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ m: NSMenu) {
         m.removeAllItems()
+        if IsSecureEventInputEnabled() {
+            add(m, L("secure"))
+            m.addItem(.separator())
+        }
         toggle(m, L("enabled"), s.enabled) { self.s.enabled.toggle(); self.updateTitle() }
         toggle(m, L("auto"), s.auto, enabled: s.enabled) { self.s.auto.toggle() }
         let hk = s.hotkey
@@ -267,6 +281,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         toggle(setMenu, L("login"), login) {
             if login { try? SMAppService.mainApp.unregister() } else { try? SMAppService.mainApp.register() }
         }
+        toggle(setMenu, L("weekly"), s.weeklyCheck) { self.s.weeklyCheck.toggle(); Updater.checkWeekly() }
         let indMenu = NSMenu()
         for (k, t) in [("letters", "indLetters"), ("flag", "indFlag"), ("icon", "indIcon")] {
             add(indMenu, L(t), s.indicator == k) { self.s.indicator = k; self.updateTitle() }
@@ -312,8 +327,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let si = NSMenuItem(title: L("settings"), action: nil, keyEquivalent: ""); si.submenu = setMenu; m.addItem(si)
         m.addItem(.separator())
         let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        add(m, updateDue() ? L("updateDue") : L("update") + " (\(ver) beta)") {
+        let found = s.updateFound
+        add(m, !found.isEmpty ? "⬆︎ " + L("updNew").replacingOccurrences(of: "{v}", with: found) : updateDue() ? L("updateDue") : L("update") + " (\(ver) beta)") {
             self.s.updateCheckedAt = Date().timeIntervalSince1970
+            self.s.updateFound = ""
             self.updateTitle()
             Updater.check()
         }

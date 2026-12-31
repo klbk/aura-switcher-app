@@ -22,7 +22,7 @@ Follow — [YouTube](https://www.youtube.com/@AURASwitcher) · [Instagram](https
 
 ## Features
 
-- **Auto-correction.** Typed a word in the wrong layout and pressed Space — AURA erases the word, retypes it in the right layout and switches the layout.
+- **Auto-correction.** Typed a word in the wrong layout and pressed Space — AURA erases the word, retypes it in the right layout and switches the layout. On Mac a word followed straight away by Return stays as typed: press Space or double ⇧ before Return (on Windows it is corrected too).
 - **Double ⇧** (two quick Shift taps, left or right; the key is configurable — menu → "Correction key": ⇧⇧ Shift (default), ⌃⌃ Ctrl, ⌥⌥ Option/Alt or off. Shift is the safest: double Ctrl is taken in JetBrains IDEs, and a lone Alt tap opens the menu bar of some programs):
   - text selected — converts it to the layout where its words are real ones (press again for the next layout, in a cycle);
   - the selection is typed in several layouts (you switched mid-text) — every word goes on its own: “ghbdsn, Лумшт” → “привіт, Kevin”; press again to get the original back;
@@ -32,7 +32,7 @@ Follow — [YouTube](https://www.youtube.com/@AURASwitcher) · [Instagram](https
 - **Per-app language.** The layout is set automatically when you switch to an app (e.g. Terminal → EN). Auto-correction is off in apps with a bound language.
 - **Single instance.** A second running copy of AURA quits immediately, so text is never corrected twice.
 - **Games.** AURA pauses itself in games (double ⇧ is often sprint there): on Mac — apps in the Games category, on Windows — full-screen games, on Linux — full-screen Steam, Wine and "Game"-category apps. A game AURA didn't recognise can be excluded after leaving it: menu → "Don't work in (recent apps)". The pause covers the game's chat too: a word typed there in the wrong layout stays as typed.
-- **Update in one click, only when you ask.** AURA goes online only when you click Menu → "Check for updates…": it reads the version file on klbk.github.io and, if you agree, downloads the new version from GitHub Releases, checks it (Mac: AURA's signature and version; Windows: the signed version file and the exe's SHA-256), puts it in place of the old one and restarts. Nothing you typed and no personal data is sent. If anything goes wrong, it offers the site's update page instead (its address holds only the version number and menu language). 30 days after the build (or after the last check) a dot appears next to the language code and the menu says "⬆︎ An update may be available — check".
+- **Update in one click, only when you ask.** AURA goes online when you click Menu → "Check for updates…": it reads the version file on klbk.github.io and, if you agree, downloads the new version from GitHub Releases, checks it (Mac: AURA's signature and version; Windows: the signed version file and the exe's SHA-256), puts it in place of the old one and restarts. Nothing you typed and no personal data is sent. Settings → "Check for updates once a week" (off by default; not in the Microsoft Store version, the Store updates that one) reads only the version file and shows a newer version in the menu; nothing is downloaded until you click. If anything goes wrong, it offers the site's update page instead (its address holds only the version number and menu language). 30 days after the build (or after the last check) a dot appears next to the language code and the menu says "⬆︎ An update may be available — check".
 
 ## Languages
 
@@ -58,7 +58,7 @@ The icon shows the current language: `EN`, `УК`, `РУ`… — each language i
 - **Sound** — a short beep: one tone on auto-correction, two on double ⇧. Same on Mac, Windows and Linux.
 - **Don't work in this app** — add the current app to exclusions.
 - **Language for this app** — bind a layout.
-- **Settings ▸** — the rarely used items: Exclusions (with recent apps), Language bindings, Launch at login, My words, Menu language.
+- **Settings ▸** — the rarely used items: Exclusions (with recent apps), Language bindings, Launch at login, Check for updates once a week, My words, Menu language.
 - **Exclusions / Language bindings** — lists; click an item to remove it.
 - **My words…** — words AURA treats as correct (slang like «хз», «ща», «скілі»): it never changes them, and fixes them when typed in the wrong layout (`crsks` → «скілі»). Comma-separated.
 - **Launch at login**.
@@ -80,6 +80,7 @@ Archive for other Macs: `./build.sh --release` → `dist/AURA-Switcher-<version>
 ## Troubleshooting
 
 - **Doesn't correct, icon shows `⚠︎`** — no access, see step 2 (both permissions). If access is on but nothing works: toggle AURA off and on in the Accessibility and Input Monitoring lists.
+- **Mac: doesn't correct, the menu says "Protected input is on"** — a password field or an app has turned on macOS Secure Input, and macOS hides typing from every other app. Leave the password field; if the line stays, turn off "Secure Keyboard Entry" in the terminal's menu or quit apps one by one (password managers, terminals): macOS doesn't say reliably which one it was.
 - **Wrong correction** — add the app to exclusions or turn auto-correction off; double ⇧ brings the word back.
 - **Something hangs** — icon → "Quit", or `pkill "AURA Switcher"` in Terminal.
 - **Uninstall** — "Quit", uncheck "Launch at login", delete `/Applications/AURA Switcher.app`.

@@ -40,7 +40,7 @@
 #include <vector>
 
 #ifndef APP_VERSION   // test builds: -DAPP_VERSION=L\"0.8.9\"
-#define APP_VERSION L"0.15.1"
+#define APP_VERSION L"0.16"
 #endif
 #ifndef BUILD_TIME
 #define BUILD_TIME 0  // build.sh passes the build date (seconds since 1970)
@@ -55,7 +55,7 @@ static const ULONG_PTR kReplay = 0x4B535755;  // marks the user's own keys that 
 static void (*testSink)(const INPUT*, UINT) = nullptr;
 static void injectInput(const INPUT* in, UINT n) { if (testSink) testSink(in, n); else SendInput(n, const_cast<INPUT*>(in), sizeof(INPUT)); }
 enum { WM_TRAY = WM_APP + 1, WM_AUTO, WM_DSHIFT, WM_UPDATE, WM_UPDATE_READY, WM_ENTER, WM_EMPTYCHK, WM_CAPS };
-enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_ADMIN, ID_IND_LETTERS, ID_IND_FLAG, ID_IND_ICON, ID_UKAPOS, ID_UKG,
+enum { ID_ENABLED = 1, ID_AUTO, ID_SOUND, ID_WORDS, ID_ADDWORD, ID_DONATE, ID_SITE, ID_RATE, ID_WEEKLY, ID_REPORT, ID_UPDATE, ID_EXCLUDE, ID_NOBIND, ID_LOGIN, ID_UI_SYS, ID_QUIT, ID_SKIPFIRST, ID_TIP, ID_ADMIN, ID_IND_LETTERS, ID_IND_FLAG, ID_IND_ICON, ID_UKAPOS, ID_UKG,
        ID_BIND0 = 100, ID_HK0 = 600, ID_EXDEL0 = 200, ID_BDDEL0 = 300, ID_RECENT0 = 400, ID_UI0 = 500 };
 
 // MARK: - Settings (HKCU\Software\AURA)
@@ -95,6 +95,7 @@ struct Settings {
     bool skipFirst = regGet(L"skipFirst", L"0") == L"1";  // the first word after a manual layout change stays as typed
     bool ukApostrophe = regGet(L"ukApostrophe", L"0") == L"1";  // Ukrainian: the apostrophe (м'ясо) and ґ (ґрунт) from the dictionary
     bool ukG = regGet(L"ukG", L"0") == L"1";
+    bool weekly = regGet(L"weekly", L"0") == L"1";       // once a week look for a newer version (weeklyCheck), not in the Store version
     bool tip = regGet(L"tip", L"1") == L"1";             // tray tooltip with the layout code
     // tray icon: "letters", "flag" or "icon" (the AURA mark); up to 0.11.9 it was a «flags» on/off switch
     wstring indicator = regGet(L"indicator", regGet(L"flags", L"0") == L"1" ? L"flag" : L"letters");
@@ -106,7 +107,7 @@ struct Settings {
     Settings() { hkVk = hkFromName(hotkey); for (auto& p : split(regGet(L"bindings", L""))) { size_t e = p.find(L'='); if (e != wstring::npos) bindings[p.substr(0, e)] = p.substr(e + 1); } }
     void save() {
         hkVk = hkFromName(hotkey); regSet(L"hotkey", hotkey);
-        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"ukApostrophe", ukApostrophe ? L"1" : L"0"); regSet(L"ukG", ukG ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0"); regSet(L"indicator", indicator.c_str()); regSet(L"flags", indicator == L"flag" ? L"1" : L"0");
+        regSet(L"enabled", enabled ? L"1" : L"0"); regSet(L"auto", autoFix ? L"1" : L"0"); regSet(L"sound", sound ? L"1" : L"0"); regSet(L"skipFirst", skipFirst ? L"1" : L"0"); regSet(L"ukApostrophe", ukApostrophe ? L"1" : L"0"); regSet(L"ukG", ukG ? L"1" : L"0"); regSet(L"tip", tip ? L"1" : L"0"); regSet(L"weekly", weekly ? L"1" : L"0"); regSet(L"indicator", indicator.c_str()); regSet(L"flags", indicator == L"flag" ? L"1" : L"0");
         regSet(L"uiLang", uiLang); regSet(L"excluded", join(excluded)); regSet(L"words", join(words));
         vector<wstring> b; for (auto& kv : bindings) b.push_back(kv.first + L"=" + kv.second); regSet(L"bindings", join(b));
     }
@@ -115,12 +116,14 @@ struct Settings {
 };
 static Settings S;
 
-// Updates: the app goes online only when the user clicks «Check for updates…» (update.json on klbk.github.io,
+// Updates: the app goes online only when the user clicks «Check for updates…» or has turned on
+// the weekly check, off by default (update.json on klbk.github.io,
 // the download from github.com); nothing typed and no personal data is ever sent. «What's new» opens the site's
 // update page (only the version and menu language are in its address), and some time after this build (or
 // after the last check) the menu and the tray icon remind that a newer version may be out.
 static const long long kUpdateNudgeDays = 30;
-static long long updateChecked = wcstoll(regGet(L"updateChecked", L"0").c_str(), nullptr, 10);  // last opened the releases page
+static long long updateChecked = wcstoll(regGet(L"updateChecked", L"0").c_str(), nullptr, 10);  // when the site was last asked for a newer version
+static wstring updateFound = regGet(L"updateFound", L"");   // the newer version the weekly check found; in the menu until the user opens it
 // installed from the Microsoft Store (MSIX package): the Store updates it and starts it at login
 static bool packaged() {   // GetCurrentPackageFullName is looked up at run time: it is absent before Windows 8
     static int r = -1;
@@ -134,6 +137,7 @@ static bool packaged() {   // GetCurrentPackageFullName is looked up at run time
 }
 static bool updateDue() {
     if (packaged()) return false;
+    if (!updateFound.empty()) return true;
     long long since = std::max<long long>(BUILD_TIME, updateChecked);
     return since > 0 && (long long)time(nullptr) - since > kUpdateNudgeDays * 86400;
 }
@@ -212,6 +216,9 @@ static const wchar_t* const UI_STR[][UI_N] = { // row: English first, then the o
     {L"Icon", L"Значок", L"Ikona", L"Symbol", L"Icono", L"Icône", L"Icona", L"Ícone", L"Simge", L"Symbool", L"Ikona", L"Symbol", L"Kuvake", L"Pictogramă", L"Ikon", L"Εικονίδιο", L"Икона", L"סמל", L"أيقونة", L"आइकन", L"아이콘", L"Значок", L"Белгіше", L"Белгиче", L"ხატულა", L"Պատկերակ", L"İkona", L"Икона", L"Икона", L"Ikona", L"Ikona", L"Ikona", L"Piktograma", L"Ikona", L"Ikoon", L"Symbol", L"Symbol", L"Táknmynd", L"Ikonë", L"نماد", L"Biểu tượng", L"Нишона", L"Дүрс", L"Иконка", L"Belgi", L"Deilbhín", L"Ikona", L"Eicon"},
     {L"AURA Switcher is running. Click its icon in the menu bar to open the menu", L"AURA Switcher працює. Натисніть її значок у рядку меню, щоб відкрити меню", L"AURA Switcher działa. Kliknij jej ikonę na pasku menu, aby otworzyć menu", L"AURA Switcher läuft. Klicken Sie auf das Symbol in der Menüleiste, um das Menü zu öffnen", L"AURA Switcher está en marcha. Haz clic en su icono en la barra de menús para abrir el menú", L"AURA Switcher est lancé. Cliquez sur son icône dans la barre des menus pour ouvrir le menu", L"AURA Switcher è in esecuzione. Fai clic sulla sua icona nella barra dei menu per aprire il menu", L"O AURA Switcher está em execução. Clique no ícone na barra de menus para abrir o menu", L"AURA Switcher çalışıyor. Menüyü açmak için menü çubuğundaki simgesine tıklayın", L"AURA Switcher is actief. Klik op het symbool in de menubalk om het menu te openen", L"AURA Switcher běží. Kliknutím na ikonu v řádku nabídek otevřete nabídku", L"AURA Switcher körs. Klicka på symbolen i menyraden för att öppna menyn", L"AURA Switcher on käynnissä. Avaa valikko napsauttamalla kuvaketta valikkorivillä", L"AURA Switcher rulează. Faceți clic pe pictograma din bara de meniu pentru a deschide meniul", L"Az AURA Switcher fut. A menü megnyitásához kattintson az ikonjára a menüsorban", L"Το AURA Switcher εκτελείται. Κάντε κλικ στο εικονίδιό του στη γραμμή μενού για να ανοίξετε το μενού", L"AURA Switcher работи. Щракнете върху иконата в лентата с менюта, за да отворите менюто", L"AURA Switcher פועלת. לחצו על הסמל בשורת התפריטים כדי לפתוח את התפריט", L"‏AURA Switcher قيد التشغيل. انقر على أيقونته في شريط القوائم لفتح القائمة", L"AURA Switcher चल रहा है। मेनू खोलने के लिए मेनू बार में इसके आइकन पर क्लिक करें", L"AURA Switcher가 실행 중입니다. 메뉴 막대의 아이콘을 클릭하면 메뉴가 열립니다", L"AURA Switcher працуе. Націсніце на значок у радку меню, каб адкрыць меню", L"AURA Switcher жұмыс істеп тұр. Мәзірді ашу үшін мәзір жолағындағы белгішесін басыңыз", L"AURA Switcher иштеп жатат. Менюну ачуу үчүн меню тилкесиндеги белгичесин басыңыз", L"AURA Switcher გაშვებულია. მენიუს გასახსნელად დააწკაპუნეთ მის ხატულაზე მენიუს ზოლში", L"AURA Switcher-ն աշխատում է։ Ընտրացանկը բացելու համար սեղմեք դրա պատկերակը ընտրացանկի գոտում", L"AURA Switcher işləyir. Menyunu açmaq üçün menyu zolağındakı ikonasına klikləyin", L"AURA Switcher ради. Кликните на икону у траци менија да бисте отворили мени", L"AURA Switcher работи. Кликнете на иконата во лентата со менија за да го отворите менито", L"AURA Switcher beží. Ponuku otvoríte kliknutím na ikonu na lište s ponukami", L"AURA Switcher radi. Kliknite ikonu na traci s izbornicima da biste otvorili izbornik", L"AURA Switcher deluje. Za odpiranje menija kliknite ikono v menijski vrstici", L"AURA Switcher veikia. Norėdami atidaryti meniu, spustelėkite piktogramą meniu juostoje", L"AURA Switcher darbojas. Lai atvērtu izvēlni, noklikšķiniet uz ikonas izvēļņu joslā", L"AURA Switcher töötab. Menüü avamiseks klõpsake menüüribal selle ikooni", L"AURA Switcher kører. Klik på symbolet i menulinjen for at åbne menuen", L"AURA Switcher kjører. Klikk på symbolet i menylinjen for å åpne menyen", L"AURA Switcher er í gangi. Smelltu á táknið í valmyndastikunni til að opna valmyndina", L"AURA Switcher po punon. Klikoni ikonën në shiritin e menyve për të hapur menynë", L"‏AURA Switcher در حال اجراست. برای باز کردن منو روی نماد آن در نوار منو کلیک کنید", L"AURA Switcher đang chạy. Bấm vào biểu tượng trên thanh menu để mở menu", L"AURA Switcher кор мекунад. Барои кушодани меню нишонаи онро дар навори меню пахш кунед", L"AURA Switcher ажиллаж байна. Цэсийг нээхийн тулд цэсний мөрөн дэх дүрс дээр дарна уу", L"AURA Switcher эшли. Менюны ачу өчен меню юлындагы билгесенә басыгыз", L"AURA Switcher ishlayapti. Menyuni ochish uchun menyu qatoridagi belgisini bosing", L"Tá AURA Switcher ag rith. Cliceáil a dheilbhín sa bharra roghchláir chun an roghchlár a oscailt", L"AURA Switcher qed jaħdem. Ikklikkja l-ikona fil-barra tal-menu biex tiftaħ il-menu", L"Mae AURA Switcher yn rhedeg. Cliciwch yr eicon yn y bar dewislen i agor y ddewislen"},
     {L"Don't correct “{w}” anymore", L"Більше не виправляти «{w}»", L"Nie poprawiaj więcej „{w}”", L"„{w}“ nicht mehr korrigieren", L"No volver a corregir «{w}»", L"Ne plus corriger « {w} »", L"Non correggere più «{w}»", L"Não corrigir mais “{w}”", L"“{w}” artık düzeltilmesin", L"“{w}” niet meer corrigeren", L"Už neopravovat „{w}“", L"Rätta inte ”{w}” längre", L"Älä enää korjaa sanaa ”{w}”", L"Nu mai corecta „{w}”", L"Ne javítsa többé: „{w}”", L"Να μη διορθώνεται πια το «{w}»", L"Да не се поправя повече „{w}“", L"לא לתקן יותר את „{w}”", L"لا تصحّح «{w}» بعد الآن", L"“{w}” को अब ठीक न करें", L"“{w}” 더 이상 고치지 않기", L"Больш не выпраўляць «{w}»", L"«{w}» сөзін енді түзетпеу", L"«{w}» сөзүн мындан ары оңдобоо", L"აღარ გაასწორო „{w}“", L"Այլևս չուղղել «{w}»", L"“{w}” bir daha düzəldilməsin", L"Не исправљај више „{w}“", L"Не поправај го веќе „{w}“", L"Už neopravovať „{w}“", L"Ne ispravljaj više „{w}”", L"Ne popravljaj več »{w}«", L"Daugiau netaisyti „{w}“", L"Vairs nelabot „{w}”", L"Ära enam paranda „{w}“", L"Ret ikke “{w}” mere", L"Ikke rett «{w}» lenger", L"Ekki leiðrétta „{w}“ framar", L"Mos e korrigjo më “{w}”", L"دیگر «{w}» اصلاح نشود", L"Không sửa “{w}” nữa", L"«{w}»-ро дигар ислоҳ накунед", L"«{w}» үгийг дахиж засахгүй", L"«{w}» сүзен бүтән төзәтмәскә", L"“{w}” boshqa tuzatilmasin", L"Ná ceartaigh “{w}” níos mó", L"Tikkoreġix “{w}” aktar", L"Peidio â chywiro “{w}” mwyach"},
+    {L"Check for updates once a week", L"Перевіряти оновлення раз на тиждень", L"Sprawdzaj aktualizacje raz w tygodniu", L"Einmal pro Woche nach Updates suchen", L"Buscar actualizaciones una vez por semana", L"Rechercher les mises à jour une fois par semaine", L"Controlla gli aggiornamenti una volta a settimana", L"Procurar atualizações uma vez por semana", L"Güncellemeleri haftada bir denetle", L"Eén keer per week naar updates zoeken", L"Kontrolovat aktualizace jednou týdně", L"Sök efter uppdateringar en gång i veckan", L"Tarkista päivitykset kerran viikossa", L"Caută actualizări o dată pe săptămână", L"Frissítések keresése hetente egyszer", L"Έλεγχος για ενημερώσεις μία φορά την εβδομάδα", L"Проверка за актуализации веднъж седмично", L"בדיקת עדכונים פעם בשבוע", L"التحقق من التحديثات مرة في الأسبوع", L"सप्ताह में एक बार अपडेट जाँचें", L"일주일에 한 번 업데이트 확인", L"Правяраць абнаўленні раз на тыдзень", L"Жаңартуларды аптасына бір рет тексеру", L"Жаңыртууларды жумасына бир жолу текшерүү", L"განახლებების შემოწმება კვირაში ერთხელ", L"Ստուգել թարմացումները շաբաթը մեկ անգամ", L"Yeniləmələri həftədə bir dəfə yoxla", L"Проверавај ажурирања једном недељно", L"Проверувај ажурирања еднаш неделно", L"Kontrolovať aktualizácie raz týždenne", L"Provjeravaj ažuriranja jednom tjedno", L"Preveri posodobitve enkrat na teden", L"Tikrinti naujinimus kartą per savaitę", L"Meklēt atjauninājumus reizi nedēļā", L"Otsi uuendusi kord nädalas", L"Søg efter opdateringer en gang om ugen", L"Se etter oppdateringer én gang i uken", L"Athuga með uppfærslur einu sinni í viku", L"Kontrollo për përditësime një herë në javë", L"بررسی به‌روزرسانی هفته‌ای یک بار", L"Kiểm tra cập nhật mỗi tuần một lần", L"Санҷиши навсозиҳо ҳафтае як бор", L"Шинэчлэлтийг долоо хоногт нэг удаа шалгах", L"Яңартуларны атнага бер тапкыр тикшерү", L"Yangilanishlarni haftada bir marta tekshirish", L"Seiceáil le haghaidh nuashonruithe uair sa tseachtain", L"Iċċekkja għal aġġornamenti darba fil-ġimgħa", L"Gwirio am ddiweddariadau unwaith yr wythnos"},
+    {L"Rate AURA in Microsoft Store", L"Оцінити AURA в Microsoft Store", L"Oceń AURA w Microsoft Store", L"AURA im Microsoft Store bewerten", L"Valorar AURA en Microsoft Store", L"Noter AURA dans le Microsoft Store", L"Valuta AURA nel Microsoft Store", L"Avaliar o AURA na Microsoft Store", L"AURA'yı Microsoft Store'da değerlendir", L"AURA beoordelen in de Microsoft Store", L"Ohodnotit AURA v Microsoft Store", L"Betygsätt AURA i Microsoft Store", L"Arvioi AURA Microsoft Storessa", L"Evaluează AURA în Microsoft Store", L"Az AURA értékelése a Microsoft Store-ban", L"Βαθμολογήστε το AURA στο Microsoft Store", L"Оценете AURA в Microsoft Store", L"דירוג AURA ב-Microsoft Store", L"قيّم AURA في Microsoft Store", L"Microsoft Store में AURA को रेट करें", L"Microsoft Store에서 AURA 평가하기", L"Ацаніць AURA ў Microsoft Store", L"AURA-ны Microsoft Store-да бағалау", L"AURA'ны Microsoft Store'до баалоо", L"შეაფასეთ AURA Microsoft Store-ში", L"Գնահատել AURA-ն Microsoft Store-ում", L"AURA-nı Microsoft Store-da qiymətləndir", L"Оцени AURA у Microsoft Store-у", L"Оцени ја AURA во Microsoft Store", L"Ohodnotiť AURA v Microsoft Store", L"Ocijeni AURA u Microsoft Storeu", L"Oceni AURA v trgovini Microsoft Store", L"Įvertinti AURA „Microsoft Store“", L"Novērtēt AURA Microsoft Store", L"Hinda AURA-t Microsoft Store'is", L"Bedøm AURA i Microsoft Store", L"Vurder AURA i Microsoft Store", L"Gefa AURA einkunn í Microsoft Store", L"Vlerëso AURA në Microsoft Store", L"امتیاز به AURA در Microsoft Store", L"Đánh giá AURA trên Microsoft Store", L"Баҳо додан ба AURA дар Microsoft Store", L"AURA-г Microsoft Store дээр үнэлэх", L"AURA'ны Microsoft Store'да бәяләү", L"AURA’ni Microsoft Store’da baholash", L"Tabhair rátáil do AURA sa Microsoft Store", L"Agħti klassifikazzjoni lil AURA fil-Microsoft Store", L"Rhoi sgôr i AURA yn y Microsoft Store"},
+    {L"Protected input is on, AURA can't see typing", L"Увімкнено захищене введення, AURA не бачить набору", L"Włączono chronione wprowadzanie, AURA nie widzi pisania", L"Geschützte Eingabe ist aktiv, AURA sieht das Tippen nicht", L"La entrada protegida está activa, AURA no ve lo que escribes", L"La saisie protégée est active, AURA ne voit pas la frappe", L"L'inserimento protetto è attivo, AURA non vede la digitazione", L"A entrada protegida está ativa, o AURA não vê o que escreve", L"Korumalı giriş açık, AURA yazılanları göremiyor", L"Beveiligde invoer staat aan, AURA ziet het typen niet", L"Je zapnuto chráněné zadávání, AURA nevidí psaní", L"Skyddad inmatning är på, AURA ser inte det du skriver", L"Suojattu syöttö on käytössä, AURA ei näe kirjoitusta", L"Introducerea protejată este activă, AURA nu vede ce scrii", L"A védett bevitel be van kapcsolva, az AURA nem látja a gépelést", L"Η προστατευμένη εισαγωγή είναι ενεργή, το AURA δεν βλέπει την πληκτρολόγηση", L"Включено е защитено въвеждане, AURA не вижда писането", L"קלט מוגן פעיל, AURA לא רואה את ההקלדה", L"الإدخال المحمي مفعّل، ولا يرى AURA الكتابة", L"सुरक्षित इनपुट चालू है, AURA टाइपिंग नहीं देख सकता", L"보호된 입력이 켜져 있어 AURA가 입력을 볼 수 없습니다", L"Уключаны абаронены ўвод, AURA не бачыць набору", L"Қорғалған енгізу қосулы, AURA теруді көрмейді", L"Корголгон киргизүү күйгүзүлгөн, AURA терүүнү көрбөйт", L"დაცული შეყვანა ჩართულია, AURA ვერ ხედავს აკრეფას", L"Պաշտպանված մուտքագրումը միացված է, AURA-ն չի տեսնում տպելը", L"Qorunan daxiletmə aktivdir, AURA yazılanı görmür", L"Заштићени унос је укључен, AURA не види куцање", L"Вклучен е заштитен внес, AURA не го гледа пишувањето", L"Je zapnuté chránené zadávanie, AURA nevidí písanie", L"Zaštićeni unos je uključen, AURA ne vidi tipkanje", L"Zaščiten vnos je vklopljen, AURA ne vidi tipkanja", L"Įjungta apsaugota įvestis, AURA nemato rašymo", L"Ieslēgta aizsargātā ievade, AURA neredz rakstīto", L"Kaitstud sisestus on sees, AURA ei näe tippimist", L"Beskyttet input er slået til, AURA kan ikke se det, du skriver", L"Beskyttet inndata er på, AURA ser ikke det du skriver", L"Kveikt er á vörðum innslætti, AURA sér ekki það sem þú skrifar", L"Hyrja e mbrojtur është aktive, AURA nuk e sheh shtypjen", L"ورودی محافظت‌شده روشن است، AURA تایپ را نمی‌بیند", L"Chế độ nhập được bảo vệ đang bật, AURA không thấy nội dung gõ", L"Вуруди ҳифзшуда фаъол аст, AURA навиштанро намебинад", L"Хамгаалалттай оролт асаалттай, AURA бичихийг харахгүй байна", L"Сакланган кертү кабызылган, AURA язганны күрми", L"Himoyalangan kiritish yoqilgan, AURA yozuvni ko‘rmaydi", L"Tá ionchur cosanta ar siúl, ní fheiceann AURA an chlóscríbhneoireacht", L"L-input protett huwa mixgħul, AURA ma jarax dak li tittajpja", L"Mae mewnbwn gwarchodedig ymlaen, nid yw AURA yn gweld y teipio"},
 };
 // END menu strings
 
@@ -1876,9 +1883,7 @@ static void renderTrayIcon(const wstring& text, bool on, bool dot, int sz, std::
     SelectObject(dc, old); DeleteObject(hb); DeleteDC(dc);
 }
 
-static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
-    const int sz = trayIconSize();
-    std::vector<DWORD> px; renderTrayIcon(text, on, dot, sz, px);
+static HICON iconFromPixels(const std::vector<DWORD>& px, int sz) {
     BITMAPINFO si = {}; si.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
     HDC dc = CreateCompatibleDC(nullptr);
     void* dst; HBITMAP color = CreateDIBSection(dc, &si, DIB_RGB_COLORS, &dst, nullptr, 0);
@@ -1889,6 +1894,43 @@ static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
     HICON icon = CreateIconIndirect(&ii);
     DeleteObject(mask); DeleteObject(color);
     return icon;
+}
+static HICON makeTextIcon(const wstring& text, bool on, bool dot = false) {
+    const int sz = trayIconSize();
+    std::vector<DWORD> px; renderTrayIcon(text, on, dot, sz, px);
+    return iconFromPixels(px, sz);
+}
+// The same update reminder on a flag, the AURA mark or the user's own icon: the red dot with a clear ring around it.
+// Takes over the icon it is given; an icon Windows can't read stays as it is.
+static HICON withDot(HICON icon, int sz) {
+    ICONINFO ii = {};
+    if (!GetIconInfo(icon, &ii)) return icon;
+    BITMAPINFO bi = {}; bi.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
+    std::vector<DWORD> px(size_t(sz) * sz), mask(px.size());
+    HDC dc = CreateCompatibleDC(nullptr);
+    bool ok = ii.hbmColor && GetDIBits(dc, ii.hbmColor, 0, sz, px.data(), &bi, DIB_RGB_COLORS) == sz
+        && GetDIBits(dc, ii.hbmMask, 0, sz, mask.data(), &bi, DIB_RGB_COLORS) == sz;
+    DeleteDC(dc); DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask);
+    if (!ok) return icon;
+    if (std::all_of(px.begin(), px.end(), [](DWORD p) { return !(p >> 24); }))   // an old icon without alpha: the mask says what is clear
+        for (size_t i = 0; i < px.size(); i++) px[i] = mask[i] & 0xffffff ? 0 : px[i] | 0xff000000;
+    const int k = 4;
+    for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) {
+        int ring = 0, red = 0;   // of the k×k points of this pixel
+        for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) {
+            double dx = (x + (i + 0.5) / k) / sz - 0.78, dy = (y + (j + 0.5) / k) / sz - 0.22, d = dx * dx + dy * dy;
+            ring += d <= 0.19 * 0.19; red += d <= 0.13 * 0.13;
+        }
+        if (!ring) continue;
+        DWORD& p = px[size_t(y) * sz + x];
+        const int n = k * k, was = int(p >> 24) * (n - ring) / n, dot = 255 * red / n, a = was + dot;
+        auto mix = [&](int shift, int c) { return a ? DWORD((int((p >> shift) & 255) * was + c * dot) / a) << shift : 0; };
+        p = DWORD(a) << 24 | mix(16, 0xff) | mix(8, 0x3b) | mix(0, 0x30);
+    }
+    HICON out = iconFromPixels(px, sz);
+    if (!out) return icon;
+    DestroyIcon(icon);
+    return out;
 }
 
 // The user's own icon instead of the letters: <dir>\\<language>.ico, e.g. uk.ico or en.ico (ua.ico too).
@@ -1926,6 +1968,7 @@ static void updateTray(bool force = false) {
         if (!own && S.indicator == L"flag") own = flagIcon(locale, trayIconSize());
         if (!own && S.indicator == L"icon") own = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(1), IMAGE_ICON, trayIconSize(), trayIconSize(), 0);
     }
+    if (own && due) own = withDot(own, trayIconSize());
     nid.hIcon = own ? own : makeTextIcon(code, active, due);
     if (S.tip) swprintf_s(nid.szTip, L"%ls", code.c_str()); else nid.szTip[0] = 0;   // the layout, as the icon says it
     Shell_NotifyIconW(NIM_MODIFY, &nid);
@@ -1951,7 +1994,7 @@ static void setLogin(bool on) {
 }
 
 // MARK: - Update in one click
-// Only when the user clicks «Check for updates…», never in the background: read the site's update.json and
+// When the user clicks «Check for updates…» (in the background only weeklyCheck, if turned on): read the site's update.json and
 // update.sig, check the signature (ECDSA P-256, private key offline with the maintainer — tools/update_manifest.py),
 // download this architecture's exe from our GitHub Releases on a worker thread, check its SHA-256, put it in
 // place of this exe (a running exe can be renamed) and start it. Anything goes wrong → the site's update page.
@@ -2030,7 +2073,7 @@ static bool manifestSigned(const std::string& json, const std::string& sigHex) {
     BCryptCloseAlgorithmProvider(alg, 0);
     return ok;
 }
-static DWORD WINAPI updateCheckThread(LPVOID) {
+static DWORD WINAPI updateCheckThread(LPVOID quiet) {   // quiet: the weekly check, no windows
     auto* u = new UpdateInfo; std::string j, sig;
     if (httpGet(L"https://klbk.github.io/aura-switcher/update.json", j, 64 << 10) &&
         httpGet(L"https://klbk.github.io/aura-switcher/update.sig", sig, 1 << 10) && manifestSigned(j, sig)) {
@@ -2039,7 +2082,7 @@ static DWORD WINAPI updateCheckThread(LPVOID) {
         if (sec != std::string::npos) { u->url = jsonStr(j, "url", sec); u->sha256 = jsonStr(j, "sha256", sec); }
         u->ok = !u->version.empty() && u->url.rfind(kUpdDownloads, 0) == 0 && u->sha256.size() == 64;
     }
-    PostMessageW(hwndMain, WM_UPDATE, 0, (LPARAM)u);
+    PostMessageW(hwndMain, WM_UPDATE, quiet ? 1 : 0, (LPARAM)u);
     return 0;
 }
 // worker thread: download the exe and check its hash; the swap itself happens on the main thread (WM_UPDATE_READY)
@@ -2085,17 +2128,42 @@ static bool installUpdate(const std::string& data) {
     CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
     return true;
 }
+static void setUpdateFound(const wstring& v) { updateFound = v; regSet(L"updateFound", v); }
+static bool newerThanThis(const std::string& v) {
+    std::string cur; for (const wchar_t* p = APP_VERSION; *p; p++) cur += char(*p);
+    return newerVersion(v, cur);
+}
+// With «Check for updates once a week» on (off by default): the same signed update.json, and only the version is remembered
+// for the menu and the tray dot — no window, no download. After a failure tries again in 6 hours. Runs on the tray timer.
+static void weeklyCheck() {
+    static long long tried = 0;
+    long long now = (long long)time(nullptr);
+    if (!S.weekly || packaged() || now - updateChecked <= 7 * 86400 || now - tried <= 6 * 3600 || updBusy.exchange(true)) return;
+    tried = now;
+    HANDLE t = CreateThread(nullptr, 0, updateCheckThread, (LPVOID)1, 0, nullptr);
+    if (t) CloseHandle(t); else updBusy = false;
+}
+static void onWeeklyInfo(UpdateInfo* u) {
+    std::unique_ptr<UpdateInfo> keep(u);
+    updBusy = false;
+    if (!u->ok) return;
+    updateChecked = (long long)time(nullptr); regSet(L"updateChecked", std::to_wstring(updateChecked));
+    setUpdateFound(newerThanThis(u->version) ? wstring(u->version.begin(), u->version.end()) : L"");
+}
+static wstring updateFoundText(const wstring& v) {
+    wstring msg = L_(L"AURA Switcher {v} is out", L"Вийшла AURA Switcher {v}");
+    size_t at = msg.find(L"{v}"); if (at != wstring::npos) msg.replace(at, 3, v);
+    return msg;
+}
 static void onUpdateInfo(UpdateInfo* u) {
     std::unique_ptr<UpdateInfo> keep(u);
     if (!u->ok) return updateFailed();
-    std::string cur; for (const wchar_t* p = APP_VERSION; *p; p++) cur += char(*p);
-    if (!newerVersion(u->version, cur)) {
+    if (!newerThanThis(u->version)) {
         updBusy = false;
         askButtons(L_(L"You have the latest version", L"У вас остання версія"), {L"OK"});
         return;
     }
-    wstring msg = L_(L"AURA Switcher {v} is out", L"Вийшла AURA Switcher {v}");
-    size_t at = msg.find(L"{v}"); if (at != wstring::npos) msg.replace(at, 3, wstring(u->version.begin(), u->version.end()));
+    wstring msg = updateFoundText(wstring(u->version.begin(), u->version.end()));
     int b = askButtons(msg, {L_(L"Update", L"Оновити"), L_(L"What's new", L"Що нового"), L_(L"Later", L"Пізніше")});
     if (b == 1) openUpdatePage();
     if (b != 0) { updBusy = false; return; }
@@ -2328,6 +2396,7 @@ static void showMenu() {
     AppendMenuW(sm, MF_POPUP, (UINT_PTR)im, L_(L"Indicator", L"Індикатор"));
     tog(sm, ID_LOGIN, L_(L"Launch at login", L"Запускати під час входу"), packaged() || atLogin());
     if (!packaged()) tog(sm, ID_ADMIN, L_(L"Run as administrator", L"Запускати від адміністратора"), adminMode());
+    if (!packaged()) tog(sm, ID_WEEKLY, L_(L"Check for updates once a week", L"Перевіряти оновлення раз на тиждень"), S.weekly);
     AppendMenuW(sm, MF_SEPARATOR, 0, nullptr);
     HMENU em = CreatePopupMenu(); menuExDel = S.excluded;
     if (menuExDel.empty()) item(em, 0, emptyHint(L_(L"Don't work in this app", L"Не працювати в цій програмі")), false, false);
@@ -2371,10 +2440,12 @@ static void showMenu() {
     AppendMenuW(m, MF_POPUP, (UINT_PTR)sm, L_(L"Settings", L"Налаштування"));
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
     if (!packaged() && updBusy) item(m, 0, L_(L"Updating…", L"Оновлення…"), false, false);
+    else if (!packaged() && !updateFound.empty()) item(m, ID_UPDATE, L"⬆︎ " + updateFoundText(updateFound));
     else item(m, ID_UPDATE, !packaged() && updateDue() ? L_(L"⬆︎ An update may be available — check", L"⬆︎ Можливо, вийшло оновлення — перевірити")
                                         : wstring(L_(L"Check for updates…", L"Перевірити оновлення…")) + L" (" APP_VERSION L" beta)");
     item(m, ID_REPORT, L_(L"Report a problem…", L"Повідомити про проблему…"));
     if (!packaged()) item(m, ID_DONATE, L_(L"Support AURA Switcher ☕", L"Підтримати AURA Switcher ☕"));  // Store: no outside payment links
+    if (packaged()) item(m, ID_RATE, L_(L"Rate AURA in Microsoft Store", L"Оцінити AURA в Microsoft Store"));
     if (packaged()) item(m, ID_SITE, L_(L"Developer's website", L"Сайт розробника"));  // Store: plain link to the project site, no payment wording
     item(m, ID_QUIT, L_(L"Quit", L"Вихід"));
 
@@ -2409,7 +2480,10 @@ static void showMenu() {
     else if (cmd == ID_REPORT) reportProblem();
     else if (cmd == ID_UPDATE && packaged())   // Store: the Store updates the app; open its page (Update / Open button)
         ShellExecuteW(nullptr, L"open", L"ms-windows-store://pdp/?productid=9PP3MK8CFCJK", nullptr, nullptr, SW_SHOWNORMAL);
+    else if (cmd == ID_RATE) ShellExecuteW(nullptr, L"open", L"ms-windows-store://review/?ProductId=9PP3MK8CFCJK", nullptr, nullptr, SW_SHOWNORMAL);
+    else if (cmd == ID_WEEKLY) S.weekly = !S.weekly;   // the tray timer starts the first check
     else if (cmd == ID_UPDATE && !updBusy.exchange(true)) {
+        setUpdateFound(L"");
         updateChecked = (long long)time(nullptr); regSet(L"updateChecked", std::to_wstring(updateChecked));
         CloseHandle(CreateThread(nullptr, 0, updateCheckThread, nullptr, 0, nullptr));
     }
@@ -2504,7 +2578,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_EMPTYCHK: emptySeq = unsigned(lp); SetTimer(h, TIMER_EMPTY, 60, nullptr); return 0;
     case WM_CAPS: capsOn = (GetKeyState(VK_CAPITAL) & 1) != 0; return 0;
     case WM_ENTER: { auto* s = (Snapshot*)lp; onEnter(s); delete s; releaseKeys(); return 0; }  // always sends Return on
-    case WM_UPDATE: onUpdateInfo((UpdateInfo*)lp); return 0;
+    case WM_UPDATE: if (wp) onWeeklyInfo((UpdateInfo*)lp); else onUpdateInfo((UpdateInfo*)lp); return 0;
     case WM_UPDATE_READY: onUpdateReady((UpdateInfo*)lp); return 0;
     case WM_TIMER:
         if (wp == TIMER_LATE_CLIP) {
@@ -2518,7 +2592,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         capsOn = (GetKeyState(VK_CAPITAL) & 1) != 0;
-        refreshActive(); updateTray(); return 0;
+        refreshActive(); updateTray(); weeklyCheck(); return 0;
     case WM_INPUTLANGCHANGE: case WM_SETTINGCHANGE: {  // sent for any system setting: reload only if the list changed
         static vector<HKL> known;
         HKL list[64]; int n = GetKeyboardLayoutList(64, list);
@@ -2573,6 +2647,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR args, int) {
         balloon(L_(L"AURA Switcher is running. Its icon is in the notification area; click ^ next to the clock to open the menu",
                    L"AURA Switcher працює. Значок — в області сповіщень; натисніть ^ біля годинника, щоб відкрити меню"));
     }
+    if (!updateFound.empty() && !newerThanThis(std::string(updateFound.begin(), updateFound.end()))) setUpdateFound(L"");   // updated since
     refreshActive();
     updateTray(true);
 

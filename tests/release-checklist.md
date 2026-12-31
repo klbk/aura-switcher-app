@@ -29,6 +29,9 @@ Layouts en + uk + ru. Windows: Notepad (Win11), Chrome, Edge, Word, VS Code. Mac
 | 13 | terminal with a running command + ⇧⇧ | the command goes on, only the layout changes |
 | 14 | NumLock on, then Caps Lock on (`GHBDSN` → `ПРИВІТ`), then off again: 4 and 1 | the same result, the case as expected |
 | 15 | sleep/wake, lock/unlock, then 1 | works |
+| 16 | Mac: «Secure Keyboard Entry» on in Terminal, wait 6 s, open the menu; then off | the icon as when paused, the menu says protected input is on; then as usual |
+| 17 | not the Store version: Settings → the weekly update check on, with an older build and no `updateCheckedAt` (Mac) / `updateChecked` (Windows) saved | in 10 minutes at most the dot and «AURA Switcher … is out» in the menu, no window; off by default |
+| 18 | Store version: menu → Rate | the Store's rating window; no weekly check in Settings |
 
 ## The release files
 - [ ] Update from the previous version by the menu: new version, settings kept, permissions kept (Mac), 1 works.

@@ -1,7 +1,7 @@
 import Cocoa
 import Security
 
-/// Update in one click — only when the user clicks «Check for updates…», never in the background.
+/// Update in one click — when the user clicks «Check for updates…». In the background only checkWeekly, if turned on.
 /// Reads the site's update.json (version + download link), downloads the new build from GitHub Releases,
 /// checks that it is signed with AURA's own certificate, replaces this app and relaunches it.
 /// Anything goes wrong → offer the site's update page instead.
@@ -24,6 +24,23 @@ enum Updater {
             return (i < x.count ? x[i] : 0) > (i < y.count ? y[i] : 0)
         }
         return false
+    }
+
+    /// With «Check for updates once a week» on (off by default): reads the same update.json and only remembers the version
+    /// for the menu and the dot by the icon — no window, nothing is downloaded. After a failure tries again in 6 hours.
+    static var tried = 0.0
+    static func checkWeekly() {
+        let s = engine.settings, now = Date().timeIntervalSince1970
+        guard s.weeklyCheck, now - s.updateCheckedAt > 7 * 86400, now - tried > 6 * 3600 else { return }
+        tried = now
+        URLSession.shared.dataTask(with: URLRequest(url: manifest, cachePolicy: .reloadIgnoringLocalCacheData)) { data, _, _ in
+            let j = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+            guard let v = j?["version"] as? String, v.count < 16, v.allSatisfy({ $0.isNumber || $0 == "." }) else { return }
+            DispatchQueue.main.async {
+                s.updateCheckedAt = now
+                s.updateFound = newer(v, than: current) ? v : ""
+            }
+        }.resume()
     }
 
     static func check() {

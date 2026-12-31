@@ -201,6 +201,29 @@ static int iconTest(const std::string& dir) {
         printf("own tray icons: %s\n", ok ? "ok" : "FAILED");
         if (!ok) bad++;
     }
+    // the update dot on a flag and on the AURA mark: red in the top-right corner, the opposite corner untouched
+    {
+        bool ok = true;
+        for (int sz : {16, 20, 24, 32, 48}) for (bool flag : {true, false}) {
+            auto load = [&] { return flag ? flagIcon(L"uk-UA", sz) : (HICON)LoadImageW(nullptr, L"windows\\aura.ico", IMAGE_ICON, sz, sz, LR_LOADFROMFILE); };
+            auto pixels = [&](HICON h) {
+                std::vector<DWORD> px(size_t(sz) * sz); ICONINFO ii = {};
+                BITMAPINFO bi = {}; bi.bmiHeader = {sizeof(BITMAPINFOHEADER), sz, -sz, 1, 32, BI_RGB};
+                if (h && GetIconInfo(h, &ii)) {
+                    HDC dc = CreateCompatibleDC(nullptr); GetDIBits(dc, ii.hbmColor, 0, sz, px.data(), &bi, DIB_RGB_COLORS);
+                    DeleteDC(dc); DeleteObject(ii.hbmColor); DeleteObject(ii.hbmMask);
+                }
+                if (h) DestroyIcon(h);
+                return px;
+            };
+            auto before = pixels(load()), after = pixels(withDot(load(), sz));
+            size_t centre = size_t(sz * 0.22) * sz + size_t(sz * 0.78);
+            if (after[centre] != 0xffff3b30 || before[centre] == after[centre]) ok = false;
+            for (int y = sz / 2; y < sz; y++) for (int x = 0; x < sz; x++) if (before[size_t(y) * sz + x] != after[size_t(y) * sz + x]) ok = false;
+        }
+        printf("update dot on flag and icon: %s\n", ok ? "ok" : "FAILED");
+        if (!ok) bad++;
+    }
     // built-in flags: every language but Tatar has one at the tray sizes
     {
         int missing = 0;

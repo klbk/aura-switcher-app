@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex">
 <title>AURA Switcher</title><link rel="icon" href="../icon.svg">
 <script>
-// Opened from the app's menu: ?v=<installed version>&l=<menu language>. The app itself never goes online.
+// Opened from the app's menu: ?v=<installed version>&l=<menu language>. Opened only by the user's click.
 const Q = new URLSearchParams(location.search);
 if (Q.get("l")) document.documentElement.dataset.page = Q.get("l");  // shared.js picks the page language from here
 </script>
