@@ -1233,7 +1233,7 @@ final class Engine {
             lastSelFrom = nil
         }
         let dst = layouts[dstIdx]
-        typeText(out)
+        if Engine.needsPaste(out) { pasteText(out) } else { typeText(out) }
         // after the original came back, the next press converts it anew
         lastSelOut = restored ? nil : out; lastSelLang = dstIdx
         select(dst)
@@ -1249,13 +1249,40 @@ final class Engine {
     /// double ⇧ again: selects that text (⇧← moves by character) and converts it, as if the user had selected it
     func convertAgain(_ put: String, selected: String?) -> Bool {
         if selected == put { return false }   // selected already
-        if let seen = textBeforeCaret(put.utf16.count), seen != put { return false }
+        let lines = Engine.needsPaste(put)
+        if let seen = textBeforeCaret(put.utf16.count), seen != put,
+           !(lines && Engine.joinBreaks(seen).hasSuffix(Engine.joinBreaks(put))) { return false }
         // browsers (Google's search field, the address bar) add a suggestion after the typed text, selected after the caret:
         // ⇧← would then shrink that selection instead of selecting the text. Drop the completion first
         if Engine.reselectDropsCompletion(selectedLength: selectedRangeLength(), outCount: put.count) { postKey(117) }  // Forward Delete
         for _ in 0..<put.count { postKey(123, flags: .maskShift) }
-        convertSelection(put)
+        guard lines else { convertSelection(put); return true }
+        // several lines: a rich-text editor may show «\n\n» as one step of the caret, then ⇧← went too far to the left.
+        // What is selected is read first, the characters too many are given back with ⇧→
+        clipboardSelection { sel in
+            guard let sel, let extra = Engine.extraSelected(sel, put: put) else {
+                self.postKey(124)   // not our text: the caret back to its end, nothing changed
+                self.selInPlace = nil; self.cycleLayout(); return
+            }
+            for _ in 0..<extra { self.postKey(124, flags: .maskShift) }
+            self.convertSelection(put)
+        }
         return true
+    }
+
+    /// Several lines go in with ⌘V: a line break inside typed text made rich-text editors (ProseMirror: chat fields) put the
+    /// caret in a wrong place, and the next letters landed inside the words before. (Windows pastes them too, needsPaste there)
+    static func needsPaste(_ s: String) -> Bool { s.contains(where: \.isNewline) }
+
+    /// every run of line breaks as one: apps report the gap between paragraphs as one or as two
+    static func joinBreaks(_ s: String) -> String { s.split(whereSeparator: \.isNewline).joined(separator: "\n") }
+
+    /// how many caret steps before `put` the selection `sel` has taken along (a gap between paragraphs is one); nil when it
+    /// doesn't end with `put`
+    static func extraSelected(_ sel: String, put: String) -> Int? {
+        let a = joinBreaks(sel), b = joinBreaks(put)
+        let gap = sel.first?.isNewline == true && put.first?.isNewline != true ? 1 : 0
+        return a.hasSuffix(b) ? a.count - b.count + gap : nil
     }
 
     /// after the converted text was typed, a selected range right behind the caret is a browser's completion, not ours
@@ -1319,11 +1346,7 @@ final class Engine {
     /// (every item and type: images, files, rich text — not only plain text).
     func clipboardSelection(_ done: @escaping (String?) -> Void) {
         let pb = NSPasteboard.general
-        let saved: [NSPasteboardItem] = (pb.pasteboardItems ?? []).map { item in
-            let copy = NSPasteboardItem()
-            for t in item.types { if let d = item.data(forType: t) { copy.setData(d, forType: t) } }
-            return copy
-        }
+        let saved = clipboardItems()
         let count = pb.changeCount
         func restore() { pb.clearContents(); if !saved.isEmpty { pb.writeObjects(saved) } }
         postKey(8, flags: .maskCommand) // ⌘C
@@ -1337,6 +1360,58 @@ final class Engine {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if pb.changeCount == count + 1 { restore() } }
         }
         poll(20)
+    }
+
+    /// while the text to paste is on the clipboard: the user's clipboard, still to be put back
+    var heldClipboard: (count: Int, items: [NSPasteboardItem])?
+
+    /// the user's clipboard: every item and type, to put back later
+    func clipboardItems() -> [NSPasteboardItem] {
+        // double ⇧ again right after a paste: AURA's own text is still there, the user's clipboard is the one held back
+        if let h = heldClipboard, h.count == NSPasteboard.general.changeCount { return copies(h.items) }
+        return copies(NSPasteboard.general.pasteboardItems ?? [])
+    }
+    /// an item that was on a clipboard can't be put there again, only a copy of it
+    func copies(_ items: [NSPasteboardItem]) -> [NSPasteboardItem] {
+        items.map { item in
+            let copy = NSPasteboardItem()
+            for t in item.types { if let d = item.data(forType: t) { copy.setData(d, forType: t) } }
+            return copy
+        }
+    }
+
+    /// gives the text to the app that pastes it and notes that it did
+    final class PasteSource: NSObject, NSPasteboardItemDataProvider {
+        let text: String
+        var taken = false
+        init(_ text: String) { self.text = text }
+        func pasteboard(_ pasteboard: NSPasteboard?, item: NSPasteboardItem, provideDataForType type: NSPasteboard.PasteboardType) {
+            item.setString(text, forType: type)
+            taken = true
+        }
+    }
+
+    /// ⌘V with the user's clipboard put back afterwards: not before 0.4 s and not before the app has read the text (a slow app must
+    /// not find the user's old clipboard there), after 2 s in any case. Clipboard managers skip the two marked types (nspasteboard.org)
+    func pasteText(_ s: String) {
+        let pb = NSPasteboard.general, saved = clipboardItems()
+        let source = PasteSource(s), item = NSPasteboardItem()
+        item.setDataProvider(source, forTypes: [.string])
+        for t in ["org.nspasteboard.TransientType", "org.nspasteboard.ConcealedType"] { item.setString("", forType: .init(t)) }
+        pb.clearContents()
+        guard pb.writeObjects([item]) else {
+            pb.clearContents(); if !saved.isEmpty { pb.writeObjects(saved) }
+            typeText(s); return
+        }
+        let ours = pb.changeCount
+        heldClipboard = (ours, saved)
+        postKey(9, flags: .maskCommand) // ⌘V
+        func restore(_ left: Int) {
+            guard pb.changeCount == ours else { return }   // something new was copied meanwhile: it stays
+            if left > 0, !source.taken { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { restore(left - 1) }; return }
+            pb.clearContents(); if !saved.isEmpty { pb.writeObjects(saved) }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { restore(16) }
     }
 
     // MARK: synthetic input
