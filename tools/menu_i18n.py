@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = ["enabled", "auto", "sound", "access", "app", "exclude", "game", "appLang", "noBinding", "exclusions", "recent",
         "bindings", "empty", "login", "words", "wordsTitle", "wordsInfo", "save", "cancel", "uiLang", "allLangs", "regEurope", "regCaucasus", "regMiddleEast", "regAsia", "system", "hint",
-        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "runAdmin", "adminFail", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix", "weekly", "rate", "secure"]
+        "report", "reportBody", "update", "updateDue", "donate", "quit", "updNew", "updLatest", "updNotes", "updNow", "updLater", "updFail", "firstRun", "hotkey", "off", "settings", "skipAfterSwitch", "ukApostrophe", "ukG", "runAdmin", "adminFail", "dblKey", "newWord", "indicator", "indLetters", "indFlag", "indIcon", "firstRunMac", "neverFix", "weekly", "rate", "secure", "linkFail", "linkCopy"]
 # code, native name, then one line per key (in KEYS order)
 LANGS = """
 en English
@@ -2581,17 +2581,68 @@ ga|Seiceáil le haghaidh nuashonruithe uair sa tseachtain|Tabhair rátáil do AU
 mt|Iċċekkja għal aġġornamenti darba fil-ġimgħa|Agħti klassifikazzjoni lil AURA fil-Microsoft Store|L-input protett huwa mixgħul, AURA ma jarax dak li tittajpja
 cy|Gwirio am ddiweddariadau unwaith yr wythnos|Rhoi sgôr i AURA yn y Microsoft Store|Mae mewnbwn gwarchodedig ymlaen, nid yw AURA yn gweld y teipio
 """
+LINK = """
+en|Couldn't open it. Here is the address:|Copy address
+uk|Не вдалося відкрити. Ось адреса:|Скопіювати адресу
+pl|Nie udało się otworzyć. Oto adres:|Kopiuj adres
+de|Öffnen fehlgeschlagen. Hier ist die Adresse:|Adresse kopieren
+es|No se pudo abrir. Esta es la dirección:|Copiar dirección
+fr|Impossible d’ouvrir. Voici l’adresse :|Copier l’adresse
+it|Impossibile aprire. Ecco l’indirizzo:|Copia indirizzo
+pt|Não foi possível abrir. Eis o endereço:|Copiar endereço
+tr|Açılamadı. Adres şu:|Adresi kopyala
+nl|Openen is mislukt. Dit is het adres:|Adres kopiëren
+cs|Nepodařilo se otevřít. Tady je adresa:|Kopírovat adresu
+sv|Kunde inte öppna. Här är adressen:|Kopiera adressen
+fi|Avaaminen epäonnistui. Tässä on osoite:|Kopioi osoite
+ro|Nu s-a putut deschide. Iată adresa:|Copiază adresa
+hu|Nem sikerült megnyitni. Itt a cím:|Cím másolása
+el|Δεν ήταν δυνατό το άνοιγμα. Η διεύθυνση:|Αντιγραφή διεύθυνσης
+bg|Отварянето не успя. Ето адреса:|Копирай адреса
+he|לא ניתן היה לפתוח. זו הכתובת:|העתקת הכתובת
+ar|تعذّر الفتح. هذا هو العنوان:|نسخ العنوان
+hi|खोला नहीं जा सका। पता यह है:|पता कॉपी करें
+ko|열 수 없습니다. 주소는 다음과 같습니다:|주소 복사
+be|Не ўдалося адкрыць. Вось адрас:|Скапіяваць адрас
+kk|Ашу мүмкін болмады. Мекенжайы:|Мекенжайды көшіру
+ky|Ачуу мүмкүн болгон жок. Дареги:|Даректи көчүрүү
+ka|გახსნა ვერ მოხერხდა. მისამართი:|მისამართის კოპირება
+hy|Չհաջողվեց բացել։ Ահա հասցեն՝|Պատճենել հասցեն
+az|Açmaq alınmadı. Ünvan budur:|Ünvanı kopyala
+sr|Отварање није успело. Ево адресе:|Копирај адресу
+mk|Отворањето не успеа. Еве ја адресата:|Копирај ја адресата
+sk|Nepodarilo sa otvoriť. Tu je adresa:|Kopírovať adresu
+hr|Otvaranje nije uspjelo. Evo adrese:|Kopiraj adresu
+sl|Odpiranje ni uspelo. Tukaj je naslov:|Kopiraj naslov
+lt|Nepavyko atidaryti. Štai adresas:|Kopijuoti adresą
+lv|Neizdevās atvērt. Lūk, adrese:|Kopēt adresi
+et|Avamine ebaõnnestus. Siin on aadress:|Kopeeri aadress
+da|Kunne ikke åbne. Her er adressen:|Kopiér adressen
+nb|Kunne ikke åpne. Her er adressen:|Kopier adressen
+is|Ekki tókst að opna. Hér er slóðin:|Afrita slóðina
+sq|Nuk u hap. Ja adresa:|Kopjo adresën
+fa|باز نشد. نشانی این است:|رونوشت نشانی
+vi|Không mở được. Địa chỉ đây:|Sao chép địa chỉ
+tg|Кушодан муяссар нашуд. Суроға:|Нусхабардории суроға
+mn|Нээж чадсангүй. Хаяг нь:|Хаягийг хуулах
+tt|Ачып булмады. Адресы:|Адресны күчерү
+uz|Ochib boʻlmadi. Manzil:|Manzilni nusxalash
+ga|Níorbh fhéidir é a oscailt. Seo an seoladh:|Cóipeáil an seoladh
+mt|Ma setax jinfetaħ. Dan hu l-indirizz:|Ikkopja l-indirizz
+cy|Methwyd ei agor. Dyma’r cyfeiriad:|Copïo’r cyfeiriad
+"""
+link = {r.split("|")[0]: r.split("|")[1:] for r in LINK.strip().split("\n")}
 more = {r.split("|")[0]: r.split("|")[1:] for r in MORE.strip().split("\n")}
 langs = []  # (code, name, [strings])
 for block in LANGS.strip().split("\n\n"):
     head, *lines = block.split("\n")
     code, name = head.split(" ", 1)
-    assert len(lines) == len(KEYS) - 19, (code, len(lines))
+    assert len(lines) == len(KEYS) - 21, (code, len(lines))
     lines += [NEW[k][code] for k in ("hotkey", "off", "settings")]
     # added later than the others: languages without a translation yet get the English text (stated in the release notes)
     lines += [NEW["skipAfterSwitch"].get(code, NEW["skipAfterSwitch"]["en"])]
     lines += [NEW[k].get(code, NEW[k]["en"]) for k in ("ukApostrophe", "ukG", "runAdmin", "adminFail")]
-    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code] + more[code]
+    lines += [NEW["dblKey"][code], NEW["newWord"][code]] + ind[code] + mac[code] + more[code] + link[code]
     lines[KEYS.index("app")] = NEW["app"][code] + " "  # "App: " + app name
     langs.append((code, name, lines))
 

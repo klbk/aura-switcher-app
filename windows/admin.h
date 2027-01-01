@@ -93,9 +93,22 @@ static bool runUnelevated(wstring cmd) {
     if (dup) CloseHandle(dup); if (t) CloseHandle(t); if (p) CloseHandle(p);
     return ok;
 }
+static void copyText(const wstring& s) {
+    if (!OpenClipboard(hwndMain)) return;
+    EmptyClipboard();
+    size_t n = (s.size() + 1) * sizeof(wchar_t);
+    HGLOBAL g = GlobalAlloc(GMEM_MOVEABLE, n);
+    if (g) { memcpy(GlobalLock(g), s.c_str(), n); GlobalUnlock(g); if (!SetClipboardData(CF_UNICODETEXT, g)) GlobalFree(g); }
+    CloseClipboard();
+}
+// Windows couldn't open the link (no browser or mail program for it): show the address, so it can be copied
 static void openLink(const wstring& url) {
-    if (!elevated()) ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-    else runUnelevated(L"rundll32.exe url.dll,FileProtocolHandler " + url);
+    bool ok = elevated() ? runUnelevated(L"rundll32.exe url.dll,FileProtocolHandler " + url)
+                         : (INT_PTR)ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL) > 32;
+    if (ok) return;
+    wstring a = url.rfind(L"mailto:", 0) == 0 ? url.substr(7, url.find(L'?') - 7) : url;   // the letter's address alone
+    if (askButtons(wstring(L_(L"Couldn't open it. Here is the address:", L"Не вдалося відкрити. Ось адреса:")) + L"\n\n" + a,
+                   {L_(L"Copy address", L"Скопіювати адресу"), L"OK"}) == 0) copyText(a);
 }
 
 // The elevated half of «turn on», a separate short-lived process: «--admin-on <user SID> <login 0|1>».
