@@ -27,15 +27,6 @@ jobs:
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29  # v2
         with:
           version: 0.17.0
-      - name: Temporary dialog check
-        run: |
-          mkdir -p build/dlg && (cd windows && zig c++ -target x86_64-windows-gnu -O2 -std=c++17 -municode ../tests/tmp_dialogs.cpp aura.rc -o ../build/dlg/t.exe -lole32 -loleaut32 -lwinmm -luser32 -lshell32 -lgdi32 -ladvapi32 -lwinhttp -lbcrypt -lcomctl32 -static)
-          cd build/dlg && timeout 90 ./t.exe; rm -f t.exe t.pdb
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
-        if: always()
-        with:
-          name: dlg
-          path: build/dlg/*.bmp
       - name: Auto-correction test
         run: tests/run-windows.sh -v
       - name: Failures
